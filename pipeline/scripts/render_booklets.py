@@ -422,6 +422,10 @@ def render_singers(master, path):
         r.bold = True
         r.font.size = Pt(18)
         first = False
+    # empty pages after the front matter, as found in the source
+    # (user rule: blank pages are kept — they serve the alignment)
+    for _ in range(master["book"].get("front_blanks", 0)):
+        first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     sections = {s["id"]: s for s in master["book"].get("sections", [])}
     emitted = set()
     for h in master["hymns"]:
@@ -523,6 +527,10 @@ def render_musicians(master, path):
                            f"{master['book']['id']}_front.png")
         add_cover_page(doc, build_cover_image(front, img))
         first = False
+    # empty pages after the front matter, as found in the source
+    # (user rule: blank pages are kept — they serve the alignment)
+    for _ in range(master["book"].get("front_blanks", 0)):
+        first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     sections = {s["id"]: s for s in master["book"].get("sections", [])}
     emitted = set()
     for h in master["hymns"]:

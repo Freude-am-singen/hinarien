@@ -11,6 +11,7 @@
   "front_image": {
    "file": "pipeline/data/sources/ausgew.png"
   },
+  "front_blanks": 2,
   "back_blanks": 1,
   "source": "pipeline/data/sources/Sammelmappe2.pdf"
  },

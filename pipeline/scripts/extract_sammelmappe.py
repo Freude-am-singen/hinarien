@@ -157,6 +157,10 @@ def make_master(hymns, de_text):
         "author_right": True,
         "typography": "fixed",
         "front_image": {"file": "pipeline/data/sources/ausgew.png"},
+        # source p1–2 are empty pages before the first hymn; p12 is the
+        # one empty page after the last — blank pages are kept (user
+        # rule 2026-12-11), they serve the DE/PT alignment
+        "front_blanks": 2,
         "back_blanks": 1,
         "source": "pipeline/data/sources/Sammelmappe2.pdf",
     }, "hymns": []}
