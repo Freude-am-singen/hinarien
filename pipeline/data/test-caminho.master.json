@@ -1,0 +1,99 @@
+{
+ "book": {
+  "id": "test-caminho",
+  "title": "Test print: O caminho, a verdade e a vida",
+  "pair": ["pt", "de"],
+  "author_right": true,
+  "front_title": "O CAMINHO, A VERDADE E A VIDA",
+  "back_blanks": 1,
+  "source": "pipeline/data/sources/test-caminho.pdf"
+ },
+ "hymns": [
+  {
+   "number": 24,
+   "title_pt": "O CAMINHO, A VERDADE E A VIDA",
+   "title_de": "DER WEG, DIE WAHRHEIT UND DAS LEBEN",
+   "form": "marcha",
+   "author": "Mamãe Irma",
+   "key": "Am",
+   "capo": null,
+   "singers": {
+    "form_de": "Marsch",
+    "form_de_raw": null,
+    "form_pt": "marcha",
+    "form_pt_raw": null,
+    "author_de": "gew. Mamãe Irma",
+    "author_pt": "of. Mamãe Irma",
+    "title_de_size": 18,
+    "title_pt_size": 18,
+    "units": [
+     {
+      "de": [
+       "Ich bin der Weg,",
+       "die Wahrheit und das Leben",
+       "Ich bin es, der die Freude bringt",
+       "Und Ich bin auch die Hoffnung",
+       "Der Glaube und das Brot des Tages",
+       "",
+       "Ich bringe den Frieden und die Harmonie",
+       "Und Ich spreche in jedem Herzen",
+       "Um mich zu hören, muss man schweigen",
+       "jede Meinung, welche auch immer",
+       "",
+       "In Mir ist die Schönheit",
+       "Für alles Übel bin Ich die Heilung",
+       "Nur Ich halte das Gleichgewicht",
+       "Und Ich bin es, der schaukeln lässt"
+      ],
+      "pt": [
+       "Sou o caminho,",
+       "a verdade e a vida",
+       "Sou Eu quem traz a alegria",
+       "E sou também a esperança",
+       "A fé e o pão de cada dia",
+       "",
+       "Eu levo a paz e a harmonia",
+       "E falo em cada coração",
+       "Para me ouvir há que calar",
+       "Toda e qualquer opinião",
+       "",
+       "Em Mim está a formosura",
+       "Pra todo mal, sou Eu a cura",
+       "Só Eu seguro o balanço",
+       "E sou quem manda balançar"
+      ],
+      "bars": [
+       { "x": 47.0, "start": 0, "end": 4 }
+      ]
+     },
+     {
+      "de": [
+       "Für den, der mir nachfolgt,",
+       "habe Ich den Frieden für die Seele",
+       "Erleichterung und Trost im Schmerz",
+       "Für alle bin Ich die Liebe",
+       "",
+       "Nur durch Mich kommt man zum Vater",
+       "Zum Licht, in aller Pracht",
+       "Zum Glanz all der Sterne",
+       "Und zur ewigen Erlösung"
+      ],
+      "top_offset": 108,
+      "pt": [
+       "Para aquele que me seguir",
+       "Tenho a paz para o espírito",
+       "Alívio e conforto na dor",
+       "Para todos Eu sou o amor",
+       "",
+       "Só por Mim se chega ao Pai",
+       "À Luz, em todo resplendor",
+       "Ao brilho de todas estrelas",
+       "E à eterna salvação"
+      ]
+     }
+    ]
+   },
+   "musicians": null
+  }
+ ]
+}
