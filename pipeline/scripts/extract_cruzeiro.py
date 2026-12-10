@@ -535,9 +535,10 @@ def extract(doc):
             # parenthetical annotation is allowed in normal case
             # ("FIRMADO (de pé/Im Stehen)", hymn 45) and is folded into
             # the label annotation instead of the title.
-            t2 = re.sub(r"\s*\(\d+x\)$", "", t).strip()
-            t3, ann_tail = t2, None
-            m3 = re.match(r"^(.*?)\s*\(([^()]*)\)$", t2)
+            # a trailing parenthetical is an annotation ("ME GUIA (2x)",
+            # "FIRMADO (de pé/Im Stehen)"), not part of the title
+            t3, ann_tail = t, None
+            m3 = re.match(r"^(.*?)\s*\(([^()]*)\)$", t)
             if m3 and m3.group(1):
                 t3, ann_tail = m3.group(1).strip(), m3.group(2)
             # the continuation must carry the header's size (a smaller
@@ -562,6 +563,8 @@ def extract(doc):
                                     if base else f"(Hino {cur['ref']})")
                     cur["label_singers"] = cur["label"]
                 if ann_tail:
+                    # header-embedded annotation: the PT part rides the
+                    # singers label only (like main-header anns)
                     cur["ann_extra"] = ann_tail
                 title_open = False
                 continue
