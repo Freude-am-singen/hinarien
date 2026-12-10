@@ -28,6 +28,18 @@ Auto-fit (as in the originals):
     - a verse line that does not fit horizontally is shrunk on its own
       (in 0.5 pt steps, min 8 pt); for the singers book both pages of a
       spread use the same base size so DE and PT stay aligned.
+
+Extended book options / hymn fields (Santo Cruzeiro):
+    - book.sections: [{id, lines}] — a centered 24 pt bold title page is
+      inserted before the first hymn of that section (both booklets);
+    - hymn.label / label_singers / label_de: ready-made titles (the
+      originals build "N TITLE"; unnumbered entries carry their identity
+      in the label);
+    - hymn.note_pt / note_de: small left-aligned prose notes below the
+      form line (note_pt on the PT page, note_de on the DE page; both on
+      the musicians page);
+    - singers unit bars_de: repeat bars for the DE page (the originals
+      carry bars on the PT side only).
 """
 
 import json
@@ -100,25 +112,81 @@ def fit_title_size(text, right, base=18.0, min_size=14.0):
     return s
 
 
+FIT_SAFETY = 2.0   # pt: the Pages round-trip steals sub-point slack; a
+                   # page sized to the exact limit overflows its last line
+
+
 def fit_page_size(n_lines, header_pts, base=BASE_SIZE):
     """Shrink the page base size until all verse lines fit vertically."""
     s = base
-    while s > MIN_PAGE and header_pts + n_lines * s * PITCH > AVAIL_H:
+    while s > MIN_PAGE and (header_pts + n_lines * s * PITCH
+                            > AVAIL_H - FIT_SAFETY):
         s -= 0.5
     return s
 
 
-def header_points(has_title, has_author=False, has_form=False, has_capo=False):
-    pts = 0.0
-    if has_title:
-        pts += 18 * PITCH
-    if has_author:
-        pts += BASE_SIZE * PITCH
-    if has_form:
-        pts += 14 * PITCH
-    if has_capo:
-        pts += 12 * PITCH
-    return pts
+NOTE_SIZE = 12.0
+
+
+def wrap_text(t, size):
+    """Greedy word wrap at AVAIL_W for a plain line of `size` pt text."""
+    out, cur = [], ""
+    for w in t.split():
+        if cur and text_w(cur + " " + w) * size > AVAIL_W:
+            out.append(cur)
+            cur = w
+        else:
+            cur = cur + " " + w if cur else w
+    if cur:
+        out.append(cur)
+    return out
+
+
+def note_specs(note):
+    """Prose note (meta zone) -> small left-aligned lines, wrapped."""
+    return [{"text": t, "size": NOTE_SIZE, "pitch": NOTE_SIZE * PITCH}
+            for t in wrap_text(note, NOTE_SIZE)]
+
+
+def spec_lines(spec):
+    """Points a header spec occupies.  The line height is the paragraph's
+    own pitch (add_page: pitch = size * PITCH, size defaulting to 16 — a
+    14pt form line still takes a 16pt paragraph's height); the wrap width
+    uses the text's size (right_size for right-column text).  Long forms
+    wrap over two lines, as in the originals — counting the real height
+    keeps the page fit honest."""
+    size = spec.get("size", 16)
+    tsize = spec.get("right_size") or size
+    t = spec.get("text") or spec.get("right") or ""
+    return (len(wrap_text(t, tsize)) or 1) * spec.get("pitch", size * PITCH)
+
+
+def _blank_line(doc, break_before=False):
+    p = doc.add_paragraph()
+    if break_before:
+        p.paragraph_format.page_break_before = True
+    p.paragraph_format.line_spacing = Pt(BASE_SIZE * PITCH)
+    return p
+
+
+def add_section_page(doc, lines, first):
+    """Section title page (24pt bold, centered, vertically centered; a
+    line that cannot fit the A5 width at 24pt is shrunk to >=16pt).
+    Pages drops space_before at the top of a page, so the centering
+    spacer is blank lines."""
+    sized = [(t, fit_title_size(t, None, min_size=16.0)) for t in lines]
+    total = sum(sz * 1.33 for _t, sz in sized)
+    n = max(0, round((AVAIL_H - total) / 2 / (BASE_SIZE * PITCH)))
+    for i in range(n):
+        _blank_line(doc, break_before=(not first and i == 0))
+    for t, sz in sized:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.line_spacing = Pt(sz * 1.33)
+        r = p.add_run(t)
+        r.bold = True
+        r.font.size = Pt(sz)
+    return False
 
 
 def new_doc():
@@ -231,45 +299,51 @@ def render_singers(master, path):
     # PT page (as in the originals: DE on verso, PT on recto)
     front_title = master["book"].get("front_title")
     if front_title:
+        # Pages drops space_before at the top of a page: center the
+        # title with ~180 pt of blank lines instead
+        for _ in range(round(180 / (BASE_SIZE * PITCH))):
+            _blank_line(doc)
         p = doc.add_paragraph()
         p.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p.paragraph_format.space_before = Pt(180)
         r = p.add_run(front_title)
         r.bold = True
         r.font.size = Pt(18)
         first = False
+    sections = {s["id"]: s for s in master["book"].get("sections", [])}
+    emitted = set()
     for h in master["hymns"]:
         s = h.get("singers")
         if not s:
             continue
+        sec = h.get("section")
+        if sec in sections and sec not in emitted:
+            first = add_section_page(doc, sections[sec]["lines"], first)
+            emitted.add(sec)
         for ui, u in enumerate(s["units"]):
             de, pt = u["de"], u["pt"]
+            # title: books without per-side labels (the originals) build
+            # "N TITLE" from number + title; new books carry ready labels
+            # (label_singers / label_de, PT title on the DE side as
+            # fallback where the source has no DE title)
+            tlabel = {
+                "de": (h.get("label_de") or h.get("label_singers")
+                       or f"{h['number']} {h['title_de'] or h['title_pt']}"
+                       ).strip(),
+                "pt": (h.get("label_singers")
+                       or f"{h['number']} {h['title_pt']}").strip(),
+            }
             # same base size on both sides of the spread (alignment)
             off = u.get("top_offset", 0)   # author-pushed-down spread
-            hdr = header_points(ui == 0,
-                                ui == 0 and bool(s.get("author_de")),
-                                ui == 0 and bool(s.get("form_de")))
-            base = min(fit_page_size(len(de), hdr + off),
-                       fit_page_size(len(pt), off +
-                                      header_points(ui == 0,
-                                                    ui == 0 and bool(
-                                                        s.get("author_pt")),
-                                                    ui == 0 and bool(
-                                                        s.get("form_pt")))))
-            for side in ("de", "pt"):
-                lines = u[side]
+
+            def hdr_specs(side):
                 specs = []
-                for _ in range(off // 18):
-                    specs.append({"text": "", "size": BASE_SIZE})
                 if ui == 0:
-                    title = h["title_de"] if side == "de" else h["title_pt"]
-                    tlabel = f"{h['number']} {title}"
                     tsize = s.get(f"title_{side}_size")
-                    specs.append({"text": tlabel,
-                                  "size": tsize or fit_title_size(tlabel,
-                                                                  None),
+                    specs.append({"text": tlabel[side],
+                                  "size": tsize or fit_title_size(
+                                      tlabel[side], None),
                                   "bold": True})
-                    author = s["author_de"] if side == "de" else s["author_pt"]
+                    author = s.get(f"author_{side}")
                     if author:
                         if author_right:
                             # above the form line, same right column
@@ -286,10 +360,26 @@ def render_singers(master, path):
                     if form_raw:
                         specs.append({"text": "", "right": form_raw,
                                       "right_size": 14, "right_italic": True})
+                    # prose note (meta zone): small lines below the form,
+                    # on the side the source prints it
+                    if h.get(f"note_{side}"):
+                        specs.extend(note_specs(h[f"note_{side}"]))
+                return specs
+            hdr = {side: sum(spec_lines(sp) for sp in hdr_specs(side)) + off
+                   for side in ("de", "pt")}
+            base = min(fit_page_size(len(de), hdr["de"]),
+                       fit_page_size(len(pt), hdr["pt"]))
+            for side in ("de", "pt"):
+                lines = u[side]
+                specs = [{"text": "", "size": BASE_SIZE}
+                         for _ in range(off // 18)]
+                specs.extend(hdr_specs(side))
                 specs.extend(verse_specs(lines, None, base))
-                # repeat bars only on the PT side (as in the originals)
+                # repeat bars: PT page gets `bars`, DE page `bars_de`
+                # (the originals carry bars on the PT side only)
                 first = add_page(doc, specs, first,
-                                 bars=(u.get("bars") if side == "pt" else None),
+                                 bars=(u.get("bars") if side == "pt"
+                                       else u.get("bars_de")),
                                  bar_offset=len(specs) - len(lines))
     # blank page(s) after the last hymn (book option "back_blanks") so the
     # final text has a page behind it, as in the originals
@@ -302,61 +392,92 @@ def render_singers(master, path):
 def render_musicians(master, path):
     doc = new_doc()
     first = True
+    sections = {s["id"]: s for s in master["book"].get("sections", [])}
+    emitted = set()
     for h in master["hymns"]:
         m = h.get("musicians")
         if not m:
             continue
+        sec = h.get("section")
+        if sec in sections and sec not in emitted:
+            first = add_section_page(doc, sections[sec]["lines"], first)
+            emitted.add(sec)
         for ui, unit in enumerate(m["units"]):
             lines = [l["text"] for l in unit["lines"]]
             chords = [l["chord"] for l in unit["lines"]]
             bars = unit.get("bars")
             off = unit.get("top_offset", 0)   # author-pushed-down page
-            hdr = header_points(ui == 0, ui == 0 and bool(m.get("author")),
-                                ui == 0 and bool(m.get("form")),
-                                ui == 0 and bool(h.get("capo")))
-            base = fit_page_size(len(lines), hdr + off)
-            specs = []
-            for _ in range(off // 18):
-                specs.append({"text": "", "size": BASE_SIZE})
-            if ui == 0:
-                tlabel = f"{h['number']}. {h['title_pt']}"
-                tsize = m.get("title_size") or 18
-                spec = {"text": tlabel, "size": tsize, "bold": True}
-                # Key placement (as in the originals):
-                #  - title fits one line AND key fits beside it: same line;
-                #  - title fits one line but not with the key: key gets its
-                #    own right-aligned line;
-                #  - title wraps: key rides the last title line (tab).
-                t_w = text_w(tlabel, bold=True) * tsize
-                key_w = text_w(h["key"], bold=True) * 16 if h["key"] else 0
-                fits_line = t_w <= AVAIL_W
-                if h["key"] and fits_line and t_w + 4 + key_w > AVAIL_W:
-                    specs.append(spec)
-                    # the original renders the displaced key left-aligned
-                    specs.append({"text": h["key"], "size": 16, "bold": True})
-                else:
-                    if h["key"]:
-                        spec.update({"right": h["key"], "right_size": 16,
-                                     "right_bold": True})
-                    specs.append(spec)
-                form_raw = m.get("form_raw") or (f"({m['form']})"
-                                                 if m.get("form") else None)
-                author = author_only(m.get("author"), form_raw)
-                together = (m.get("author") and form_raw
-                            and form_raw in m["author"])
-                if author:
-                    aspec = {"text": author, "size": 16, "italic": True,
-                             "indent": AUTHOR_INDENT_MM}
-                    if together:
-                        aspec.update({"right": form_raw, "right_size": 14,
+
+            def hdr_specs():
+                specs = []
+                if ui == 0:
+                    # books with ready labels (new books) keep the
+                    # annotation in the title ("33 PAPAI VELHO (2x)");
+                    # the originals build "N. TITLE"
+                    if h.get("label"):
+                        tlabel = h["label"]
+                        if h.get("number") is not None:
+                            tlabel = tlabel.replace(
+                                f"{h['number']} ", f"{h['number']}. ", 1)
+                    else:
+                        tlabel = f"{h['number']}. {h['title_pt']}"
+                    tsize = m.get("title_size") or fit_title_size(
+                        tlabel, None)
+                    spec = {"text": tlabel, "size": tsize, "bold": True}
+                    # Key placement (as in the originals):
+                    #  - title fits one line AND key fits beside it:
+                    #    same line;
+                    #  - title fits one line but not with the key: key
+                    #    gets its own right-aligned line;
+                    #  - title wraps: key rides the last title line (tab).
+                    t_w = text_w(tlabel, bold=True) * tsize
+                    key_w = (text_w(h["key"], bold=True) * 16
+                             if h["key"] else 0)
+                    fits_line = t_w <= AVAIL_W
+                    if h["key"] and fits_line and t_w + 4 + key_w > AVAIL_W:
+                        specs.append(spec)
+                        # the original renders the displaced key
+                        # left-aligned
+                        specs.append({"text": h["key"], "size": 16,
+                                      "bold": True})
+                    else:
+                        if h["key"]:
+                            spec.update({"right": h["key"],
+                                         "right_size": 16,
+                                         "right_bold": True})
+                        specs.append(spec)
+                    form_raw = (m.get("form_raw")
+                                or (f"({m['form']})" if m.get("form")
+                                    else None))
+                    author = author_only(m.get("author"), form_raw)
+                    together = (m.get("author") and form_raw
+                                and form_raw in m["author"])
+                    if author:
+                        aspec = {"text": author, "size": 16, "italic": True,
+                                 "indent": AUTHOR_INDENT_MM}
+                        if together:
+                            aspec.update({"right": form_raw,
+                                          "right_size": 14,
+                                          "right_italic": True})
+                        specs.append(aspec)
+                    if form_raw and not together:
+                        specs.append({"text": "", "right": form_raw,
+                                      "right_size": 14,
                                       "right_italic": True})
-                    specs.append(aspec)
-                if form_raw and not together:
-                    specs.append({"text": "", "right": form_raw,
-                                  "right_size": 14, "right_italic": True})
-                if h["capo"]:
-                    specs.append({"text": "", "right": f"CAPO {h['capo']}",
-                                  "right_size": 12, "right_bold": True})
+                    if h["capo"]:
+                        specs.append({"text": "",
+                                      "right": f"CAPO {h['capo']}",
+                                      "right_size": 12, "right_bold": True})
+                    # prose note (meta zone), PT then DE on the single page
+                    for key in ("note_pt", "note_de"):
+                        if h.get(key):
+                            specs.extend(note_specs(h[key]))
+                return specs
+            hdr = sum(spec_lines(sp) for sp in hdr_specs()) + off
+            base = fit_page_size(len(lines), hdr)
+            specs = [{"text": "", "size": BASE_SIZE}
+                     for _ in range(off // 18)]
+            specs.extend(hdr_specs())
             specs.extend(verse_specs(lines, chords, base))
             first = add_page(doc, specs, first, bars=bars,
                              bar_offset=len(specs) - len(lines))
