@@ -1,0 +1,1583 @@
+{
+ "book": {
+  "id": "ausgewaelte-hymnen",
+  "title": "Ausgewählte Hymnen",
+  "pair": [
+   "pt",
+   "de"
+  ],
+  "author_right": true,
+  "typography": "fixed",
+  "front_image": {
+   "file": "pipeline/data/sources/ausgew.png"
+  },
+  "back_blanks": 1,
+  "source": "pipeline/data/sources/Sammelmappe2.pdf"
+ },
+ "hymns": [
+  {
+   "number": 17,
+   "ref": null,
+   "title_pt": "CÂNTICO DO PROFETA DANIEL",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Cristina Tati",
+   "key": "Gm",
+   "capo": "2",
+   "label": "17 CÂNTICO DO PROFETA DANIEL",
+   "label_singers": "17 CÂNTICO DO PROFETA DANIEL",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Céu e Terra, bendizei o Senhor",
+    "Louvai-o e exaltai-o para todo o sempre",
+    "Sol e Lua, bendizei o Senhor",
+    "Louvai-o e exaltai-o para todo o sempre",
+    "Astros do céu, bendizei o Senhor",
+    "Louvai-o e exaltai-o para todo o sempre",
+    "Frio e calor, bendizei o Senhor",
+    "Louvai-o e exaltai-o para todo o sempre",
+    "Luz e trevas, bendizei o Senhor",
+    "Louvai-o e exaltai-o para todo o sempre"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Cristina Tati",
+    "author_pt": "of. Cristina Tati",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Himmel und Erde, preist den Herrn",
+       "Lobt und erhebt ihn in alle Ewigkeit",
+       "",
+       "Sonne und Mond, preist den Herrn",
+       "Lobt und erhebt ihn in alle Ewigkeit",
+       "",
+       "Ihr Sterne des Himmels, preist den Herrn",
+       "Lobt und erhebt ihn in alle Ewigkeit",
+       "",
+       "Kälte und Wärme, preist den Herrn",
+       "Lobt und erhebt ihn in alle Ewigkeit",
+       "",
+       "Licht und Finsternis, preist den Herrn",
+       "Lobt und erhebt ihn in alle Ewigkeit"
+      ],
+      "pt": [
+       "Céu e Terra, bendizei o Senhor",
+       "Louvai-o e exaltai-o para todo o sempre",
+       "",
+       "Sol e Lua, bendizei o Senhor",
+       "Louvai-o e exaltai-o para todo o sempre",
+       "",
+       "Astros do céu, bendizei o Senhor",
+       "Louvai-o e exaltai-o para todo o sempre",
+       "",
+       "Frio e calor, bendizei o Senhor",
+       "Louvai-o e exaltai-o para todo o sempre",
+       "",
+       "Luz e trevas, bendizei o Senhor",
+       "Louvai-o e exaltai-o para todo o sempre"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Cristina Tati",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Céu e Terra, bendizei o Senhor",
+        "chord": "Cm/Gm",
+        "h": null
+       },
+       {
+        "text": "Louvai-o e exaltai-o para todo o sempre",
+        "chord": "D7/Gm",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Sol e Lua, bendizei o Senhor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Louvai-o e exaltai-o para todo o sempre",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Astros do céu, bendizei o Senhor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Louvai-o e exaltai-o para todo o sempre",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Frio e calor, bendizei o Senhor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Louvai-o e exaltai-o para todo o sempre",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Luz e trevas, bendizei o Senhor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Louvai-o e exaltai-o para todo o sempre",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 18,
+   "ref": null,
+   "title_pt": "O GRANDE REI",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Luis Roque",
+   "key": "Am",
+   "capo": null,
+   "label": "18 O GRANDE REI",
+   "label_singers": "18 O GRANDE REI",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "É  Mãe Natureza",
+    "É  Pai protetor",
+    "Ei grande Rei",
+    "Que vive no meu coração",
+    "Palavras de Deus",
+    "Ouço aqui nesta sessão",
+    "São os ensinamentos",
+    "Do velho Juramidam"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Luis Roque",
+    "author_pt": "of. Luis Roque",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Mutter bist du, Natur",
+       "Vater, der uns beschützt",
+       "",
+       "O großer König",
+       "Der in meinem Herzen lebt",
+       "",
+       "Gottes Worte",
+       "Hör ich hier in dieser Versammlung",
+       "",
+       "Sie sind die Lehren",
+       "Des alten Juramidam"
+      ],
+      "pt": [
+       "É  Mãe Natureza",
+       "É  Pai protetor",
+       "",
+       "Ei grande Rei",
+       "Que vive no meu coração",
+       "",
+       "Palavras de Deus",
+       "Ouço aqui nesta sessão",
+       "",
+       "São os ensinamentos",
+       "Do velho Juramidam"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Luis Roque",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "É  Mãe Natureza",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "É  Pai protetor",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Ei grande Rei",
+        "chord": "Am/ E",
+        "h": null
+       },
+       {
+        "text": "Que vive no meu coração",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Palavras de Deus",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Ouço aqui nesta sessão",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "São os ensinamentos",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Do velho Juramidam",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 33,
+   "ref": null,
+   "title_pt": "NO INFINITO DO ESPAÇO",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Sonia Palhares",
+   "key": "Am",
+   "capo": null,
+   "label": "33 NO INFINITO DO ESPAÇO",
+   "label_singers": "33 NO INFINITO DO ESPAÇO",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "No infinito do Espaço",
+    "Onde vibra a Presença de Deus",
+    "E dos Seres Divinos",
+    "Que habitam todos mundos seus",
+    "Verde, Azul e Branco",
+    "Rei Jagube e Mãe Rainha",
+    "No resplendor destas matas",
+    "Jesus Cristo Bom Mestre ensina"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Sonia Palhares",
+    "author_pt": "of. Sonia Palhares",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Im unendlichen Raum",
+       "Wo Gottes Gegenwart vibriert",
+       "Und der göttlichen Wesen",
+       "Die all ihre Welten bewohnen",
+       "",
+       "Grün, Blau und Weiß",
+       "König Jagube und Mutter Königin",
+       "Im Glanz dieser Wälder",
+       "Der gute Meister Jesus Christus lehrt"
+      ],
+      "pt": [
+       "No infinito do Espaço",
+       "Onde vibra a Presença de Deus",
+       "E dos Seres Divinos",
+       "Que habitam todos mundos seus",
+       "",
+       "Verde, Azul e Branco",
+       "Rei Jagube e Mãe Rainha",
+       "No resplendor destas matas",
+       "Jesus Cristo Bom Mestre ensina"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Sonia Palhares",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "No infinito do Espaço",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "Onde vibra a Presença de Deus",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "E dos Seres Divinos",
+        "chord": "E",
+        "h": null
+       },
+       {
+        "text": "Que habitam todos mundos seus",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Verde, Azul e Branco",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Rei Jagube e Mãe Rainha",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "No resplendor destas matas",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Jesus Cristo Bom Mestre ensina",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 49,
+   "ref": null,
+   "title_pt": "O AMOR DIVINO",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Antonio Gomes",
+   "key": "D",
+   "capo": null,
+   "label": "49 O AMOR DIVINO",
+   "label_singers": "49 O AMOR DIVINO",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "O Amor Divino",
+    "Que o Mestre nos entregou",
+    "Da nossa Mãe Soberana",
+    "E do nosso Pai Criador",
+    "Este Amor Divino",
+    "Nós devemos consagrar",
+    "Que é o Amor de Jesus Cristo",
+    "Ele mandou o Mestre nos dar",
+    "O Amor Divino",
+    "Gravemos no coração",
+    "Que esta luz que o Mestre dá",
+    "É para todos seus irmãos",
+    "O Amor Divino",
+    "Da nossa Mãe Criadora",
+    "É o alimento do Espírito",
+    "E da matéria sofredora"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Antonio Gomes",
+    "author_pt": "of. Antonio Gomes",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Die göttliche Liebe",
+       "Die der Meister uns geschenkt",
+       "Von unserer Königin Mutter",
+       "Und unseres Schöpfer Vaters",
+       "",
+       "Diese göttliche Liebe",
+       "Müssen wir weihen",
+       "Die die Liebe Jesu Christi ist",
+       "Er sandte den Meister, uns sie zu geben",
+       "",
+       "Die göttliche Liebe",
+       "Meißeln wir ins Herz",
+       "Dieses Licht, das der Meister gibt",
+       "Ist für all seine Brüder",
+       "",
+       "Die göttliche Liebe",
+       "Von unserer Schöpfer Mutter",
+       "Ist die Nahrung des Geistes",
+       "Und der leidenden Materie"
+      ],
+      "pt": [
+       "O Amor Divino",
+       "Que o Mestre nos entregou",
+       "Da nossa Mãe Soberana",
+       "E do nosso Pai Criador",
+       "",
+       "Este Amor Divino",
+       "Nós devemos consagrar",
+       "Que é o Amor de Jesus Cristo",
+       "Ele mandou o Mestre nos dar",
+       "",
+       "O Amor Divino",
+       "Gravemos no coração",
+       "Que esta luz que o Mestre dá",
+       "É para todos seus irmãos",
+       "",
+       "O Amor Divino",
+       "Da nossa Mãe Criadora",
+       "É o alimento do Espírito",
+       "E da matéria sofredora"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Antonio Gomes",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "O Amor Divino",
+        "chord": "D",
+        "h": null
+       },
+       {
+        "text": "Que o Mestre nos entregou",
+        "chord": "Bm",
+        "h": null
+       },
+       {
+        "text": "Da nossa Mãe Soberana",
+        "chord": "G / D",
+        "h": null
+       },
+       {
+        "text": "E do nosso Pai Criador",
+        "chord": "A / D",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Este Amor Divino",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Nós devemos consagrar",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Que é o Amor de Jesus Cristo",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Ele mandou o Mestre nos dar",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "O Amor Divino",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Gravemos no coração",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Que esta luz que o Mestre dá",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "É para todos seus irmãos",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "O Amor Divino",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Da nossa Mãe Criadora",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "É o alimento do Espírito",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "E da matéria sofredora",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 59,
+   "ref": null,
+   "title_pt": "O ANJO DE DEUS",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Pd Alfredo",
+   "key": "Am",
+   "capo": null,
+   "label": "59 O ANJO DE DEUS",
+   "label_singers": "59 O ANJO DE DEUS",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "O Anjo de Deus nos protege",
+    "Com seu Santo Manto Azul",
+    "De leste a oeste, de norte a sul",
+    "Viva a Estrela do Azul",
+    "Que faz brilhar as estrelas do céu",
+    "Do Arcanjo Rafael",
+    "Esta globo gira perfeito",
+    "Com diversas amostragens de cor",
+    "É Deus em tudo é o fruto e a flor",
+    "Viva do meu Criador",
+    "Que faz brotar com todo vigor",
+    "Vida do Rei do Amor"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Pd Alfredo",
+    "author_pt": "of. Pd Alfredo",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Gottes Engel schützt uns",
+       "Mit seinem heiligen blauen Mantel",
+       "",
+       "Von Ost nach West, von Nord nach Süd",
+       "Es lebe der blaue Stern",
+       "",
+       "Der die Sterne des Himmels strahlen lässt",
+       "Des Erzengels Rafael",
+       "",
+       "Dieser Globus dreht sich vollendet",
+       "Mit vielfältigen Farbmustern",
+       "",
+       "Gott ist in allem, ist Frucht und Blüte",
+       "Hoch meinem Schöpfer",
+       "",
+       "Der mit voller Kraft sprossen lässt",
+       "Das Leben des Liebekönigs"
+      ],
+      "pt": [
+       "O Anjo de Deus nos protege",
+       "Com seu Santo Manto Azul",
+       "",
+       "De leste a oeste, de norte a sul",
+       "Viva a Estrela do Azul",
+       "",
+       "Que faz brilhar as estrelas do céu",
+       "Do Arcanjo Rafael",
+       "",
+       "Esta globo gira perfeito",
+       "Com diversas amostragens de cor",
+       "",
+       "É Deus em tudo é o fruto e a flor",
+       "Viva do meu Criador",
+       "",
+       "Que faz brotar com todo vigor",
+       "Vida do Rei do Amor"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Pd Alfredo",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "O Anjo de Deus nos protege",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "Com seu Santo Manto Azul",
+        "chord": "Dm/ E /Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "De leste a oeste, de norte a sul",
+        "chord": "Dm / E",
+        "h": null
+       },
+       {
+        "text": "Viva a Estrela do Azul",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Que faz brilhar as estrelas do céu",
+        "chord": "Dm / E",
+        "h": null
+       },
+       {
+        "text": "Do Arcanjo Rafael",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Esta globo gira perfeito",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Com diversas amostragens de cor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "É Deus em tudo é o fruto e a flor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Viva do meu Criador",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Que faz brotar com todo vigor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Vida do Rei do Amor",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 62,
+   "ref": null,
+   "title_pt": "ESPADA DE SAO MIGUEL",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Baixinha",
+   "key": "Dm",
+   "capo": null,
+   "label": "62 ESPADA DE SAO MIGUEL",
+   "label_singers": "62 ESPADA DE SAO MIGUEL",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Da Terra ao Astral",
+    "Os inimigos atacar",
+    "Na espada de São Miguel",
+    "Todos vão se transformar",
+    "As estrelas no céu",
+    "Brilham pra quem tem amor",
+    "Nas matas do meu Pai",
+    "Corre agua e nasce flor",
+    "As curas estão abertas",
+    "Aos bons de coração",
+    "Quem recebe merece",
+    "Agradece e nunca esquece"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Baixinha",
+    "author_pt": "of. Baixinha",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Von der Erde zum Astral",
+       "Greifen die Feinde an",
+       "Im Schwert des heiligen Miguel",
+       "Sich alle verwandeln",
+       "",
+       "Die Sterne am Himmel",
+       "Scheinen für alle, die lieben",
+       "In den Wäldern meines Vaters",
+       "Fließt das Wasser, blüht die Blume",
+       "",
+       "Die Heilungen stehen offen",
+       "Für alle guten Herzen",
+       "Wer empfängt, hat es verdient",
+       "Sagt Dank und vergisst nie"
+      ],
+      "pt": [
+       "Da Terra ao Astral",
+       "Os inimigos atacar",
+       "Na espada de São Miguel",
+       "Todos vão se transformar",
+       "",
+       "As estrelas no céu",
+       "Brilham pra quem tem amor",
+       "Nas matas do meu Pai",
+       "Corre agua e nasce flor",
+       "",
+       "As curas estão abertas",
+       "Aos bons de coração",
+       "Quem recebe merece",
+       "Agradece e nunca esquece"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Baixinha",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Da Terra ao Astral",
+        "chord": "Dm",
+        "h": null
+       },
+       {
+        "text": "Os inimigos atacar",
+        "chord": "A7",
+        "h": null
+       },
+       {
+        "text": "Na espada de São Miguel",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Todos vão se transformar",
+        "chord": "Dm",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "As estrelas no céu",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Brilham pra quem tem amor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Nas matas do meu Pai",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Corre agua e nasce flor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "As curas estão abertas",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Aos bons de coração",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Quem recebe merece",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Agradece e nunca esquece",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 69,
+   "ref": null,
+   "title_pt": "REI DA FLORESTA",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Flavio Passos",
+   "key": "Am",
+   "capo": null,
+   "label": "69 REI DA FLORESTA",
+   "label_singers": "69 REI DA FLORESTA",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Oh Rei das Matas, Rei da Floresta",
+    "Dono da Luz que aqui se manifesta",
+    "Todo o louvor a Vós destino",
+    "Oh Rei do Amor, oh Rei Divino",
+    "Vejam a glória do Santo Daime",
+    "A união de todos no canto da Verdade",
+    "É o Senhor da Criação",
+    "Em cada um humilde coração",
+    "Jaci de lótus tão graciosa",
+    "És desta terra a flor mais preciosa",
+    "És cintilante emanação",
+    "Da Grande Rainha iluminação"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Flavio Passos",
+    "author_pt": "of. Flavio Passos",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "O König der Haine, König der Wälder",
+       "Herr des Lichts, das hier erscheint",
+       "Dir widme ich all mein Lob",
+       "O König der Liebe, o göttlicher König",
+       "",
+       "Seht die Herrlichkeit des Santo Daime",
+       "Die Einheit aller im Lied der Wahrheit",
+       "Er ist der Herr der Schöpfung",
+       "In jedem demütigen Herzen",
+       "",
+       "So anmutige Lotusblume",
+       "Du, kostbarste Blume dieser Erde",
+       "Du strahlende Ausstrahlung",
+       "Der Großen Königin Erleuchtung"
+      ],
+      "pt": [
+       "Oh Rei das Matas, Rei da Floresta",
+       "Dono da Luz que aqui se manifesta",
+       "Todo o louvor a Vós destino",
+       "Oh Rei do Amor, oh Rei Divino",
+       "",
+       "Vejam a glória do Santo Daime",
+       "A união de todos no canto da Verdade",
+       "É o Senhor da Criação",
+       "Em cada um humilde coração",
+       "",
+       "Jaci de lótus tão graciosa",
+       "És desta terra a flor mais preciosa",
+       "És cintilante emanação",
+       "Da Grande Rainha iluminação"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Flavio Passos",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Oh Rei das Matas, Rei da Floresta",
+        "chord": "Am / E",
+        "h": null
+       },
+       {
+        "text": "Dono da Luz que aqui se manifesta",
+        "chord": "Am",
+        "h": null
+       },
+       {
+        "text": "Todo o louvor a Vós destino",
+        "chord": "Dm / Am",
+        "h": null
+       },
+       {
+        "text": "Oh Rei do Amor, oh Rei Divino",
+        "chord": "E / Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Vejam a glória do Santo Daime",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "A união de todos no canto da Verdade",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "É o Senhor da Criação",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Em cada um humilde coração",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Jaci de lótus tão graciosa",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "És desta terra a flor mais preciosa",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "És cintilante emanação",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Da Grande Rainha iluminação",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": "20b",
+   "ref": null,
+   "title_pt": "OH! LUA",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": "of. Pd Alfredo",
+   "key": "Am",
+   "capo": null,
+   "label": "20b OH! LUA",
+   "label_singers": "20b OH! LUA",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Oh Lua eu vós agradeço",
+    "Por este luar criador",
+    "Em troca, vos ofereço",
+    "Esta canção com amor",
+    "Vós mais o meu Sol Dourado",
+    "Que embeleza o céu",
+    "São quem nos dão este conforto",
+    "Aqui, doce como mel",
+    "Dou viva ao Sol e à Lua",
+    "E às estrelas também",
+    "A Terra, à floresta e o mar",
+    "O vento e a todo além"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": "gew. Pd Alfredo",
+    "author_pt": "of. Pd Alfredo",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "O Mond, ich danke dir",
+       "Für diesen schaffenden Mondglanz",
+       "",
+       "Als Dank schenk ich dir",
+       "Dieses Lied mit Liebe",
+       "",
+       "Du und meine goldne Sonne",
+       "Die den Himmel verschönert",
+       "",
+       "Die uns diesen Trost schenken",
+       "Hier, süß wie Honig",
+       "",
+       "Lang lebe Sonne und Mond",
+       "Und den Sternen auch",
+       "",
+       "Die Erde, der Wald und das Meer",
+       "Der Wind und alles Jenseits"
+      ],
+      "pt": [
+       "Oh Lua eu vós agradeço",
+       "Por este luar criador",
+       "",
+       "Em troca, vos ofereço",
+       "Esta canção com amor",
+       "",
+       "Vós mais o meu Sol Dourado",
+       "Que embeleza o céu",
+       "",
+       "São quem nos dão este conforto",
+       "Aqui, doce como mel",
+       "",
+       "Dou viva ao Sol e à Lua",
+       "E às estrelas também",
+       "",
+       "A Terra, à floresta e o mar",
+       "O vento e a todo além"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": "of. Pd Alfredo",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Oh Lua eu vós agradeço",
+        "chord": "Am / E / Am",
+        "h": null
+       },
+       {
+        "text": "Por este luar criador",
+        "chord": "E",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Em troca, vos ofereço",
+        "chord": "Dm / Am",
+        "h": null
+       },
+       {
+        "text": "Esta canção com amor",
+        "chord": "E / Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Vós mais o meu Sol Dourado",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Que embeleza o céu",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "São quem nos dão este conforto",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Aqui, doce como mel",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Dou viva ao Sol e à Lua",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "E às estrelas também",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "A Terra, à floresta e o mar",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "O vento e a todo além",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 53,
+   "ref": null,
+   "title_pt": "ORAÇÃO DE SÃO FRANCISCO",
+   "title_de": null,
+   "form": null,
+   "form_raw": null,
+   "author": null,
+   "key": "Gm",
+   "capo": null,
+   "label": "53 ORAÇÃO DE SÃO FRANCISCO",
+   "label_singers": "53 ORAÇÃO DE SÃO FRANCISCO",
+   "label_de": null,
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Senhor,",
+    "Fazei-me instrumento de vossa paz",
+    "Onde houver ódio, que eu leve o amor",
+    "Onde houver ofensa que eu leve o perdão",
+    "Onde houver discórdia que eu leve a união",
+    "Onde houver duvida que eu leve a fé",
+    "Onde houver erro que eu leve a verdade",
+    "Onde houver desespero que eu leve a Esperança",
+    "Onde houver tristeza que eu leve alegria",
+    "Onde houver trevas que eu leve a luz",
+    "O Mestre, Fazei que eu procure mais",
+    "Consolar que ser consolado",
+    "Compreender que ser compreendido",
+    "Amar que ser amado",
+    "Pois é dando que se recebe",
+    "E perdoando que se é perdoado",
+    "E é morrendo que se vive",
+    "Para a Vida eterna"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": null,
+    "form_pt_raw": null,
+    "author_de": null,
+    "author_pt": null,
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Herr,",
+       "Mache mich zu einem Werkzeug deines Friedens",
+       "",
+       "Wo Hass ist, bringe ich Liebe",
+       "Wo Kränkung ist, bringe ich Vergebung",
+       "Wo Zwietracht ist, bringe ich Eintracht",
+       "Wo Zweifel ist, bringe ich Glauben",
+       "",
+       "Wo Irrtum ist, bringe ich Wahrheit",
+       "Wo Verzweiflung ist, bringe ich Hoffnung",
+       "Wo Trauer ist, bringe ich Freude",
+       "Wo Finsternis ist, bringe ich Licht",
+       "",
+       "Meister, lass mich mehr suchen",
+       "Trösten statt getröstet zu sein",
+       "Verstehen statt verstanden zu sein",
+       "Lieben statt geliebt zu sein",
+       "Denn indem man gibt, empfängt man",
+       "Und wer vergibt, der wird verziehen",
+       "Und wer stirbt, der lebt",
+       "Zum ewigen Leben"
+      ],
+      "pt": [
+       "Senhor,",
+       "Fazei-me instrumento de vossa paz",
+       "",
+       "Onde houver ódio, que eu leve o amor",
+       "Onde houver ofensa que eu leve o perdão",
+       "Onde houver discórdia que eu leve a união",
+       "Onde houver duvida que eu leve a fé",
+       "",
+       "Onde houver erro que eu leve a verdade",
+       "Onde houver desespero que eu leve a Esperança",
+       "Onde houver tristeza que eu leve alegria",
+       "Onde houver trevas que eu leve a luz",
+       "",
+       "O Mestre, Fazei que eu procure mais",
+       "Consolar que ser consolado",
+       "Compreender que ser compreendido",
+       "Amar que ser amado",
+       "Pois é dando que se recebe",
+       "E perdoando que se é perdoado",
+       "E é morrendo que se vive",
+       "Para a Vida eterna"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": null,
+    "form_raw": null,
+    "author": null,
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Senhor,",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Fazei-me instrumento de vossa paz",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver ódio, que eu leve o amor",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver ofensa que eu leve o perdão",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver discórdia que eu leve a união",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver duvida que eu leve a fé",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver erro que eu leve a verdade",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver desespero que eu leve a Esperança",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver tristeza que eu leve alegria",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Onde houver trevas que eu leve a luz",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "O Mestre, Fazei que eu procure mais",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Consolar que ser consolado",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Compreender que ser compreendido",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Amar que ser amado",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Pois é dando que se recebe",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "E perdoando que se é perdoado",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "E é morrendo que se vive",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Para a Vida eterna",
+        "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  }
+ ]
+}
