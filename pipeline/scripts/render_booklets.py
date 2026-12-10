@@ -40,6 +40,19 @@ Extended book options / hymn fields (Santo Cruzeiro):
       the musicians page);
     - singers unit bars_de: repeat bars for the DE page (the originals
       carry bars on the PT side only).
+
+Extended book options (Ausgewählte Hymnen, 2026-12-11):
+    - book.front_image: {file, fill?, align?, text?} — page 1 is the
+      image (auto-trimmed white border; the artwork is scaled to full
+      width, never stretched or cropped; the rest of the page is filled
+      with fill: "white" (default) or "blur" = a full-bleed blurred echo
+      of the artwork; align: "bottom" (default) or "center"); `text` is
+      an optional list of overlay lines (bold white, centered, near top).
+    - book.typography: "fixed" — house style: titles 18 pt constant
+      (wrap, never shrink), verses 16 pt reduced to 15 pt at most, and
+      CAPO / form / author (dedication) / notes 10 pt. Default "legacy"
+      reproduces the original books' sizes (per-hymn title sizes, 16 pt
+      authors, 14 pt forms, 12 pt capo/notes, page base down to 9 pt).
 """
 
 import json
@@ -115,11 +128,17 @@ def fit_title_size(text, right, base=18.0, min_size=14.0):
 FIT_SAFETY = 2.0   # pt: the Pages round-trip steals sub-point slack; a
                    # page sized to the exact limit overflows its last line
 
+# house style (book option typography: "fixed"): titles 18 pt constant,
+# verses 16 pt reduced to 15 pt at most, CAPO / form / author / notes 10
+# pt (user rule 2026-12-11)
+MIN_PAGE_FIXED = 15.0
+FIXED_AUTH, FIXED_FORM, FIXED_CAPO, FIXED_NOTE = 10.0, 10.0, 10.0, 10.0
 
-def fit_page_size(n_lines, header_pts, base=BASE_SIZE):
+
+def fit_page_size(n_lines, header_pts, base=BASE_SIZE, min_page=MIN_PAGE):
     """Shrink the page base size until all verse lines fit vertically."""
     s = base
-    while s > MIN_PAGE and (header_pts + n_lines * s * PITCH
+    while s > min_page and (header_pts + n_lines * s * PITCH
                             > AVAIL_H - FIT_SAFETY):
         s -= 0.5
     return s
@@ -142,10 +161,10 @@ def wrap_text(t, size):
     return out
 
 
-def note_specs(note):
+def note_specs(note, size=NOTE_SIZE):
     """Prose note (meta zone) -> small left-aligned lines, wrapped."""
-    return [{"text": t, "size": NOTE_SIZE, "pitch": NOTE_SIZE * PITCH}
-            for t in wrap_text(note, NOTE_SIZE)]
+    return [{"text": t, "size": size, "pitch": size * PITCH}
+            for t in wrap_text(note, size)]
 
 
 def spec_lines(spec):
@@ -187,6 +206,90 @@ def add_section_page(doc, lines, first):
         r.bold = True
         r.font.size = Pt(sz)
     return False
+
+
+COVER_PX = (1480, 2100)   # exact A5 ratio (148:210), 254 dpi
+
+
+def _trim_white_border(im, thresh=245, frac=0.98):
+    """Crop away a near-white border (scans often carry one)."""
+    from PIL import Image
+    W, H = im.size
+    px = im.load()
+    row_white = lambda y: sum(1 for x in range(0, W, 4)
+                              if all(c > thresh for c in px[x, y])) / (W // 4)
+    col_white = lambda x: sum(1 for y in range(0, H, 4)
+                              if all(c > thresh for c in px[x, y])) / (H // 4)
+    top = next((y for y in range(H) if row_white(y) < frac), 0)
+    bot = next((y for y in range(H - 1, -1, -1) if row_white(y) < frac), H - 1)
+    left = next((x for x in range(W) if col_white(x) < frac), 0)
+    right = next((x for x in range(W - 1, -1, -1) if col_white(x) < frac),
+                 W - 1)
+    return im.crop((left, top, right + 1, bot + 1))
+
+
+def build_cover_image(front, out_path):
+    """Composite the front page image to full A5 (COVER_PX).
+
+    The artwork is auto-trimmed, scaled to full width and placed on the
+    page — never stretched or cropped. The remaining space is filled by
+    `front["fill"]`: "white" (default) or "blur" (a full-bleed, blurred
+    echo of the artwork itself); the artwork's position is
+    `front["align"]`: "bottom" (default) or "center".
+    `front["text"]` (optional list of lines) is overlaid bold white,
+    centered near the top.
+    """
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
+    im = _trim_white_border(Image.open(front["file"]).convert("RGB"))
+    W, H = im.size
+    cw, ch = COVER_PX
+    if front.get("fill") == "blur":
+        # blurred background: scale to cover the page, center-crop, blur
+        s = max(cw / W, ch / H)
+        bg = im.resize((int(W * s) + 2, int(H * s) + 2), Image.LANCZOS)
+        x0, y0 = (bg.width - cw) // 2, (bg.height - ch) // 2
+        bg = bg.crop((x0, y0, x0 + cw, y0 + ch))
+        bg = bg.filter(ImageFilter.GaussianBlur(55))
+    else:
+        bg = Image.new("RGB", (cw, ch), "white")
+    # sharp artwork at full width, bottom- or center-aligned
+    fg = im.resize((cw, int(cw * H / W)), Image.LANCZOS)
+    y = (ch - fg.height) // 2 if front.get("align") == "center" \
+        else ch - fg.height
+    bg.paste(fg, (0, y))
+    if front.get("text"):
+        draw = ImageDraw.Draw(bg)
+        size = 110
+        font = ImageFont.truetype(f"{_FONT_DIR}/Arial Bold.ttf", size)
+        y = 130
+        for line in front["text"]:
+            w = draw.textlength(line, font=font)
+            draw.text(((cw - w) / 2 + 3, y + 3), line, font=font, fill="black")
+            draw.text(((cw - w) / 2, y), line, font=font, fill="white")
+            y += int(size * PITCH)
+    bg.save(out_path)
+    return out_path
+
+
+def add_cover_page(doc, img_path):
+    """Page 1 = the full-page image.
+
+    The section break ends the (zero-margin) cover section *inside the
+    image paragraph's pPr* — python-docx' add_section would append a
+    separate break paragraph that overflows the exact-height page.
+    Subsequent pages belong to the normal-margin body section.
+    """
+    from docx.oxml.ns import qn
+    p = doc.add_paragraph()
+    p.add_run().add_picture(img_path, width=Mm(PAGE_W_MM))
+    cover_sect = etree.fromstring(etree.tostring(doc.sections[0]._sectPr))
+    for el in cover_sect.findall(f"{{{W_NS}}}pgMar"):
+        cover_sect.remove(el)
+    pgmar = etree.Element(f"{{{W_NS}}}pgMar")
+    for a in ("top", "bottom", "left", "right", "header", "footer", "gutter"):
+        pgmar.set(f"{{{W_NS}}}{a}", "0")
+    cover_sect.find(f"{{{W_NS}}}pgSz").addnext(pgmar)
+    p._p.get_or_add_pPr().append(cover_sect)
 
 
 def new_doc():
@@ -294,6 +397,16 @@ def render_singers(master, path):
     # (user rule 2026-12-10); the original books keep the left-indented
     # author and are reproduced verbatim
     author_right = master["book"].get("author_right", False)
+    fixed = master["book"].get("typography") == "fixed"
+    min_page = MIN_PAGE_FIXED if fixed else MIN_PAGE
+    front = master["book"].get("front_image")
+    if front:
+        # full-page cover image = page 1 (same page-shift role as
+        # front_title: DE page ends up LEFT of its PT page)
+        img = os.path.join(os.path.dirname(path) or ".",
+                           f"{master['book']['id']}_front.png")
+        add_cover_page(doc, build_cover_image(front, img))
+        first = False
     # front title page (book option "front_title"): shifts the hymn pages
     # by one so that, when folded/ring-bound, each DE page sits LEFT of its
     # PT page (as in the originals: DE on verso, PT on recto)
@@ -338,37 +451,47 @@ def render_singers(master, path):
             def hdr_specs(side):
                 specs = []
                 if ui == 0:
-                    tsize = s.get(f"title_{side}_size")
-                    specs.append({"text": tlabel[side],
-                                  "size": tsize or fit_title_size(
-                                      tlabel[side], None),
+                    tsize = (18 if fixed
+                             else s.get(f"title_{side}_size")
+                             or fit_title_size(tlabel[side], None))
+                    specs.append({"text": tlabel[side], "size": tsize,
                                   "bold": True})
                     author = s.get(f"author_{side}")
                     if author:
+                        asz = FIXED_AUTH if fixed else 16
                         if author_right:
                             # above the form line, same right column
-                            specs.append({"text": "", "right": author,
-                                          "right_size": 16,
-                                          "right_italic": True})
+                            spec = {"text": "", "right": author,
+                                    "right_size": asz, "right_italic": True}
+                            if fixed:
+                                spec["size"] = asz   # 10 pt paragraph pitch
+                            specs.append(spec)
                         else:
-                            specs.append({"text": author, "size": 16,
+                            specs.append({"text": author, "size": asz,
                                           "italic": True,
                                           "indent": AUTHOR_INDENT_MM})
                     form_raw = (s.get(f"form_{side}_raw")
                                 or (f"({s['form_' + side]})"
                                     if s.get(f"form_{side}") else None))
                     if form_raw:
-                        specs.append({"text": "", "right": form_raw,
-                                      "right_size": 14, "right_italic": True})
+                        fsz = FIXED_FORM if fixed else 14
+                        # legacy keeps a 16 pt paragraph (18 pt pitch)
+                        # around the 14 pt form, as in the originals
+                        spec = {"text": "", "right": form_raw,
+                                "right_size": fsz, "right_italic": True}
+                        if fixed:
+                            spec["size"] = fsz
+                        specs.append(spec)
                     # prose note (meta zone): small lines below the form,
                     # on the side the source prints it
                     if h.get(f"note_{side}"):
-                        specs.extend(note_specs(h[f"note_{side}"]))
+                        nsz = FIXED_NOTE if fixed else NOTE_SIZE
+                        specs.extend(note_specs(h[f"note_{side}"], nsz))
                 return specs
             hdr = {side: sum(spec_lines(sp) for sp in hdr_specs(side)) + off
                    for side in ("de", "pt")}
-            base = min(fit_page_size(len(de), hdr["de"]),
-                       fit_page_size(len(pt), hdr["pt"]))
+            base = min(fit_page_size(len(de), hdr["de"], min_page=min_page),
+                       fit_page_size(len(pt), hdr["pt"], min_page=min_page))
             for side in ("de", "pt"):
                 lines = u[side]
                 specs = [{"text": "", "size": BASE_SIZE}
@@ -392,6 +515,14 @@ def render_singers(master, path):
 def render_musicians(master, path):
     doc = new_doc()
     first = True
+    fixed = master["book"].get("typography") == "fixed"
+    min_page = MIN_PAGE_FIXED if fixed else MIN_PAGE
+    front = master["book"].get("front_image")
+    if front:
+        img = os.path.join(os.path.dirname(path) or ".",
+                           f"{master['book']['id']}_front.png")
+        add_cover_page(doc, build_cover_image(front, img))
+        first = False
     sections = {s["id"]: s for s in master["book"].get("sections", [])}
     emitted = set()
     for h in master["hymns"]:
@@ -421,8 +552,11 @@ def render_musicians(master, path):
                                 f"{h['number']} ", f"{h['number']}. ", 1)
                     else:
                         tlabel = f"{h['number']}. {h['title_pt']}"
-                    tsize = m.get("title_size") or fit_title_size(
-                        tlabel, None)
+                    # fixed: 18 pt constant — a too-long title wraps
+                    # naturally instead of shrinking
+                    tsize = (18 if fixed
+                             else m.get("title_size")
+                             or fit_title_size(tlabel, None))
                     spec = {"text": tlabel, "size": tsize, "bold": True}
                     # Key placement (as in the originals):
                     #  - title fits one line AND key fits beside it:
@@ -452,29 +586,38 @@ def render_musicians(master, path):
                     author = author_only(m.get("author"), form_raw)
                     together = (m.get("author") and form_raw
                                 and form_raw in m["author"])
+                    asz = FIXED_AUTH if fixed else 16
+                    fsz = FIXED_FORM if fixed else 14
                     if author:
-                        aspec = {"text": author, "size": 16, "italic": True,
+                        aspec = {"text": author, "size": asz, "italic": True,
                                  "indent": AUTHOR_INDENT_MM}
                         if together:
                             aspec.update({"right": form_raw,
-                                          "right_size": 14,
+                                          "right_size": fsz,
                                           "right_italic": True})
                         specs.append(aspec)
                     if form_raw and not together:
-                        specs.append({"text": "", "right": form_raw,
-                                      "right_size": 14,
-                                      "right_italic": True})
+                        fspec = {"text": "", "right": form_raw,
+                                 "right_size": fsz, "right_italic": True}
+                        if fixed:
+                            fspec["size"] = fsz
+                        specs.append(fspec)
                     if h["capo"]:
-                        specs.append({"text": "",
-                                      "right": f"CAPO {h['capo']}",
-                                      "right_size": 12, "right_bold": True})
+                        cspec = {"text": "",
+                                 "right": f"CAPO {h['capo']}",
+                                 "right_size": FIXED_CAPO if fixed else 12,
+                                 "right_bold": True}
+                        if fixed:
+                            cspec["size"] = FIXED_CAPO
+                        specs.append(cspec)
                     # prose note (meta zone), PT then DE on the single page
                     for key in ("note_pt", "note_de"):
                         if h.get(key):
-                            specs.extend(note_specs(h[key]))
+                            nsz = FIXED_NOTE if fixed else NOTE_SIZE
+                            specs.extend(note_specs(h[key], nsz))
                 return specs
             hdr = sum(spec_lines(sp) for sp in hdr_specs()) + off
-            base = fit_page_size(len(lines), hdr)
+            base = fit_page_size(len(lines), hdr, min_page=min_page)
             specs = [{"text": "", "size": BASE_SIZE}
                      for _ in range(off // 18)]
             specs.extend(hdr_specs())
@@ -483,6 +626,10 @@ def render_musicians(master, path):
                              bar_offset=len(specs) - len(lines))
         for _ in range(m.get("blank_after", 0)):
             first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
+    # blank page(s) after the last hymn (book option "back_blanks"), so
+    # the final text has a page behind it, as in the originals
+    for _ in range(master["book"].get("back_blanks", 0)):
+        first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     doc.save(path)
     return path
 
