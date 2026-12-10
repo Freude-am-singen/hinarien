@@ -139,6 +139,12 @@ human-proofread**. Before any print run, review:
 
 ## Conventions
 
+- **Empty pages are kept.** If a source (or the layout logic) contains
+  empty/blank pages, they stay in the booklet — they are what make the
+  out-language / in-language alignment work (DE verso / PT recto across
+  the spread). Never "clean up", merge, or skip a blank page: an
+  extractor records it (`blank_after`, `back_blanks`, empty unit rows),
+  a renderer emits it. (User rule 2026-12-11.)
 - Commit as you go, grouped per stage (extractor → master → renderer →
   docs), like M1 (`dfcbe3d`).
 - The pre-existing untracked files at the repo root (`Este_presenca.pages`,

@@ -113,8 +113,10 @@ A5 page even at 9 pt; it must flow.
   deviation, open todo for the Cruzeiro re-render (hymns 36/64/div 5).
 - Repeat bars on the PT page (`bars`); a new book may carry `bars_de` for
   the DE page.
-- Blank pages are **intentional** for double-sided binding — never
-  auto-remove.
+- Blank pages are **intentional** for double-sided binding — **never
+  auto-remove** (user rule 2026-12-11: empty pages found in a source or
+  produced by the layout are kept in the booklet, because they are what
+  make the out-language / in-language alignment work).
 - **`front_image`** book option: page 1 is the image, scaled to full width,
   **never stretched or cropped**; the remaining page area is filled with
   `fill: "white"` (default) or `"blur"` (a full-bleed blurred echo of the
