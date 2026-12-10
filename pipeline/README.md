@@ -1,0 +1,217 @@
+# Booklet Production Pipeline — Research & Format Spec
+
+Goal: take Portuguese hymn text (input: PDF / DOCX / plain text), translate it
+(German or English, parameterized), and produce print-ready A5 double-sided
+booklets as `.pages` files (plus PDF) for two booklet types.
+
+Booklets are **ring-bound**. The pipeline must respect binding margins and
+keep translated (DE/EN) pages aligned with the Portuguese pages for binding.
+
+---
+
+## 1. File format findings (verified on Fluente Luz Universal)
+
+### `.pages` files
+- A `.pages` file is a ZIP bundle: `Index/*.iwa` + `Data/` (images) + `Metadata/`.
+- `.iwa` = protobuf stream in a non-standard Snappy framing:
+  `chunk = [1 byte type][3-byte LE length][body]`, body = raw Snappy block
+  (varint uncompressed length + LZ77).
+- The entire document text lives in type-`2001` messages as one long string
+  per text frame. Full text extraction from `.pages` works **without Pages**.
+  (Parser: `pipeline/scripts/iwa.py`.)
+- Layout (positions, page breaks) is in other protobuf types and is not
+  practically decodable → **page structure is read from the PDF instead**.
+
+### Why we read layout from PDFs
+The PDF export gives clean per-page text with font/size/position, which is
+exactly what pagination needs. Workflow: `.pages` → (Pages) → PDF → parse.
+
+### Verified typography (from PDFs)
+- Page: A5 portrait, 420 × 595 pt.
+- Text geometry: margins left 54 / right 38.5 / top 53.6 / bottom 57.5 pt
+  (text right edge at 381.5 pt); body lines use **exact** leading of
+  1.125 × font size (16 pt body → 18 pt pitch).
+- Fonts: Arial family only (regular / bold / italic); a few legacy Times spans.
+- Titles: **18 pt bold** is the norm in both books; the author used **16 pt**
+  for a few titles (singers 17, 50, 52, 62; musicians 17, 50, 52, 54, 59, 62).
+  The actual per-hymn size is extracted from the originals into the master
+  (`title_size` / `title_de_size` / `title_pt_size`) and rendered verbatim.
+- Body: 16 pt. The originals shrink individual over-long lines to 15/14/13 pt
+  (sometimes a whole page to 15 pt); the renderer mirrors this.
+- Musicians chords: 16 pt **bold**, right-aligned; form line 14 pt italic,
+  right-aligned; CAPO 12 pt bold, right-aligned above the chord column.
+
+---
+
+## 2. Booklet type A — "Singers" (translated hymns)
+
+Layout per hymn (DE/EN side + PT side):
+
+- Title: **18 pt bold** (a few titles are 16 pt in the originals — see §1;
+  the per-hymn size is stored in the master).
+- Musical form line in italic: `marcha` / `valsa` / `mazurka`
+  (DE: `Marsch` / `Walzer` / `Mazurka`).
+- Body text: **16 pt** default.
+- Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
+  A hymn with N units = 2N pages.
+- **Horizontal alignment rule:** the PT page of a unit must mirror the DE page
+  line-for-line — same number of lines, same stanza breaks, same vertical
+  start — so that on the open leaf the two languages align across the spread.
+  Master data is therefore line-paired: every PT line has exactly one DE line.
+- If a translated verse is too long for one page: shrink font for that verse
+  only (16 → smaller, in steps), before touching margins.
+- Blank ("white") pages are intentional and required for correct
+  double-sided alignment/binding — do not "optimize" them away.
+
+## 3. Booklet type B — "Musicians" (Portuguese + chords)
+
+- **No page flipping while playing:** page breaks only **between verse units**,
+  never mid-verse. (This "no flip" requirement applies to this booklet only.)
+- Title: 18 pt bold, with the **key** bold, right-aligned on the title line
+  (`1. SOU FILHO            Cm`). Two original quirks, kept verbatim:
+  - hymn 50 (title too wide for the key): the key gets its own line,
+    **left-aligned** (16 pt bold);
+  - hymn 24 (wrapped title): the key rides the wrapped continuation line
+    (`…E A` / `VIDA Am`);
+  - a parenthesized first chord prints as regular `(` + bold `(Dm) Am`
+    (hymn 9) — the master keeps the chord verbatim.
+- Author line (e.g. `of. Pd Sebastião`) and form line in italic.
+- **`CAPO II` etc.: 12 pt bold, right-aligned — in the same right column as
+  the chords** (sits above the chord column).
+- Chords: bold, right-aligned at the end of the line they play on
+  (`Sou filho da Rainha Iemanjá          Am / E / Am`).
+- Short hymn ending on a page → **blank page(s)** may follow so the next hymn
+  starts on a fresh page where the layout wants it.
+- Hymn spanning > 2 pages: currently solved manually (3rd+ pages taped as a
+  fold-out). The pipeline will **detect and report** such hymns so the
+  fold-out can be prepared deliberately; a proper digital fold-out is a later
+  feature.
+
+## 4. Print / binding constraints
+
+- Ring binding → **inner margin must be larger than outer** (gutter for the
+  rings). Target: mirrored margins, e.g. outer 12 mm, inner 20 mm,
+  top/bottom 15–16 mm. (Tune against a test print; originals used ~19 mm
+  fixed left, ~13.5 mm right, ~19 mm top, ~20 mm bottom.)
+- All page counts must work for double-sided A5; white pages are part of the
+  layout (see §2/§3).
+
+## 5. Master data (source of truth)
+
+One JSON file per book in `pipeline/data/`, e.g.
+`fluente-luz-universal.master.json`:
+
+```
+book: { id, title, source, pair: [pt, de|en] }
+hymns: [
+  { number, title_pt, title_de, form, author, key, capo,
+    singers:   {                  # null when the hymn has no translation
+        form_de, form_de_raw, form_pt, form_pt_raw,   # raw = as printed,
+        author_de, author_pt,                         # e.g. "( Marsch )"
+        title_de_size, title_pt_size,                 # 18 or 16, per originals
+        units: [                                    # one unit = one spread
+          { de: [line, ...],                        # blank line = stanza break
+            pt: [line, ...] } ] }                   # de/pt must align 1:1
+    musicians: {                  # null when the hymn has no chords
+        form, form_raw, author, title_size,
+        author_form_together,     # form token printed on the author line
+        units: [                  # one unit = one page (no flip mid-verse)
+          [ { text, chord, h }, ... ] ],
+        blank_after }             # intentional white pages after this hymn
+    } }
+]
+```
+
+Rules:
+- `de`/`pt` line counts per unit **must match** (translation must be
+  line-for-line). Extractor and renderer both validate and report mismatches.
+- A new hymn (PT only, no translation, no chords) is added to the master by
+  the ingestion script; translation and chords are later passes that fill in
+  the missing fields. Same master file drives: singers booklet, musicians
+  booklet, and the translation work queue.
+
+## 6. Pipeline stages
+
+```
+ingest (PDF/DOCX/text) → master JSON
+        → translate (LLM, line-for-line prompt, human review)
+        → render:  docx (A5, mirrored margins, Arial, right tab stops)
+        → convert: Pages 15.4 via AppleScript → .pages + .pdf
+        → verify:  page count, line-pairing, verse fits one page (PyMuPDF)
+```
+
+### Generation: why DOCX, can we write `.pages` directly?
+- No public writer exists for `.pages` (Snappy-framed protobuf, per-app
+  schema registry); writing one is a research project with high risk.
+- **DOCX → Pages works and is proven** (POC passed: A5 geometry, 18 pt bold
+  title, right-aligned bold chords, 12 pt CAPO all render correctly).
+  It is the "editable source" step; the loss is limited to exotic layout
+  hints, which this simple single-column format doesn't use.
+- Fallback (later): HTML/CSS → PDF directly for print, keep DOCX→Pages for
+  the editable `.pages`.
+
+### Known Pages quirks (this machine)
+- The old Pages 14.5 (`com.apple.iWork.Pages`) has been **deleted** from
+  /Applications; the installed app is Pages 15.4 "Pages Creator Studio"
+  (bundle id `com.apple.Pages`). Leftover `~/Library/Containers/
+  com.apple.iWork.Pages*` folders are inert ballast (optional to delete).
+- Export to `.pages` must use **`as Pages 09`** (the sdef enumerator), not
+  `as Pages` (which fails with `-1728 "cannot read every page"`).
+  `as PDF` works normally.
+- Address the app by `application id "com.apple.Pages"`.
+- **Pages is sandboxed** and cannot open files from the repo. `pages_convert.py`
+  therefore stages each DOCX into an approved temp dir, converts there, and
+  moves the `.pages`/PDF back.
+- **Line spacing must be exact, not multiple-based.** Multiple-based spacing
+  renders ~20.2 pt per 16 pt line in Pages and overflows pages. The DOCX
+  writer therefore emits per-paragraph `w:spacing w:lineRule="exact"` at
+  1.125 × font size.
+
+## 7. Translation (optimization TODO — draft for discussion)
+
+Current prompt (`Translation_prompt.txt`) produces translations that are
+**too interpretive**. Constraints we need (draft rules):
+
+1. **Line-for-line:** each Portuguese line = exactly one target-language line.
+   No splitting, no merging, no added or dropped lines (singers-booklet
+   alignment depends on it).
+2. **Meaning-accurate first, poetry second:** prefer a natural, singable
+   phrasing that stays close to the original wording; no imagery or content
+   that is not in the source.
+3. Preserve sacred names/forms exactly as in the existing books:
+   `Iemanjá`, `São João`, `Nossa Senhora`, `Jungfrau`, `Muttergottes` …
+4. Musical terms: `marcha→Marsch`, `valsa→Walzer`, `mazurka→Mazurka`;
+   refrain lines (identical repeated PT lines) must translate to identical
+   repeated target lines.
+5. Output format: same stanza structure (blank lines), no chords, no numbers,
+   no commentary.
+
+Full prompt draft to be finalized together in a next step.
+
+## 8. Milestones
+
+- **M1 — done (2026-12-10):** master JSON rebuilt from both originals; both
+  booklets regenerated (DOCX → Pages → PDF) and diffed page-by-page:
+  - singers: **68 of 68 pages text-identical** to the original;
+  - musicians: **63 of 64** — the one diff (p.26) is a *typesetting quirk in
+    the original* (chord `G / D` printed with zero gap after the lyric);
+    the generated page has the correct space and is the one to keep.
+  - Extraction reports 15 known issues, all "no translation (musicians-only)"
+    = the M3 translation queue (hymns 19, 21, 24, 27, 29, 32, 33, 37, 41,
+    45, 47, 49, 51, 54, 59). Hymn 51 spans 4 musicians pages (the >2-page
+    fold-out case, reported by the renderer).
+- **M2:** ingestion of new hymns (PDF/DOCX/text) into the master format.
+- **M3:** translation pass — rework the prompt together (see §7), then
+  translate the 15 musicians-only hymns; new hymns get the non-chords variant
+  first, the musicians variant is derived afterwards.
+- **M4:** remaining catalog books (Cura, Santa Maria, …) parameterized by
+  language pair; cover/TOC/back pages come from a design template.
+
+## 9. Open questions
+
+1. Exact gutter/inner margin for the ring binding — decide after a test print.
+2. Blank-page policy: which hymns must start on which side (right/verso)?
+   Observed in current musicians book: hymns just continue page-by-page
+   (hymn 2 = 1 page, hymn 4 starts immediately on the next page).
+3. Cover/TOC/back pages: part of the design template — do we keep them as a
+   fixed template (image + static pages) and only generate the hymn pages?
