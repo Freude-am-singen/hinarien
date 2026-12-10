@@ -8,6 +8,11 @@ and generates A5 ring-bound booklets.
 
 - `pipeline/README.md` — the format spec, milestones, and findings
   (read §10 for the Santo Cruzeiro ingestion findings).
+- `pipeline/KNOWLEDGE.md` — **the how**: all accumulated mechanics —
+  `.pages` format, A5 geometry/typography numbers, DOCX→Pages quirks,
+  the PDF-extraction model, fit arithmetic, and the verification
+  workflow. Read this first before touching the renderer or adding a
+  new book.
 - `pipeline/data/*.master.json` — one master JSON per book (source of
   truth). Source PDFs: `pipeline/data/sources/`.
 - `pipeline/out/` — rendered booklets (`.docx` editable source, `.pages`
