@@ -135,9 +135,25 @@ One JSON file per book in `pipeline/data/`, e.g.
 `fluente-luz-universal.master.json`:
 
 ```
-book: { id, title, source, pair: [pt, de|en] }
+book: { id, title, source, pair: [pt, de|en],
+        front_title?,    # front title page (rendered centered, 18 pt)
+        back_blanks?,    # intentional blank pages after the last hymn
+        author_right?,   # true: author/form in the right chord column
+                         # (new books); false (default): author left-indented
+        sections?       # [{id, lines}] — a section title page is inserted
+                         # before the first hymn with that "section" id
+      }
 hymns: [
-  { number, title_pt, title_de, form, author, key, capo,
+  { number,             # null for unnumbered entries (intro samples, etc.)
+    title_pt, title_de, form, author, key, capo,
+    section?,           # id into book.sections
+    label?,             # ready-made title for the musicians book
+    label_singers?,     # ready-made title for the PT page (singers)
+    label_de?,          # ready-made title for the DE page
+    note_pt?, note_de?, # prose notes (meta zone), 12 pt left-aligned under
+                         # the form: note_pt on the PT page, note_de on the
+                         # DE page, both stacked on the musicians page
+    title_size?,        # per-hymn title size from the source
     singers:   {                  # null when the hymn has no translation
         form_de, form_de_raw, form_pt, form_pt_raw,   # raw = as printed,
         author_de, author_pt,                         # e.g. "( Marsch )"
@@ -146,6 +162,7 @@ hymns: [
           { de: [line, ...],                        # blank line = stanza break
             pt: [line, ...],
             bars?: [{x, start, end}, ...],          # repeat bars (PT lines)
+            bars_de?: [{x, start, end}, ...],       # repeat bars (DE lines)
             top_offset?: n } ] }                    # page pushed down by hand
     musicians: {                  # null when the hymn has no chords
         form, form_raw, author, title_size,
@@ -158,6 +175,11 @@ hymns: [
     } }
 ]
 ```
+
+Label fallbacks: without `label*` the renderer builds the originals'
+`"N TITLE"` (singers) / `"N. TITLE"` (musicians). Books whose source has no
+target-language title (Santo Cruzeiro) leave `title_de`/`label_de` empty and
+the renderer prints the PT label on the DE page.
 
 Rules:
 - `de`/`pt` line counts per unit **must match** (translation must be
@@ -211,6 +233,13 @@ ingest (PDF/DOCX/text) → master JSON
   renders ~20.2 pt per 16 pt line in Pages and overflows pages. The DOCX
   writer therefore emits per-paragraph `w:spacing w:lineRule="exact"` at
   1.125 × font size.
+- **`space_before` is dropped at the top of a page** (verified for both the
+  first page and a page-break-before paragraph). Vertical centering (front
+  title, section title pages) therefore uses blank 18-pt spacer lines
+  instead.
+- The Pages round-trip steals a sub-point amount of vertical slack: a page
+  sized to the exact limit overflows its last line onto a blank page. The
+  renderer keeps a 2 pt safety margin (`FIT_SAFETY`).
 
 ## 7. Translation (optimization TODO — draft for discussion)
 
@@ -245,12 +274,60 @@ Full prompt draft to be finalized together in a next step.
     = the M3 translation queue (hymns 19, 21, 24, 27, 29, 32, 33, 37, 41,
     45, 47, 49, 51, 54, 59). Hymn 51 spans 4 musicians pages (the >2-page
     fold-out case, reported by the renderer).
-- **M2:** ingestion of new hymns (PDF/DOCX/text) into the master format.
+- **M2 — done (2026-12-10):** ingestion proven end-to-end on the
+  **Santo Cruzeiro** hymnal (165-page A4 source, PT + DE + guitar chords in
+  one score): `extract_cruzeiro.py` produces the master
+  (`pipeline/data/santo-cruzeiro.master.json`, 134 entries, 2 sections);
+  renderer gains sections, ready labels, prose notes, DE-side bars,
+  multi-page overflow. Verified: page census clean (singers 278 p,
+  musicians 138 p — every page accounted for), spread alignment, repeat
+  bars, section pages, front/back matter. Findings and judgment calls:
+  §10.
 - **M3:** translation pass — rework the prompt together (see §7), then
   translate the 15 musicians-only hymns; new hymns get the non-chords variant
   first, the musicians variant is derived afterwards.
 - **M4:** remaining catalog books (Cura, Santa Maria, …) parameterized by
   language pair; cover/TOC/back pages come from a design template.
+
+## 10. Santo Cruzeiro ingestion — findings & judgment calls (2026-12-10)
+
+Source: 165-page A4 *score* (not a booklet): one hymn per reading stream
+(left column top→bottom, then right column, split at x≈300); PT and DE
+verses alternate per hymn; guitar chords sit one pitch above their line;
+author/book-level credit only ("Mestre Raimundo Irineu Serra"), no per-hymn
+key/capo/author.
+
+**Extracted** (134 entries = 2 intro samples + 112 main + 15 *hinos novos* +
+5 *Diversões do Mestre*), all 1:1 line-paired PT↔DE, zero positional
+fallbacks. Curation lives in explicit tables in `extract_cruzeiro.py`
+(`DE_WRAP_MERGE`, `DE_NO_MERGE`, `DE_OFFSET`, `DE_GAP_AFTER`,
+`DE_VIVAS_TAIL`, `DE_REPRINT_MOVE`), each entry page-verified.
+
+Judgment calls to review:
+- **No DE titles in the source** → DE pages reuse the PT label (except
+  MARCHINHA, which has a quoted DE subtitle → `title_de`/`label_de`).
+- **`(Nx)` repetition counts** and `(de pé)` notes ride the label, not the
+  title (as printed); continuation-line annotations fold into `ann_extra`
+  (singers label only), matching main-header behavior.
+- **Source asymmetries kept as printed:** hymn 3 DE starts at PT group 2
+  (refrain reprints stay PT-only); hymn 6's PT refrain is reprinted at the
+  head of the DE section before the translation (moved, `DE_REPRINT_MOVE`)
+  so the repeat bars mirror PT↔DE; hymn 76 DE omits one line (gap); hymns
+  1 and OFERECIMENTO close with a DE-only "VIVAS!".
+- **Absent numbers 7, 14, 25** in the main list (25 reprinted as
+  OFERECIMENTO in *hinos novos*); left as gaps, not renumbered.
+- **Multi-page hymns:** 36 (48 lines), 64 (43), div 5 (52) physically do not
+  fit one A5 page even at the 9 pt minimum → they flow onto continuation
+  pages (no header), DE then PT, matching the printed order. A true fold-out
+  remains a later feature (§3).
+- **Section pages** (p141 *"HINOS NOVOS" OU CRUZEIRINHO*, p159 *DIVERSÕES DO
+  MESTRE*) reproduced as own pages in both booklets; a line that cannot fit
+  A5 width at 24 pt is shrunk to ≥16 pt.
+- **Source typos kept verbatim** (e.g. hymn 16 "Feuewerk").
+- **Nested repeat bars** still cannot be rendered (one bar per line); the
+  extractor reports the affected hymns.
+- **German hyphenated line breaks** in the source (e.g. `Ich bit-te`,
+  `We - lt`) are kept as printed.
 
 ## 9. Open questions
 
