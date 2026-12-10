@@ -52,17 +52,38 @@ source PDF/DOCX/text
 | `CHORD_GAP` | 12 pt | min gap between lyric end and chord start |
 | author indent (originals) | 10.5 mm | left-indented author line x≈84 pt |
 | line pitch | **1.125 × font size** | 16 pt body → 18 pt pitch, `lineRule="exact"` |
-| body | **16 pt** Arial | over-long single lines shrink 0.5 pt steps, min 8 |
-| page base shrink | min **9 pt** (`MIN_PAGE`) | whole page shrinks before any line is lost |
-| title | **18 pt bold** (a few 16 in originals; per-hymn `title_size`) | left-aligned; wrap avoided, shrink instead (`fit_title_size`, min 14) |
-| chords | **bold, right-aligned** at end of the line they play on | tab stop at the right edge |
-| CAPO | 12 pt bold, right-aligned, above the chord column | |
-| form line | 14 pt italic, right-aligned in the chord column | |
-| author | new books (`author_right: true`): 16 pt italic, right column, **directly above the form**; originals: left-indented x≈84 | |
-| prose notes (`note_pt`/`note_de`) | 12 pt, left-aligned, wrapped, below the form | PT note → PT page, DE note → DE page, both stacked on musicians |
+| chords | **bold, right-aligned** at end of the line they play on, **always the verse line's size** (text + chord shrink together in 0.5 pt steps when the line is too wide) | tab stop at the right edge |
 
-**A line's height is the paragraph's pitch, not the text size**: a 14 pt
-form line in a 16 pt paragraph takes **18 pt** of height. Header height must
+### Typography — house style vs. legacy (user correction 2026-12-11)
+
+The older "shrink everything down to 8/9 pt" rule was a miscalculation.
+**House style for new books** (`book.typography: "fixed"`, set on every new
+master from now on):
+
+| element | size |
+|---|---|
+| titles | **18 pt bold, constant** — a too-long title *wraps* (naturally), it is never shrunk |
+| verses | **16 pt**, reduced to **15 pt at most** when a hymn must fit the page ("I sometimes reduce verses to 15 pt to fit") |
+| CAPO / form (marcha/waltz/mazurka) / dedication (author line) / notes | **10 pt** |
+
+**Chords follow the verse line's size** — never a fixed size. The line
+shrinks as a unit (text + chord), which is the user's "reduce the line of
+text by a point to balance it".
+
+**Legacy books keep the originals' sizes verbatim** (`typography` absent —
+the renderer default): per-hymn `title_size` 18/16 extracted from the
+source PDF, author 16 pt italic (left-indented x≈84, or right column with
+`author_right: true`, directly above the form), form 14 pt italic,
+CAPO 12 pt bold, notes 12 pt, single over-long lines shrink in 0.5 pt
+steps to min 8 pt, and the whole page base may drop to min 9 pt
+(`MIN_PAGE`) — this is how the original books were typeset, reproduced
+faithfully. Do not apply the fixed sizes to fluente-luz / santo-cruzeiro
+masters without a user decision (re-rendering Cruzeiro in fixed
+typography is an open todo — AGENTS.md).
+
+**A line's height is the paragraph's pitch, not the text size**: in legacy
+mode a 14 pt form line sits in a 16 pt paragraph (18 pt pitch); in fixed
+mode the paragraph takes the 10 pt size. Header height must
 be measured from the *actual spec list* (`spec_lines`: wrap count at the
 text's size × the paragraph's pitch). A fixed estimate (old
 `header_points`) under-counts and produces phantom blank pages.
@@ -79,15 +100,30 @@ A5 page even at 9 pt; it must flow.
 **Singers** (translated + PT):
 - DE page **left (verso)**, PT page **right (recto)**; hymns start on even
   positions; front matter pads for it. Book options: `front_title`
-  (one centered 18 pt front page), `back_blanks: n`.
+  (one centered 18 pt front page), `back_blanks: n` (honored by **both**
+  booklets), `front_image` (see below).
 - PT/DE must align **line-for-line across the spread**: same line count,
   same stanza breaks (blank line = break), same vertical start, same base
   size on both pages. Master data is line-paired.
 - A PT stanza-break line is **blank on both sides** (grid is the PT's).
+- **Multi-page hymns keep DE left / PT right until the hymn ends** (user
+  rule 2026-12-11): a hymn that overflows must continue as *paired
+  spreads* (DE₁/PT₁, then DE₂/PT₂ …), not as all-DE pages followed by
+  all-PT pages. The current renderer flows DE first, then PT — a known
+  deviation, open todo for the Cruzeiro re-render (hymns 36/64/div 5).
 - Repeat bars on the PT page (`bars`); a new book may carry `bars_de` for
   the DE page.
 - Blank pages are **intentional** for double-sided binding — never
   auto-remove.
+- **`front_image`** book option: page 1 is the image, scaled to full width,
+  **never stretched or cropped**; the remaining page area is filled with
+  `fill: "white"` (default) or `"blur"` (a full-bleed blurred echo of the
+  artwork), the artwork is `align: "bottom"` (default) or `"center"`, and
+  `text: [...]` overlays bold-white centered lines near the top. The
+  zero-margin cover section break is embedded in the image paragraph's
+  `pPr` (a separate break paragraph overflows the exact-height page).
+  The image's white border is auto-trimmed. `ausgew.png` (hummingbird
+  cover) chose white/bottom after a 4-variant visual test.
 
 **Musicians** (PT + chords):
 - **No page flipping while playing**: page breaks only between verse units.
@@ -134,8 +170,10 @@ Full annotated schema: `README.md` §5. Conventions that matter:
   long bilingual instruction, OFERECIMENTO's usage note, …).
 - Books without target-language titles (Cruzeiro): `title_de`/`label_de`
   empty → DE page reuses the PT label.
-- `book`: `{id, title, pair, front_title?, back_blanks?, author_right?,
-  sections?: [{id, lines}]}`; `hymns[].section` selects the section page.
+- `book`: `{id, title, pair, front_title?, front_image?, back_blanks?,
+  author_right?, typography?, sections?: [{id, lines}]}`;
+  `hymns[].section` selects the section page. `typography: "fixed"` =
+  house style (18/16→15/10, see §3); absent = legacy original sizes.
 - German chord names as printed: `Cis-m`, `Fis-m`, `Hm`, `HØ`, `Hø`, …
 
 ## 6. DOCX → Pages: the quirks that cost time (all verified)
@@ -200,6 +238,30 @@ header → meta zone → lyrics. Transferable lessons:
   `Ich bit-te`); record deviations in `README.md` §10-style findings
   instead of silently "fixing" them.
 
+### Sammelmappe2 model (one page per hymn, `extract_sammelmappe.py`)
+
+A simpler source: each page holds one hymn — header row ("N. TITLE" with
+the key as a separate right span at the same y), an author row hugging the
+header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
+**right chord column (x ≥ 190)**. Transferable mechanics:
+
+- **Raw PDF rows are not lines.** A chord can be split across line objects
+  at the same y ("Am /" + "E"), and a lyric can carry an inline chord.
+  Merge rows within **y-tolerance 2 pt** into logical lines; the left part
+  (x < 190) is text, the right part is the chord; split an inline trailing
+  chord at the **leftmost** whitespace run before a full chord-to-end
+  suffix (a greedy prefix peels "D" off "G / D").
+- A **lone chord row** (chord in either column, no text) binds to the end
+  of the *previous* lyric line (user decision, hymn 17 "D7/Gm").
+- **Stanza breaks** = y-gap between consecutive lyric lines > **1.6 × the
+  median pitch** (pitch = median of all gaps; breaks measured 28.5–48.9 pt
+  vs 16.3 pt pitch).
+- Decorative "♥" and the Wingdings private-use glyph `\uf052` are filtered.
+- **No DE in the source** → the German text is a *translation pass*
+  (`DE_TEXT` table in the extractor, M3 direction: line-for-line, PT
+  wording first, refrains identical, DE ≤ ~40 % longer than the PT line,
+  sacred names kept). Every new PT-only book follows this pattern.
+
 ## 8. Verification workflow (no originals to diff for new books)
 
 - **Extract round-trip:** re-extract, diff the master; census must be
@@ -232,14 +294,27 @@ header → meta zone → lyrics. Transferable lessons:
   master `27e3faf`, renderer `6632d36`, docs `bb7bce8`). Booklets in
   `pipeline/out/` (278 pp singers / 138 pp musicians), mechanically
   verified. **Human proof-reading is open — checklist in `AGENTS.md`.**
+- **Ausgewählte Hymnen (2026-12-11):** 9 hymns from Sammelmappe2.pdf,
+  PT + chords, no DE in the source → DE translated in the M3 direction
+  (in the extractor's `DE_TEXT` table, pending human proof-reading).
+  First book to use the new house features: `front_image` (ausgew.png,
+  white fill, bottom-aligned) and `typography: "fixed"`. Booklets in
+  `pipeline/out/` (singers 20 pp / musicians 11 pp). Hymns keep source
+  order (17, 18, 33, 49, 59, 62, 69, 20b, 53). **Open todos (AGENTS.md):**
+  re-render Cruzeiro in fixed typography; multi-page paired-spread flow;
+  configurable translation languages.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
   fidelity hierarchy, ban list, glossary, few-shot, ~40 % length bound);
   15-hymn queue from M1 (19, 21, 24, 27, 29, 32, 33, 37, 41, 45, 47, 49,
   51, 54, 59). Cruzeiro needs no translation (DE in the source).
+  **Input/output languages for translation should become
+  configurable/detectable** (currently PT→DE is hard-wired into prompts
+  and extractors) — todo.
 - **Open decisions:** overflow hymns 36/64/div-5 (continuation page vs
-  fold-out); PT-title-on-DE-page; `(Nx)` routing to singers label only;
-  nested-bar limitation; M1 musicians fold-out still manual; physical test
-  print of a few spreads (binding margins, chord-on-line alignment).
+  fold-out; and the new paired-spread DE-left/PT-right flow rule);
+  PT-title-on-DE-page; `(Nx)` routing to singers label only; nested-bar
+  limitation; M1 musicians fold-out still manual; physical test print of
+  a few spreads (binding margins, chord-on-line alignment).
 - **Known source facts** (Cruzeiro): 134 entries (2 intro duplicates of
   hymns 29/30 kept as printed; gaps at 7/14/25 — 25 reprinted as
   OFERECIMENTO in *hinos novos*; MARCHINHA = title-only instrumental
@@ -259,6 +334,11 @@ python3 pipeline/scripts/extract_cruzeiro.py \
 python3 pipeline/scripts/render_booklets.py pipeline/data/santo-cruzeiro.master.json tmp/cz_render
 python3 pipeline/scripts/render_booklets.py pipeline/data/fluente-luz-universal.master.json pipeline/out
 python3 pipeline/scripts/render_booklets.py pipeline/data/test-caminho.master.json pipeline/out
+python3 pipeline/scripts/render_booklets.py pipeline/data/ausgewaelte-hymnen.master.json pipeline/out
+
+# extract (Ausgewählte Hymnen; DE_TEXT table carries the translation)
+python3 pipeline/scripts/extract_sammelmappe.py \
+  pipeline/data/sources/Sammelmappe2.pdf pipeline/data/ausgewaelte-hymnen.master.json
 
 # convert DOCX → .pages + .pdf (Pages 15.4, staged through temp)
 python3 pipeline/scripts/pages_convert.py pipeline/out/santo-cruzeiro_singers.docx pipeline/out/santo-cruzeiro_musicians.docx

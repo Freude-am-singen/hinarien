@@ -17,8 +17,10 @@ and generates A5 ring-bound booklets.
   truth). Source PDFs: `pipeline/data/sources/`.
 - `pipeline/out/` — rendered booklets (`.docx` editable source, `.pages`
   deliverable, `.pdf` reference) for every book: fluente-luz-universal,
-  test-caminho, santo-cruzeiro.
+  test-caminho, santo-cruzeiro, ausgewaelte-hymnen.
 - `pipeline/scripts/` — `extract_cruzeiro.py` (Cruzeiro source → master),
+  `extract_sammelmappe.py` (Sammelmappe2/Ausgewählte Hymnen source →
+  master; the German text lives in its `DE_TEXT` table),
   `render_booklets.py` (master → DOCX), `pages_convert.py` (DOCX →
   `.pages`/PDF via Pages 15.4 AppleScript), `verify_output.py`.
 
@@ -53,7 +55,62 @@ Key facts (detail in `pipeline/README.md` §10):
 - Regression status: fluente-luz singers 68/68 pages identical, musicians
   differs only on p50 (harmless reflow from the header-height fix).
 
+## Ausgewählte Hymnen (2026-12-11) — status & open work
+
+9 hymns from `pipeline/data/sources/Sammelmappe2.pdf` (PT + guitar
+chords, **no German in the source**). First book to use the new house
+features: `front_image` (the hummingbird artwork `ausgew.png`, white
+fill, bottom-aligned — chosen from a 4-variant visual test) and
+`typography: "fixed"` (house style, user rule 2026-12-11: titles
+18 pt constant — wrap instead of shrink; verses 16 pt → 15 pt at most;
+CAPO / form / dedication / notes 10 pt; chords always follow the verse
+line's size). German was translated in the M3 direction and lives in the
+extractor's `DE_TEXT` table. Booklets in `pipeline/out/` (singers 20 pp,
+musicians 11 pp), mechanically verified (census clean, cover full-bleed,
+regressions 0-diff except the known p50 reflow).
+
+## ⚠️ Open todos (do in a later session, in this order)
+
+1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — the Cruzeiro
+   master must gain `"typography": "fixed"` in its book options and be
+   re-rendered + converted + re-verified (census, spot-check hymns 3/6/36/
+   56/45, section pages). This changes sizes vs. the committed legacy
+   output (authors 16→10 pt, forms 14→10 pt, capo 12→10 pt, pages that
+   shrank below 15 pt go back up) — expect a different page census; treat
+   the new output as the deliverable only after the user sees it.
+   (The old `MIN_PAGE` 9 pt shrink and `fit_title_size` title shrinking
+   must NOT apply to fixed books.)
+2. **Multi-page hymns: paired-spread flow** (user rule 2026-12-11) — a
+   hymn that overflows must continue DE left / PT right **until the hymn
+   ends** (DE₁/PT₁, DE₂/PT₂, …), not all-DE-then-all-PT as the current
+   renderer does. Affects Cruzeiro hymns 36/64/div-5 in the singers book.
+   The renderer currently emits units sequentially per side inside one
+   unit; it must be restructured to split an overflowing unit into
+   page-sized sub-spreads with per-side headers (page 2+ keeps the
+   headerless flow, only the sides alternate in pairs).
+3. **Configurable translation languages** — make the input/output
+   languages of the translation pass configurable/detectable (currently
+   PT→DE is hard-wired into the prompt, the M3 direction, and the
+   extractor's `DE_TEXT` pattern).
+4. **Proof-read the Ausgewählte Hymnen booklet** (see checklist below).
+
 ## ⚠️ Proof-reading todo (open — not yet done)
+
+### Ausgewählte Hymnen (first in, it's the new book)
+
+- [ ] **All 9 hymns, both booklets** vs. `Sammelmappe2.pdf`: lyrics,
+      chords (incl. hymn 17's D7/Gm bound to the "Louvai-o" line and
+      **CAPO 2**), keys, authors; hymn 53 without author/chords;
+      "20b" kept as string number.
+- [ ] **The German translation** (`DE_TEXT` table in
+      `extract_sammelmappe.py`, mine — not the user's work): singability,
+      length balance vs. the PT lines, sacred names, refrains identical.
+- [ ] Front page: the white/bottom cover treatment (variant C).
+- [ ] The two hymn-53 lines that still overflow at 15 pt ("Onde houver
+      desespero…" PT, "Mache mich zu einem Werkzeug…" DE) were shrunk to
+      14.5 pt in that spread only — confirm acceptable.
+
+### Santo Cruzeiro
 
 The Santo Cruzeiro booklets in `pipeline/out/` are **mechanically
 verified (page census, spread alignment, bar positions) but NOT
@@ -88,7 +145,9 @@ human-proofread**. Before any print run, review:
   `Mestre_Irineu/…`, `Pd_Ze_Ricardo/…`, `Wunder_Berliner_Liederbuch/…`,
   `pipeline/data/sources/`, `tmp/`) are user material — leave them alone.
 - `tmp/` is scratch space for renders and dumps.
-- Booklet rules (chords bold right-aligned, CAPO 12 pt, author above form
-  in the right column for new books, DE on verso / PT on recto,
-  intentional blank pages) are specified in `pipeline/README.md` §2–§4 —
-  do not "optimize" them away.
+- Booklet rules (chords bold right-aligned in the verse line's size,
+  house typography 18/16→15/10 for `typography: "fixed"` books, author
+  above form in the right column for new books, DE on verso / PT on
+  recto — multi-page hymns keep pairing until the hymn ends — intentional
+  blank pages) are specified in `pipeline/README.md` §2–§4 and
+  `pipeline/KNOWLEDGE.md` §3–§4 — do not "optimize" them away.

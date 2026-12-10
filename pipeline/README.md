@@ -59,9 +59,15 @@ Layout per hymn (DE/EN side + PT side):
   The original singers book prints the author left-indented (x=84 pt);
   its reproduction keeps that verbatim (option off by default).
   The form line is 14 pt italic in the originals.
-- Body text: **16 pt** default.
+- Body text: **16 pt** default. New books use the **fixed house typography**
+  (book option `typography: "fixed"`): titles 18 pt constant (a too-long
+  title wraps, it is never shrunk), verses 16 pt reduced to 15 pt at most,
+  and CAPO / form / author (dedication) / notes 10 pt. The original books
+  keep their extracted per-hymn sizes (legacy default).
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
-  A hymn with N units = 2N pages.
+  A hymn with N units = 2N pages. **When a hymn overflows onto extra pages it
+  keeps DE left / PT right until the hymn ends** (paired spreads), not
+  all-DE-then-all-PT.
 - **Horizontal alignment rule:** the PT page of a unit must mirror the DE page
   line-for-line — same number of lines, same stanza breaks, same vertical
   start — so that on the open leaf the two languages align across the spread.
@@ -137,9 +143,19 @@ One JSON file per book in `pipeline/data/`, e.g.
 ```
 book: { id, title, source, pair: [pt, de|en],
         front_title?,    # front title page (rendered centered, 18 pt)
+        front_image?,    # {file, fill?, align?, text?} — page 1 is the
+                         # image, full width, never stretched/cropped; the
+                         # rest of the page is filled with fill: "white"
+                         # (default) or "blur" (blurred echo of the image);
+                         # align: "bottom" (default) or "center"; text: an
+                         # optional list of bold-white overlay lines
         back_blanks?,    # intentional blank pages after the last hymn
         author_right?,   # true: author/form in the right chord column
                          # (new books); false (default): author left-indented
+        typography?,     # "fixed": house style — titles 18 pt constant
+                         # (wrap, never shrink), verses 16 pt (15 pt at
+                         # most), CAPO/form/author/notes 10 pt. Absent:
+                         # reproduce the original books' sizes verbatim
         sections?       # [{id, lines}] — a section title page is inserted
                          # before the first hymn with that "section" id
       }
@@ -283,9 +299,25 @@ Full prompt draft to be finalized together in a next step.
   musicians 138 p — every page accounted for), spread alignment, repeat
   bars, section pages, front/back matter. Findings and judgment calls:
   §10.
+- **Ausgewählte Hymnen — done (2026-12-11):** first book on the new house
+  features. 9 hymns from `Sammelmappe2.pdf` (PT + guitar chords, **no DE**
+  in the source → German translated in the M3 direction, held in the
+  extractor's `DE_TEXT` table, pending human proof-reading).
+  `extract_sammelmappe.py` (one page per hymn; chord column x≥190; raw-row
+  merging; solo-chord binding; y-gap stanza breaks) →
+  `pipeline/data/ausgewaelte-hymnen.master.json`. Renderer additions:
+  `front_image` (full-page image, white/blur fill, bottom/center, text
+  overlay) and `typography: "fixed"` (house style: titles 18 pt constant,
+  verses 16→15 pt, CAPO/form/author/notes 10 pt; chords always the verse
+  line's size). Booklets in `pipeline/out/` (singers 20 pp, musicians
+  11 pp). Open todos in `AGENTS.md`: re-render Cruzeiro in fixed
+  typography; paired-spread flow for multi-page hymns; configurable
+  translation languages.
 - **M3:** translation pass — rework the prompt together (see §7), then
   translate the 15 musicians-only hymns; new hymns get the non-chords variant
-  first, the musicians variant is derived afterwards.
+  first, the musicians variant is derived afterwards. Make the translation
+  **input/output languages configurable/detectable** (currently PT→DE
+  hard-wired).
 - **M4:** remaining catalog books (Cura, Santa Maria, …) parameterized by
   language pair; cover/TOC/back pages come from a design template.
 
