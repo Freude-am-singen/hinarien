@@ -39,6 +39,9 @@ import fitz  # PyMuPDF, for text width measurement
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.shared import Mm, Pt
+from lxml import etree
+
+W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 
 PAGE_W_MM, PAGE_H_MM = 148, 210
 ML_MM = 54.0 / 72 * 25.4     # 19.05
@@ -136,10 +139,28 @@ def new_doc():
     return doc
 
 
-def add_page(doc, specs, first):
+def set_left_bar(p):
+    """2pt black bar at the left of the paragraph (the repeat mark).
+
+    Pages renders the paragraph's left border at a fixed x=47 pt (it
+    ignores the border space), so all bars normalize to that column —
+    the originals were hand-drawn at 38-50 pt anyway.
+    """
+    pPr = p._p.get_or_add_pPr()
+    pBdr = etree.SubElement(pPr, f"{{{W_NS}}}pBdr")
+    left = etree.SubElement(pBdr, f"{{{W_NS}}}left")
+    left.set(f"{{{W_NS}}}val", "single")
+    left.set(f"{{{W_NS}}}sz", "16")        # 16/8 = 2 pt
+    left.set(f"{{{W_NS}}}space", "100")    # ignored by Pages (fixed x=47)
+    left.set(f"{{{W_NS}}}color", "000000")
+
+
+def add_page(doc, specs, first, bars=None, bar_offset=0):
     """Write one page. specs: list of dicts with keys
     text, size, bold, italic, indent, right (right-column text),
     right_size, right_bold, right_italic.
+    `bars`: repeat bars [{x, start, end}] over the verse lines; the verse
+    specs start at index bar_offset (after the title/author/form header).
     """
     for i, spec in enumerate(specs):
         p = doc.add_paragraph()
@@ -164,6 +185,12 @@ def add_page(doc, specs, first):
             r.font.size = Pt(spec.get("right_size", spec.get("size", 16)))
             r.bold = spec.get("right_bold", False)
             r.italic = spec.get("right_italic", False)
+        # repeat bar covering this verse line (only one per line is
+        # renderable; the extractor reports nested bars)
+        vi = i - bar_offset
+        if (bars is not None and vi >= 0
+                and any(b["start"] <= vi <= b["end"] for b in bars)):
+            set_left_bar(p)
     return False  # after the first page, subsequent pages break
 
 
@@ -218,11 +245,12 @@ def render_singers(master, path):
         for ui, u in enumerate(s["units"]):
             de, pt = u["de"], u["pt"]
             # same base size on both sides of the spread (alignment)
+            off = u.get("top_offset", 0)   # author-pushed-down spread
             hdr = header_points(ui == 0,
                                 ui == 0 and bool(s.get("author_de")),
                                 ui == 0 and bool(s.get("form_de")))
-            base = min(fit_page_size(len(de), hdr),
-                       fit_page_size(len(pt),
+            base = min(fit_page_size(len(de), hdr + off),
+                       fit_page_size(len(pt), off +
                                       header_points(ui == 0,
                                                     ui == 0 and bool(
                                                         s.get("author_pt")),
@@ -231,6 +259,8 @@ def render_singers(master, path):
             for side in ("de", "pt"):
                 lines = u[side]
                 specs = []
+                for _ in range(off // 18):
+                    specs.append({"text": "", "size": BASE_SIZE})
                 if ui == 0:
                     title = h["title_de"] if side == "de" else h["title_pt"]
                     tlabel = f"{h['number']} {title}"
@@ -257,7 +287,10 @@ def render_singers(master, path):
                         specs.append({"text": "", "right": form_raw,
                                       "right_size": 14, "right_italic": True})
                 specs.extend(verse_specs(lines, None, base))
-                first = add_page(doc, specs, first)
+                # repeat bars only on the PT side (as in the originals)
+                first = add_page(doc, specs, first,
+                                 bars=(u.get("bars") if side == "pt" else None),
+                                 bar_offset=len(specs) - len(lines))
     # blank page(s) after the last hymn (book option "back_blanks") so the
     # final text has a page behind it, as in the originals
     for _ in range(master["book"].get("back_blanks", 0)):
@@ -274,13 +307,17 @@ def render_musicians(master, path):
         if not m:
             continue
         for ui, unit in enumerate(m["units"]):
-            lines = [l["text"] for l in unit]
-            chords = [l["chord"] for l in unit]
+            lines = [l["text"] for l in unit["lines"]]
+            chords = [l["chord"] for l in unit["lines"]]
+            bars = unit.get("bars")
+            off = unit.get("top_offset", 0)   # author-pushed-down page
             hdr = header_points(ui == 0, ui == 0 and bool(m.get("author")),
                                 ui == 0 and bool(m.get("form")),
                                 ui == 0 and bool(h.get("capo")))
-            base = fit_page_size(len(lines), hdr)
+            base = fit_page_size(len(lines), hdr + off)
             specs = []
+            for _ in range(off // 18):
+                specs.append({"text": "", "size": BASE_SIZE})
             if ui == 0:
                 tlabel = f"{h['number']}. {h['title_pt']}"
                 tsize = m.get("title_size") or 18
@@ -321,7 +358,8 @@ def render_musicians(master, path):
                     specs.append({"text": "", "right": f"CAPO {h['capo']}",
                                   "right_size": 12, "right_bold": True})
             specs.extend(verse_specs(lines, chords, base))
-            first = add_page(doc, specs, first)
+            first = add_page(doc, specs, first, bars=bars,
+                             bar_offset=len(specs) - len(lines))
         for _ in range(m.get("blank_after", 0)):
             first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     doc.save(path)

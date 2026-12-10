@@ -103,7 +103,7 @@ def page_lines(page, chord_mode: bool = False):
     prev_y = None
     for y, spans in merged:
         if prev_y is not None and (y - prev_y) > 1.7 * med_gap:
-            out.append({"text": "", "chord": None, "h": 0})
+            out.append({"text": "", "chord": None, "h": 0, "y": None})
         prev_y = y
         spans.sort(key=lambda s: s["x0"])
         h = max(s["size"] for s in spans)
@@ -112,12 +112,87 @@ def page_lines(page, chord_mode: bool = False):
         else:
             text = clean("".join(s["text"] for s in spans))
             chord = None
-        out.append({"text": text, "chord": chord, "h": h})
+        out.append({"text": text, "chord": chord, "h": h, "y": y})
     while out and not out[0]["text"]:
         out.pop(0)
     while out and not out[-1]["text"]:
         out.pop()
     return out
+
+
+# ---------------------------------------------------------------------------
+# Repeat bars (vertical line left of a stanza: the marked lines are repeated)
+# ---------------------------------------------------------------------------
+
+def page_bars(page, x_max=52.0, min_h=8.0):
+    """Vertical repeat bars on a page as [{x, y0, y1}].
+
+    Bars are hand-drawn vector lines just left of the text (x < x_max);
+    the author's x varies 38-50 pt from bar to bar.
+    """
+    bars = []
+    for d in page.get_drawings():
+        for it in d["items"]:
+            if it[0] != "l":
+                continue
+            a, b = it[1], it[2]
+            if abs(a.x - b.x) >= 1 or a.x >= x_max:
+                continue
+            y0, y1 = min(a.y, b.y), max(a.y, b.y)
+            if y1 - y0 >= min_h:
+                bars.append({"x": round(a.x, 1), "y0": y0, "y1": y1})
+    return bars
+
+
+def bars_for_lines(raw_bars, lines):
+    """Map raw y-range bars onto line-index ranges of `lines`."""
+    out = []
+    for rb in raw_bars:
+        idx = [i for i, l in enumerate(lines)
+               if l.get("y") is not None
+               and rb["y0"] - 2 <= l["y"] <= rb["y1"] + 2]
+        if idx:
+            out.append({"x": rb["x"], "start": min(idx), "end": max(idx)})
+    return sorted(out, key=lambda b: (b["start"], b["x"]))
+
+
+def top_offset(lines):
+    """How far (in 18 pt steps) the page's first text line sits below the
+    standard top (y=54). The author pushed some spreads down by hand."""
+    for l in lines:
+        if l["text"] and l.get("y") is not None:
+            return max(0, int(round((l["y"] - 54.0) / 18.0)) * 18)
+    return 0
+
+
+def has_nested_bars(bars):
+    """True when two bars with different x overlap on some line
+    (a 'partial repeat inside a full repeat' — the renderer can only draw
+    one bar per line and reports these)."""
+    for i, a in enumerate(bars):
+        for b in bars[i + 1:]:
+            if a["x"] != b["x"] and a["start"] <= b["end"] and b["start"] <= a["end"]:
+                return True
+    return False
+
+
+def has_merged_bars(bars):
+    """True when two bars of the same column cover consecutive line ranges
+    (e.g. lines 4-5 and 6-7). The originals show them as two bars with a
+    small gap; the renderer draws one continuous bar per covered run."""
+    by_x = {}
+    for b in bars:
+        by_x.setdefault(round(b["x"], 1), []).append(b)
+    for group in by_x.values():
+        flat = sorted(i for b in group for i in range(b["start"], b["end"] + 1))
+        runs, cur = 0, None
+        for i in flat:
+            if cur is None or i > cur + 1:
+                runs += 1
+            cur = i
+        if len(group) > runs:
+            return True
+    return False
 
 
 PAREN_CHORD = re.compile(
@@ -317,8 +392,18 @@ def extract_singers(doc):
             current["form_pt_raw"] = form_pt_raw
             current["form_pt"] = form_pt_word
             current["title_pt_size"] = title_pt_size
-            current["units"].append(
-                {"de": current.pop("_pending_de"), "pt": [l["text"] for l in pl]})
+            unit = {"de": current.pop("_pending_de"),
+                    "pt": [l["text"] for l in pl]}
+            bars = bars_for_lines(page_bars(doc[i]), pl)
+            if bars:
+                unit["bars"] = bars
+            off = top_offset(lines)
+            if off:
+                unit["top_offset"] = off
+            if current.pop("_pending_de_offset", 0) != off:
+                current.setdefault("_issues", []).append(
+                    "DE/PT top offset mismatch")
+            current["units"].append(unit)
             continue
         if m and int(m.group(1)) in index:
             num = int(m.group(1))
@@ -331,18 +416,41 @@ def extract_singers(doc):
                        "author_pt": None, "title_pt_size": None, "units": []}
             hymns[num] = current
             current["_pending_de"] = [l["text"] for l in body]
+            current["_pending_de_offset"] = top_offset(lines)
             continue
         if current is None:
             continue
         last = current["units"][-1]
         if "pt" not in last:
             last["pt"] = [l["text"] for l in lines]
+            bars = bars_for_lines(page_bars(doc[i]), lines)
+            if bars:
+                last["bars"] = bars
+            off = top_offset(lines)
+            if off:
+                last["top_offset"] = off
         else:
-            current["units"].append({"de": [l["text"] for l in lines]})
+            unit = {"de": [l["text"] for l in lines]}
+            off = top_offset(lines)
+            if off:
+                unit["top_offset"] = off
+            current["units"].append(unit)
     for h in hymns.values():
         if "_pending_de" in h:
             h["units"].append({"de": h.pop("_pending_de"), "pt": None})
     return hymns, index
+
+
+def _unit(lines, raw_bars, off=0):
+    """A musicians unit: the page's lines plus its repeat bars."""
+    unit = {"lines": [{"text": l["text"], "chord": l["chord"], "h": l["h"]}
+                      for l in lines]}
+    bars = bars_for_lines(raw_bars, lines)
+    if bars:
+        unit["bars"] = bars
+    if off:
+        unit["top_offset"] = off
+    return unit
 
 
 def extract_musicians(doc):
@@ -410,10 +518,12 @@ def extract_musicians(doc):
                        "units": []}
             hymns[num] = current
             title_pages.append((i, num))
-            current["units"].append(body)
+            current["units"].append(
+                _unit(body, page_bars(doc[i]), top_offset(lines)))
             continue
         if current is not None:
-            current["units"].append(lines)
+            current["units"].append(
+                _unit(lines, page_bars(doc[i]), top_offset(lines)))
 
     # blank pages that sit between two hymns (end-of-book blanks are ignored)
     blank_after = {}
@@ -469,6 +579,16 @@ def build_master(singers, musicians, blank_after, index_pt):
                 elif len(de_nb) != len(pt_nb):
                     issues.append(f"hymn {n} singers unit {ui+1}: DE/PT line "
                                   f"mismatch ({len(de_nb)} vs {len(pt_nb)})")
+                if u.get("bars") and has_nested_bars(u["bars"]):
+                    issues.append(
+                        f"hymn {n} singers unit {ui+1}: nested repeat bars "
+                        f"(only the outer bar is rendered)")
+                if u.get("bars") and has_merged_bars(u["bars"]):
+                    issues.append(
+                        f"hymn {n} singers unit {ui+1}: adjacent repeat bars "
+                        f"merge into one")
+            for iss in s.get("_issues", []):
+                issues.append(f"hymn {n} singers: {iss}")
         if m:
             h["musicians"] = {
                 "form": m["form"],
@@ -479,6 +599,15 @@ def build_master(singers, musicians, blank_after, index_pt):
                 "units": m["units"],
                 "blank_after": blank_after.get(n, 0),
             }
+            for ui, u in enumerate(m["units"]):
+                if u.get("bars") and has_nested_bars(u["bars"]):
+                    issues.append(
+                        f"hymn {n} musicians unit {ui+1}: nested repeat bars "
+                        f"(only the outer bar is rendered)")
+                if u.get("bars") and has_merged_bars(u["bars"]):
+                    issues.append(
+                        f"hymn {n} musicians unit {ui+1}: adjacent repeat "
+                        f"bars merge into one")
         h["author"] = (canonical_author(m["author_raw"]) if m else None
                        or (canonical_author(s.get("author_pt"))
                            or canonical_author(s.get("author_de")) if s else None))
