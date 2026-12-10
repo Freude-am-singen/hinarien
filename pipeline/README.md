@@ -47,10 +47,18 @@ exactly what pagination needs. Workflow: `.pages` → (Pages) → PDF → parse.
 
 Layout per hymn (DE/EN side + PT side):
 
-- Title: **18 pt bold** (a few titles are 16 pt in the originals — see §1;
-  the per-hymn size is stored in the master).
-- Musical form line in italic: `marcha` / `valsa` / `mazurka`
-  (DE: `Marsch` / `Walzer` / `Mazurka`).
+- Title: **18 pt bold, left-aligned** (a few titles are 16 pt in the
+  originals — see §1; the per-hymn size is stored in the master).
+  **Wrap is to be avoided as a rule** — prefer a shorter (compressed)
+  target-language title that fits one line at 18 pt; the originals wrap
+  only when unavoidable (hymn 50 DE).
+- Author credit (`of. Name` / `gew. Name`) and musical form line
+  (`marcha` / `valsa` / `mazurka`, DE: `Marsch` / `Walzer` / `Mazurka`)
+  are **right-aligned in the chord column, author directly above form** —
+  book option `"author_right": true` in the master (new booklets).
+  The original singers book prints the author left-indented (x=84 pt);
+  its reproduction keeps that verbatim (option off by default).
+  The form line is 14 pt italic in the originals.
 - Body text: **16 pt** default.
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
   A hymn with N units = 2N pages.
@@ -62,6 +70,31 @@ Layout per hymn (DE/EN side + PT side):
   only (16 → smaller, in steps), before touching margins.
 - Blank ("white") pages are intentional and required for correct
   double-sided alignment/binding — do not "optimize" them away.
+- **Side alignment:** when the booklet is folded/ring-bound, each DE page
+  must sit **left** of its PT page (DE on verso, PT on recto) — as in the
+  originals (hymn 1: DE p6 / PT p7). Hymn pages therefore have to start at
+  an even page position; front matter pads for this. Book options:
+  `"front_title"` (one front title page) and `"back_blanks": n` (blank
+  pages after the last hymn, so the final text has a page behind it).
+  Front page content: normally the **hinário (collection) title**, with
+  an image in the full design; for a one-hymn test print added to an
+  existing book, use the **hymn title in PT**.
+- **Repeat bars:** a vertical 2 pt black bar drawn just left of the text
+  (x ≈ 38–50 pt, hand-drawn in the originals; text starts at x = 54 pt)
+  marks the lines to be **sung again**:
+  - one bar spanning a verse → the **whole verse** is repeated;
+  - a smaller bar over part of a verse → only **that part** is repeated;
+  - a small bar + a long bar (same or different column) → the small part
+    is repeated, then the whole construction repeated again.
+  Bars appear on the **PT pages only** (PT is the repeat source; the DE
+  side is unaffected). Rendering: the bar hugs the marked lines exactly
+  (top of the first line → bottom of the last line). Known limitations,
+  reported by the extractor as master issues:
+  - **nested bars** (inner bar at a different x inside the outer bar's
+    lines): the renderer can only draw one bar per line — only the outer
+    bar is rendered;
+  - **adjacent same-column bars** (e.g. lines 4–5 and 6–7, drawn with a
+    small gap in the originals): the renderer draws one continuous bar.
 
 ## 3. Booklet type B — "Musicians" (Portuguese + chords)
 
@@ -111,12 +144,16 @@ hymns: [
         title_de_size, title_pt_size,                 # 18 or 16, per originals
         units: [                                    # one unit = one spread
           { de: [line, ...],                        # blank line = stanza break
-            pt: [line, ...] } ] }                   # de/pt must align 1:1
+            pt: [line, ...],
+            bars?: [{x, start, end}, ...],          # repeat bars (PT lines)
+            top_offset?: n } ] }                    # page pushed down by hand
     musicians: {                  # null when the hymn has no chords
         form, form_raw, author, title_size,
         author_form_together,     # form token printed on the author line
         units: [                  # one unit = one page (no flip mid-verse)
-          [ { text, chord, h }, ... ] ],
+          { lines: [ { text, chord, h }, ... ],
+            bars?: [{x, start, end}, ...],          # repeat bars (PT lines)
+            top_offset?: n } ],
         blank_after }             # intentional white pages after this hymn
     } }
 ]
@@ -125,6 +162,14 @@ hymns: [
 Rules:
 - `de`/`pt` line counts per unit **must match** (translation must be
   line-for-line). Extractor and renderer both validate and report mismatches.
+- `bars` (optional, PT side): repeat bars as line-index ranges
+  `{x, start, end}` — the bar hugs lines `start..end` (inclusive).
+  `x` is kept verbatim for reference; the renderer normalizes all bars
+  to one column (Pages renders a paragraph left border at a fixed x = 47).
+  Semantics and known limitations: §2.
+- `top_offset` (optional): how far (in 18 pt steps) the author pushed
+  the page's first text line below the standard top — reproduced with
+  blank spacer lines so bars and text sit at the original positions.
 - A new hymn (PT only, no translation, no chords) is added to the master by
   the ingestion script; translation and chords are later passes that fill in
   the missing fields. Same master file drives: singers booklet, musicians
@@ -215,3 +260,6 @@ Full prompt draft to be finalized together in a next step.
    (hymn 2 = 1 page, hymn 4 starts immediately on the next page).
 3. Cover/TOC/back pages: part of the design template — do we keep them as a
    fixed template (image + static pages) and only generate the hymn pages?
+4. **Images:** needed (a) on the front page (with the hinário title) and
+   (b) inside the hymnals themselves, occasionally. Not yet supported by
+   the renderer; to design when we get to cover templates.
