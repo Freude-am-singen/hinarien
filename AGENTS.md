@@ -65,9 +65,14 @@ fill, bottom-aligned — chosen from a 4-variant visual test) and
 18 pt constant — wrap instead of shrink; verses 16 pt → 15 pt at most;
 CAPO / form / dedication / notes 10 pt; chords always follow the verse
 line's size). German was translated in the M3 direction and lives in the
-extractor's `DE_TEXT` table. Booklets in `pipeline/out/` (singers 20 pp,
-musicians 11 pp), mechanically verified (census clean, cover full-bleed,
-regressions 0-diff except the known p50 reflow).
+extractor's `DE_TEXT` table. The source's 2 leading empty pages are kept
+(`front_blanks: 2`) and the trailing one as `back_blanks: 1`, so
+front matter = image(1) + 2 = 3 (odd) → first hymn starts on p4 (even)
+and DE stays left in every spread. Booklets in `pipeline/out/` (singers
+22 pp, musicians 13 pp), mechanically verified (census clean, cover
+full-bleed, regressions 0-diff except the known p50 reflow). Note: the
+musicians total is odd (no DE/PT constraint there; raise
+`back_blanks` to 2 if an even total is wanted for the binding).
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -92,7 +97,16 @@ regressions 0-diff except the known p50 reflow).
    languages of the translation pass configurable/detectable (currently
    PT→DE is hard-wired into the prompt, the M3 direction, and the
    extractor's `DE_TEXT` pattern).
-4. **Proof-read the Ausgewählte Hymnen booklet** (see checklist below).
+4. **Section pages invert the side parity** (found 2026-12-11 while
+   documenting page balance): a section page is a single page, so every
+   hymn after it comes out DE-right / PT-left (Cruzeiro: hymns 117 ff.
+   after p234 HINOS NOVOS, and 1-pra-pillar ff. after p265 DIVERSÕES).
+   Line alignment across the spread still works; only the side
+   convention flips vs. the front of the book. Decide: accept, make
+   section pages two pages (title + blank), or insert a compensating
+   blank before each section — then re-render. Details:
+   `pipeline/KNOWLEDGE.md` §4 "Page balance".
+5. **Proof-read the Ausgewählte Hymnen booklet** (see checklist below).
 
 ## ⚠️ Proof-reading todo (open — not yet done)
 
@@ -143,8 +157,15 @@ human-proofread**. Before any print run, review:
   empty/blank pages, they stay in the booklet — they are what make the
   out-language / in-language alignment work (DE verso / PT recto across
   the spread). Never "clean up", merge, or skip a blank page: an
-  extractor records it (`blank_after`, `back_blanks`, empty unit rows),
-  a renderer emits it. (User rule 2026-12-11.)
+  extractor records it (`blank_after`, `front_blanks`, `back_blanks`,
+  empty unit rows), a renderer emits it. (User rule 2026-12-11.)
+- **Page balance is set by the master, not the renderer.** Everything
+  before the first hymn must be an **odd** page count so the first DE
+  page lands even (DE left / PT right), and the total should be even.
+  Knobs: `front_image`/`front_title` (1 each), `front_blanks`,
+  `back_blanks`; section pages consume 1 and invert following hymns
+  (todo 4). Full even/odd math: `pipeline/KNOWLEDGE.md` §4 "Page
+  balance".
 - Commit as you go, grouped per stage (extractor → master → renderer →
   docs), like M1 (`dfcbe3d`).
 - The pre-existing untracked files at the repo root (`Este_presenca.pages`,

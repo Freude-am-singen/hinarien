@@ -76,12 +76,20 @@ Layout per hymn (DE/EN side + PT side):
   only (16 → smaller, in steps), before touching margins.
 - Blank ("white") pages are intentional and required for correct
   double-sided alignment/binding — do not "optimize" them away.
-- **Side alignment:** when the booklet is folded/ring-bound, each DE page
-  must sit **left** of its PT page (DE on verso, PT on recto) — as in the
-  originals (hymn 1: DE p6 / PT p7). Hymn pages therefore have to start at
-  an even page position; front matter pads for this. Book options:
-  `"front_title"` (one front title page) and `"back_blanks": n` (blank
-  pages after the last hymn, so the final text has a page behind it).
+- **Side alignment / page balance:** when the booklet is folded/ring-bound,
+  each DE page must sit **left** of its PT page (DE on verso, PT on recto) —
+  as in the originals (hymn 1: DE p6 / PT p7). Spreads are (p2k−1 right,
+  p2k left), so the DE page of a hymn must land on an **even** page. Since
+  every hymn consumes exactly 2 pages, **everything before the first hymn
+  must add up to an ODD page count**: `front_image` (1) + `front_title` (1)
+  + `front_blanks: n` (+ the design template's cover/TOC pages, which the
+  pipeline does not render) must be odd — `front_blanks` is the tuning knob.
+  The renderer does **not** auto-pad; the master does the arithmetic (a
+  wrong count shows up in the census as the first hymn whose DE page is
+  odd). The **total** page count should be even (`back_blanks` pads) so the
+  booklet ends on a verso. Caution: section pages are single pages and
+  **invert** the side of every hymn after them (open item — AGENTS.md).
+  Full mechanics: `KNOWLEDGE.md` §4 "Page balance".
   Front page content: normally the **hinário (collection) title**, with
   an image in the full design; for a one-hymn test print added to an
   existing book, use the **hymn title in PT**.
@@ -149,7 +157,12 @@ book: { id, title, source, pair: [pt, de|en],
                          # (default) or "blur" (blurred echo of the image);
                          # align: "bottom" (default) or "center"; text: an
                          # optional list of bold-white overlay lines
-        back_blanks?,    # intentional blank pages after the last hymn
+        front_blanks?,   # intentional blank pages after the front matter
+                 # (empty pages found in the source are kept — they serve
+                 # the DE/PT alignment, and this is the knob that sets the
+                 # even/odd page balance — see the "Side alignment" rule)
+back_blanks?,    # intentional blank pages after the last hymn (pad the
+                 # total to an even count so the booklet ends on a verso)
         author_right?,   # true: author/form in the right chord column
                          # (new books); false (default): author left-indented
         typography?,     # "fixed": house style — titles 18 pt constant
