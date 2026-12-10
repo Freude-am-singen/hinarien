@@ -37,7 +37,7 @@ import sys
 
 import fitz  # PyMuPDF, for text width measurement
 from docx import Document
-from docx.enum.text import WD_TAB_ALIGNMENT
+from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_TAB_ALIGNMENT
 from docx.shared import Mm, Pt
 
 PAGE_W_MM, PAGE_H_MM = 148, 210
@@ -195,6 +195,22 @@ def verse_specs(lines, chords, base):
 def render_singers(master, path):
     doc = new_doc()
     first = True
+    # new booklets right-align the author directly above the form line
+    # (user rule 2026-12-10); the original books keep the left-indented
+    # author and are reproduced verbatim
+    author_right = master["book"].get("author_right", False)
+    # front title page (book option "front_title"): shifts the hymn pages
+    # by one so that, when folded/ring-bound, each DE page sits LEFT of its
+    # PT page (as in the originals: DE on verso, PT on recto)
+    front_title = master["book"].get("front_title")
+    if front_title:
+        p = doc.add_paragraph()
+        p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p.paragraph_format.space_before = Pt(180)
+        r = p.add_run(front_title)
+        r.bold = True
+        r.font.size = Pt(18)
+        first = False
     for h in master["hymns"]:
         s = h.get("singers")
         if not s:
@@ -225,9 +241,15 @@ def render_singers(master, path):
                                   "bold": True})
                     author = s["author_de"] if side == "de" else s["author_pt"]
                     if author:
-                        specs.append({"text": author, "size": 16,
-                                      "italic": True,
-                                      "indent": AUTHOR_INDENT_MM})
+                        if author_right:
+                            # above the form line, same right column
+                            specs.append({"text": "", "right": author,
+                                          "right_size": 16,
+                                          "right_italic": True})
+                        else:
+                            specs.append({"text": author, "size": 16,
+                                          "italic": True,
+                                          "indent": AUTHOR_INDENT_MM})
                     form_raw = (s.get(f"form_{side}_raw")
                                 or (f"({s['form_' + side]})"
                                     if s.get(f"form_{side}") else None))
@@ -236,6 +258,10 @@ def render_singers(master, path):
                                       "right_size": 14, "right_italic": True})
                 specs.extend(verse_specs(lines, None, base))
                 first = add_page(doc, specs, first)
+    # blank page(s) after the last hymn (book option "back_blanks") so the
+    # final text has a page behind it, as in the originals
+    for _ in range(master["book"].get("back_blanks", 0)):
+        first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     doc.save(path)
     return path
 
