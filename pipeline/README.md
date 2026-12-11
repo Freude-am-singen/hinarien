@@ -70,9 +70,11 @@ Layout per hymn (DE/EN side + PT side):
   (book option `typography: "fixed"`): titles 18 pt constant (a too-long
   title wraps, it is never shrunk), verses 16 pt reduced to 15 pt at most,
   and CAPO / form / author (dedication) / notes 10 pt; fixed books also
-  give the hymn title a **~18 pt top margin** (one empty 18 pt line; with
-  a `front_image` cover, Pages drops the top margin on body pages, so the
-  title lands ~20 pt from the page top — `KNOWLEDGE.md` §3). The original
+  give the hymn title a **top margin of the title's height plus half its
+  size** (one empty 27 pt line = 18 + 9; the TOC heading gets the same
+  margin; with a `front_image` cover, Pages drops the top margin on body
+  pages, so the title lands ~30 pt from the page top — `KNOWLEDGE.md`
+  §3). The original
   books keep their extracted per-hymn sizes (legacy default).
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
   A hymn with N units = 2N pages. **When a hymn overflows onto extra pages it
@@ -178,8 +180,10 @@ back_blanks?,    # intentional blank pages after the last hymn (pad the
                          # (new books); false (default): author left-indented
         typography?,     # "fixed": house style — titles 18 pt constant
                          # (wrap, never shrink), verses 16 pt (15 pt at
-                         # most), CAPO/form/author/notes 10 pt, ~18 pt
-                         # top margin above the hymn title. Absent:
+                         # most), CAPO/form/author/notes 10 pt, top
+                         # margin above the hymn title = title height +
+                         # half (empty 27 pt line; TOC heading same).
+                         # Absent:
                          # reproduce the original books' sizes verbatim
         numbering?,     # "sequential": titles numbered 1..N in booklet
                          # order
@@ -340,11 +344,14 @@ Full prompt draft to be finalized together in a next step.
   hand-transcribed (`MANUAL_HYMNS`: "Excelência", from a user screenshot,
   merged after source hymn 33).
   `extract_sammelmappe.py` (one page per hymn; chord column x≥190; raw-row
-  merging; solo-chord binding; y-gap stanza breaks) →
+  merging; solo-chord binding; y-gap stanza breaks; hand-drawn repeat
+  bars read from the source's drawing layer — outer bars rendered on
+  the PT side only, nested bars reported as unrenderable) →
   `pipeline/data/ausgewaelte-hymnen.master.json`. Renderer additions:
   `front_image` (full-page image, white/blur fill, bottom/center, text
   overlay), `typography: "fixed"` (house style: titles 18 pt constant,
-  verses 16→15 pt, CAPO/form/author/notes 10 pt, ~18 pt title top margin;
+  verses 16→15 pt, CAPO/form/author/notes 10 pt, title top margin =
+  title height + half (empty 27 pt line, TOC heading same);
   chords always the verse line's size, absolute 12 pt chord gap),
   `numbering: "sequential"` (titles renumbered 1–10) and `toc: true`
   (two-page DE/PT TOC spread, singers only). Booklets in `pipeline/out/`

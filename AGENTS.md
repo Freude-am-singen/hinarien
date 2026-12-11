@@ -4,6 +4,27 @@ This repo is a library of Brazilian-Portuguese UMB hymnals (`.pages`
 booklets + source PDFs) plus a production pipeline that ingests hymnals
 and generates A5 ring-bound booklets.
 
+## ⚠️ Evidence discipline — never assume, only claim what is proven
+
+**User rule 2026-12-11 (strong): investigate first, and report ONLY what
+can be proven from real sources — never what was assumed.**
+
+- A fact about a *source* must come from the layer that carries it,
+  dumped and checked: text → `get_text("dict")`; hand-drawn marks
+  (repeat bars, fold lines) → `get_drawings()` — the Sammelmappe2 and
+  Cruzeiro bars exist **only** in the drawing layer and are invisible to
+  text dumps; user screenshots → the provided image. *Lesson:
+  Excelência's two stanza bars were first assumed absent — the
+  screenshot clearly shows a bar down each 4-line stanza. And the 8 PDF
+  hymns' bars were found only by inspecting `get_drawings()`.*
+- A fact about an *output* must come from the rendered-PDF census
+  (first-line y, per-line y lists, bar y-ranges checked against line
+  y's), a byte diff, or the master JSON — not from what the renderer
+  code "should" produce.
+- Projections and hypotheses must be labeled as such ("expected ≈84 pt
+  — estimate, unmeasured"). Measured values and estimates must stay
+  distinguishable in the docs; never write a projection as a fact.
+
 ## Pipeline — where things live
 
 - `pipeline/README.md` — the format spec, milestones, and findings
@@ -87,6 +108,25 @@ fixed books the same day (the chord gap had been added to the
 per-point width, shrinking chord lines to 8.5–11 pt — legacy formula
 kept verbatim, `KNOWLEDGE.md` §3).
 
+Second pass (2026-12-11, user requests), re-rendered + mechanically
+verified from the rendered PDFs:
+- **Repeat bars**: hand-drawn bars read from the source's drawing layer
+  (vertical strokes, x < 60) — 8 of the 9 PDF hymns (none on 53
+  ORAÇÃO); Excelência's two stanza bars (lines 1–4, 5–8) read
+  from the user's screenshot. Rendered **PT side only** (`bars`, never
+  `bars_de`): the singers' PT page and the musicians page. Nested source
+  bars (hymns 18 and 33: 4 + 2 inner) cannot render (one bar per line)
+  — outer kept, inner dropped and reported by the extractor's QA
+  output; hymns 69 and 20b print adjacent same-column bars → one
+  continuous bar (QA). Proven, not assumed: bar y-ranges in the rendered
+  PDFs cover exactly the expected lines (p7/p9/p13 spot-checks).
+- **Title top margin = title height + half** (user rule): the fixed-book
+  spacer is one empty **27 pt** line (18 + 9; pitch 30.375 pt); the TOC
+  heading gets the same margin. Measured census: first line of every
+  body page (hymn titles + TOC) at **y = 30.26 pt**. Page count
+  unchanged (singers 26 / musicians 14); spread alignment 0.0; hymn 5
+  (18 lines) and hymn 10 (19) bottom y 403.6 / 428.4 < 537 usable.
+
 ## ⚠️ Open todos (do in a later session, in this order)
 
 1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
@@ -97,11 +137,12 @@ kept verbatim, `KNOWLEDGE.md` §3).
    go back up) — expect a different page census; treat the new output as
    the deliverable only after the user sees it. (The old `MIN_PAGE` 9 pt
    shrink and `fit_title_size` title shrinking must NOT apply to fixed
-   books.) The fixed title spacer (empty 18 pt line) is untested
-   without a cover: the Cruzeiro re-render has no `front_image`, so
-   expect the title at ~74 pt (normal margin + spacer) instead of the
-   ~20 pt of the covered books — check the census first-line-y and
-   decide whether the spacer should be cover-only. The master was
+   books.) The fixed title spacer (empty 27 pt line, pitch 30.375 pt)
+   is untested without a cover: the Cruzeiro re-render has no
+   `front_image`, so the title is *expected* at ≈53.6 + 30.4 ≈ 84 pt
+   (estimate, unmeasured — the covered books measure 30.26 pt) —
+   check the census first-line-y and decide whether the spacer should
+   be cover-only. The master was
    already corrected on 2026-12-11 to drop the
    per-hymn "of. Mestre Irineu Serra" / "gew. Meister Raimundo Irineu
    Serra" dedication (he is the hymnal author, book-level — user rule
@@ -147,7 +188,16 @@ kept verbatim, `KNOWLEDGE.md` §3).
       hand-transcribed from a user **screenshot** (not in the source
       PDF) — verify every line and chord against the screenshot
       ("Redentor", "hei de vencer", chords C / Am, A7 / Dm, Bm7(B5) /
-      E, Dm / E / Am), bare "Pad. Alfredo", form "Marcha", no key.
+      E, Dm / E / Am), bare "Pad. Alfredo", form "Marcha", no key, and
+      the **repeat bar down each 4-line stanza** (the screenshot shows
+      it; it was once wrongly assumed absent — see Evidence
+      discipline).
+- [ ] **Repeat bars, both booklets** (PT page only) vs. source: hymn 1
+      lines 1–2; hymn 2 two outer bars — the source's 4 nested inner
+      bars are NOT rendered, confirm acceptable; hymn 3 lines 1–4;
+      hymn 5 lines 1–4; hymn 6 lines 1–2; hymn 7 lines 1–4; hymn 8
+      two adjacent source bars render as one continuous bar; hymn 9
+      lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8.
 - [ ] **The German translation** (`DE_TEXT` table in
       `extract_sammelmappe.py`, mine — not the user's work):
       singability, length balance vs. the PT lines, sacred names,
@@ -160,9 +210,10 @@ kept verbatim, `KNOWLEDGE.md` §3).
       still overflow at 15 pt ("Onde houver desespero…" PT, "Mache mich
       zu einem Werkzeug…" DE) were shrunk to 14.5 pt in that spread
       only — confirm acceptable.
-- [ ] The **~18 pt top margin above the hymn title** (fixed books)
-      reads harmoniously vs. the other margins — eyeball a few hymn
-      pages in the `.pages` files.
+- [ ] The **title top margin = title height + half** (fixed books:
+      empty 27 pt line; TOC heading same; titles measured at y ≈ 30.26
+      pt) reads harmoniously vs. the other margins — eyeball a few
+      hymn pages in the `.pages` files.
 
 ### Santo Cruzeiro
 
