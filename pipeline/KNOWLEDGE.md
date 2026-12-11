@@ -70,6 +70,24 @@ master from now on):
 shrinks as a unit (text + chord), which is the user's "reduce the line of
 text by a point to balance it".
 
+**Title top margin (fixed books only):** Pages places the *first* line of
+a page at the very top (y≈0), ignoring the 53.6 pt top margin (left/right
+margins are honored — verified). So fixed books prepend one empty 18 pt
+line before the hymn title: its 20.25 pt pitch ≈ the title's own height,
+giving the title a top margin harmonious with the page margins. Never
+`space_before` for this (§6: Pages drops it at page tops).
+
+**Chord-line fit** (`fit_line_size`, musicians booklets): lyric + chord
+must fit `AVAIL_W`. Fixed books keep `CHORD_GAP` **absolute** (12 pt):
+`size = (AVAIL_W − 12 pt) / (w_text + w_chord)` per point of font. The
+*legacy* formula adds the 12 pt gap to the **per-point** width, inflating
+it 12× at 12 pt font — a line that really fits at 15 pt ("Louvai-o e
+exaltai-o para todo o sempre  D7/Gm") was shrunk to 9.5 pt, whole chord
+pages landing at 8.5–11 pt. The original books are typeset that way, so
+legacy keeps the inflated gap verbatim (the `fixed` flag threads
+`verse_specs → fit_line_size`; legacy `document.xml` verified
+byte-identical after the fix).
+
 **Legacy books keep the originals' sizes verbatim** (`typography` absent —
 the renderer default): per-hymn `title_size` 18/16 extracted from the
 source PDF, author 16 pt italic (left-indented x≈84, or right column with
@@ -104,7 +122,11 @@ A5 page even at 9 pt; it must flow.
   booklets), `front_image` (see below).
 - PT/DE must align **line-for-line across the spread**: same line count,
   same stanza breaks (blank line = break), same vertical start, same base
-  size on both pages. Master data is line-paired.
+  size on both pages. Master data is line-paired. **Meta lines count
+  too**: a per-hymn form line must appear on *both* sides — translated on
+  the DE side (`singers.form_de` / `form_de_raw`) — or the whole column
+  shifts one line (Excelência, 2026-12-11: "Marcha" on the PT side only
+  desynchronized the spread).
 - A PT stanza-break line is **blank on both sides** (grid is the PT's).
 - **Multi-page hymns keep DE left / PT right until the hymn ends** (user
   rule 2026-12-11): a hymn that overflows must continue as *paired
@@ -125,7 +147,23 @@ A5 page even at 9 pt; it must flow.
   zero-margin cover section break is embedded in the image paragraph's
   `pPr` (a separate break paragraph overflows the exact-height page).
   The image's white border is auto-trimmed. `ausgew.png` (hummingbird
-  cover) chose white/bottom after a 4-variant visual test.
+  cover) chose white/center after a 4-variant visual test (centered
+   vertically + horizontally, user rule 2026-12-11).
+- **TOC** (book option `toc: true`; singers booklet only —
+  `render_musicians` ignores it): a two-page spread after the front
+  matter, before the first hymn — DE page left, heading
+  "INHALTSVERZEICHNIS", PT page right, heading "ÍNDICE"; one line per
+  hymn, `N TITLE` (the DE page carries `title_de` where the book has
+  one). Same pairing as a hymn spread, so the DE/PT alignment holds by
+  construction; 18 pt bold heading, 16 pt lines (fixed typography). It
+  consumes **2 pages** — even, so it never shifts the page-balance
+  parity.
+- **Numbering** (book option `numbering: "sequential"`; default
+  "source"): the leading number token of the label ("17 ", "20b.") is
+  stripped and the 1-based booklet position prepended — "N TITLE"
+  (singers), "N. TITLE" (musicians). The master's `number` stays the
+  internal id (anchors, refs). Ausgewählte Hymnen renumbers 1–10
+  (user rule 2026-12-11); the TOC lists the same numbers.
 
 ### The small author line: name vs. dedication (user rule 2026-12-11)
 
@@ -180,13 +218,16 @@ close on a pair.) Note that books whose front matter comes from the
 fluente-luz) must count the template's pages in the same arithmetic:
 (template front pages + pipeline front pages) must be odd.
 
-**Worked example (Ausgewählte Hymnen, 2026-12-11).** Source had 2 empty
-pages before the first hymn + 1 after. Pipeline: `front_image` (1) +
-`front_blanks: 2` = **3 front pages (odd)** → first hymn's DE page is
-p4 (even) ✓ → 9 hymns × 2 = 18 → p4…p21 → `back_blanks: 1` → **total
-22 (even)** ✓. Musicians book: same front matter + 9 pages + 1 = 13
-(odd; no DE/PT constraint there — raise `back_blanks` to 2 if an even
-total is wanted for the binding).
+**Worked example (Ausgewählte Hymnen, updated 2026-12-11).** The
+source's white after the front is the **back of the cover** (page 2,
+white by construction — always exists, costs nothing) plus **one source
+blank** (user model, confirmed 2026-12-11) → `front_blanks: 2`.
+Pipeline: `front_image` (1) + `front_blanks: 2` = 3, then the TOC
+spread (`toc: true`, 2 pages — even, no parity shift) = **5 front
+pages (odd)** → first hymn's DE page is p6 (even) ✓ → 10 hymns × 2 =
+20 → p6…p25 → `back_blanks: 1` → **total 26 (even)** ✓. Musicians
+book: no TOC — same 3 front pages + 10 hymn pages + 1 = **14
+(even)**; it has no DE/PT constraint.
 
 **Verification (one command, from the census, §8):** the first hymn's
 DE page is even, each hymn occupies (even, odd), total is even. The
@@ -373,15 +414,19 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   master `27e3faf`, renderer `6632d36`, docs `bb7bce8`). Booklets in
   `pipeline/out/` (278 pp singers / 138 pp musicians), mechanically
   verified. **Human proof-reading is open — checklist in `AGENTS.md`.**
-- **Ausgewählte Hymnen (2026-12-11):** 9 hymns from Sammelmappe2.pdf,
-  PT + chords, no DE in the source → DE translated in the M3 direction
-  (in the extractor's `DE_TEXT` table, pending human proof-reading).
-  First book to use the new house features: `front_image` (ausgew.png,
-  white fill, bottom-aligned) and `typography: "fixed"`. Booklets in
-  `pipeline/out/` (singers 20 pp / musicians 11 pp). Hymns keep source
-  order (17, 18, 33, 49, 59, 62, 69, 20b, 53). **Open todos (AGENTS.md):**
-  re-render Cruzeiro in fixed typography; multi-page paired-spread flow;
-  configurable translation languages.
+- **Ausgewählte Hymnen (2026-12-11, updated same day):** 10 hymns —
+  9 from Sammelmappe2.pdf (PT + chords, no DE in the source → DE
+  translated in the M3 direction, in the extractor's `DE_TEXT` table) +
+  1 hand-transcribed (`MANUAL_HYMNS`: "Excelência", from a user
+  screenshot, merged after source hymn 33). First book to use the new
+  house features: `front_image` (ausgew.png, white fill, centered),
+  `typography: "fixed"`, `numbering: "sequential"` (titles 1–10, source
+  numbers kept as internal ids) and `toc: true` (singers only).
+  Booklets in `pipeline/out/` (singers 26 pp / musicians 14 pp).
+  **Open todos (AGENTS.md):** proof-read both booklets (Excelência's
+  German is mine — flagged), musicians booklet review with the user;
+  re-render Cruzeiro in fixed typography; multi-page paired-spread
+  flow; configurable translation languages.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
   fidelity hierarchy, ban list, glossary, few-shot, ~40 % length bound);
   15-hymn queue from M1 (19, 21, 24, 27, 29, 32, 33, 37, 41, 45, 47, 49,

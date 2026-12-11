@@ -69,8 +69,11 @@ Layout per hymn (DE/EN side + PT side):
 - Body text: **16 pt** default. New books use the **fixed house typography**
   (book option `typography: "fixed"`): titles 18 pt constant (a too-long
   title wraps, it is never shrunk), verses 16 pt reduced to 15 pt at most,
-  and CAPO / form / author (dedication) / notes 10 pt. The original books
-  keep their extracted per-hymn sizes (legacy default).
+  and CAPO / form / author (dedication) / notes 10 pt; fixed books also
+  give the hymn title a **~18 pt top margin** (one empty 18 pt line —
+  Pages puts the first line of a page at the very top, ignoring the top
+  margin). The original books keep their extracted per-hymn sizes
+  (legacy default).
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
   A hymn with N units = 2N pages. **When a hymn overflows onto extra pages it
   keeps DE left / PT right until the hymn ends** (paired spreads), not
@@ -90,7 +93,8 @@ Layout per hymn (DE/EN side + PT side):
   every hymn consumes exactly 2 pages, **everything before the first hymn
   must add up to an ODD page count**: `front_image` (1) + `front_title` (1)
   + `front_blanks: n` (+ the design template's cover/TOC pages, which the
-  pipeline does not render) must be odd — `front_blanks` is the tuning knob.
+  pipeline does not render) must be odd — `front_blanks` is the tuning knob (the `toc` spread
+  consumes 2 pages — even, so it never shifts the parity).
   The renderer does **not** auto-pad; the master does the arithmetic (a
   wrong count shows up in the census as the first hymn whose DE page is
   odd). The **total** page count should be even (`back_blanks` pads) so the
@@ -174,9 +178,18 @@ back_blanks?,    # intentional blank pages after the last hymn (pad the
                          # (new books); false (default): author left-indented
         typography?,     # "fixed": house style — titles 18 pt constant
                          # (wrap, never shrink), verses 16 pt (15 pt at
-                         # most), CAPO/form/author/notes 10 pt. Absent:
+                         # most), CAPO/form/author/notes 10 pt, ~18 pt
+                          # top margin above the hymn title. Absent:
                          # reproduce the original books' sizes verbatim
-        sections?       # [{id, lines}] — a section title page is inserted
+        numbering?,     # "sequential": titles numbered 1..N in booklet order
+                          # (the source's leading number token is stripped
+                          # from the label). Default "source" keeps the
+                          # printed numbers
+         toc?,           # true: a two-page TOC spread after the front
+                          # matter, before the first hymn — DE left
+                          # "INHALTSVERZEICHNIS" / PT right "ÍNDICE".
+                          # Singers booklet only
+         sections?       # [{id, lines}] — a section title page is inserted
                          # before the first hymn with that "section" id
       }
 hymns: [

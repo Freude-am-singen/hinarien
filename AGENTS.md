@@ -57,25 +57,35 @@ Key facts (detail in `pipeline/README.md` §10):
 
 ## Ausgewählte Hymnen (2026-12-11) — status & open work
 
-9 hymns from `pipeline/data/sources/Sammelmappe2.pdf` (PT + guitar
-chords, **no German in the source**). First book to use the new house
-features: `front_image` (the hummingbird artwork `ausgew.png`, white
-fill, **centered vertically and horizontally** — user rule 2026-12-11,
-fill variant chosen from a 4-variant visual test) and
-`typography: "fixed"` (house style, user rule 2026-12-11: titles
-18 pt constant — wrap instead of shrink; verses 16 pt → 15 pt at most;
-CAPO / form / dedication / notes 10 pt; chords always follow the verse
-line's size). Author lines: the source prints **bare names** (no
-"of."), so the booklets keep them bare — no dedication prefix (user
-rule 2026-12-11). German was translated in the M3 direction and lives in the
-extractor's `DE_TEXT` table. The source's 2 leading empty pages are kept
-(`front_blanks: 2`) and the trailing one as `back_blanks: 1`, so
-front matter = image(1) + 2 = 3 (odd) → first hymn starts on p4 (even)
-and DE stays left in every spread. Booklets in `pipeline/out/` (singers
-22 pp, musicians 13 pp), mechanically verified (census clean, cover
-full-bleed, regressions 0-diff except the known p50 reflow). Note: the
-musicians total is odd (no DE/PT constraint there; raise
-`back_blanks` to 2 if an even total is wanted for the binding).
+**10 hymns**: 9 from `pipeline/data/sources/Sammelmappe2.pdf` (PT +
+guitar chords, **no German in the source** → DE translated in the M3
+direction, in the extractor's `DE_TEXT` table) + 1 hand-transcribed
+(`MANUAL_HYMNS` in `extract_sammelmappe.py`: **"Excelência"**, Pad.
+Alfredo, form Marcha, no key, from a user screenshot 2026-12-11 — not
+in the source PDF; merged after source hymn 33 "No infinito do espaço").
+First book to use the new house features: `front_image` (the
+hummingbird artwork `ausgew.png`, white fill, **centered vertically and
+horizontally** — user rule 2026-12-11, fill variant chosen from a
+4-variant visual test), `typography: "fixed"` (house style, user rule
+2026-12-11: titles 18 pt constant — wrap instead of shrink; verses
+16 pt → 15 pt at most; CAPO / form / dedication / notes 10 pt; chords
+always follow the verse line's size; ~18 pt top margin above the hymn
+title), `numbering: "sequential"` (titles **renumbered 1–10** in
+booklet order, old numbers 17/18/33/10/49/59/62/69/20b/53 removed —
+user rule 2026-12-11) and `toc: true` (two-page TOC spread, **singers
+only**, after the front matter — user rule 2026-12-11). Author lines:
+the source prints **bare names** (no "of."), so the booklets keep them
+bare — no dedication prefix (user rule 2026-12-11). Front matter:
+cover (1) + `front_blanks: 2` = back of cover (white by construction)
++ the source's one blank (user model, confirmed 2026-12-11), then the
+TOC spread (2) = 5 (odd) → first hymn DE on p6 (even), DE left in
+every spread; `back_blanks: 1`. Booklets in `pipeline/out/` (singers
+**26 pp**, musicians **14 pp**), mechanically verified (census,
+spread alignment 0.0, cover full-bleed, no dedication prefixes, no
+stale numbers, regressions 0-diff). A chord-line fit bug was fixed for
+fixed books the same day (the chord gap had been added to the
+per-point width, shrinking chord lines to 8.5–11 pt — legacy formula
+kept verbatim, `KNOWLEDGE.md` §3).
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -113,24 +123,41 @@ musicians total is odd (no DE/PT constraint there; raise
    section pages two pages (title + blank), or insert a compensating
    blank before each section — then re-render. Details:
    `pipeline/KNOWLEDGE.md` §4 "Page balance".
-5. **Proof-read the Ausgewählte Hymnen booklet** (see checklist below).
+5. **Proof-read the Ausgewählte Hymnen booklet** (see checklist below);
+   the **musicians booklet is to be reviewed together with the user**
+   (interactive session, user rule 2026-12-11) — it has no TOC and the
+   renumbering/chord-line sizes were not shown to the user yet.
 
 ## ⚠️ Proof-reading todo (open — not yet done)
 
 ### Ausgewählte Hymnen (first in, it's the new book)
 
-- [ ] **All 9 hymns, both booklets** vs. `Sammelmappe2.pdf`: lyrics,
-      chords (incl. hymn 17's D7/Gm bound to the "Louvai-o" line and
-      **CAPO 2**), keys, authors; hymn 53 without author/chords;
-      "20b" kept as string number.
+- [ ] **All 9 source hymns, both booklets** (now numbered 1–3, 5–10)
+      vs. `Sammelmappe2.pdf`: lyrics, chords (incl. hymn 1's D7/Gm
+      bound to the "Louvai-o" line and **CAPO 2**), keys, authors;
+      hymn 10 (ORAÇÃO) without author/chords. The old source numbers
+      (17, 18, 33, 49, 59, 62, 69, 20b, 53) were removed by the
+      renumbering (2026-12-11) — confirm that is wanted.
+- [ ] **Hymn 4 "EXCELÊNCIA"** (singers p12/13, musicians p7):
+      hand-transcribed from a user **screenshot** (not in the source
+      PDF) — verify every line and chord against the screenshot
+      ("Redentor", "hei de vencer", chords C / Am, A7 / Dm, Bm7(B5) /
+      E, Dm / E / Am), bare "Pad. Alfredo", form "Marcha", no key.
 - [ ] **The German translation** (`DE_TEXT` table in
-      `extract_sammelmappe.py`, mine — not the user's work): singability,
-      length balance vs. the PT lines, sacred names, refrains identical.
+      `extract_sammelmappe.py`, mine — not the user's work):
+      singability, length balance vs. the PT lines, sacred names,
+      refrains identical. **Excelência's German is the least sure**
+      ("Exzellenz" title from the user; "will ich siegen" for the
+      stock "hei de vencer").
 - [ ] Front page: the white, centered cover (artwork centered
       vertically + horizontally, no stretch/crop).
-- [ ] The two hymn-53 lines that still overflow at 15 pt ("Onde houver
-      desespero…" PT, "Mache mich zu einem Werkzeug…" DE) were shrunk to
-      14.5 pt in that spread only — confirm acceptable.
+- [ ] The two hymn-10 (ORAÇÃO DE SÃO FRANCISCO, source 53) lines that
+      still overflow at 15 pt ("Onde houver desespero…" PT, "Mache mich
+      zu einem Werkzeug…" DE) were shrunk to 14.5 pt in that spread
+      only — confirm acceptable.
+- [ ] The **~18 pt top margin above the hymn title** (fixed books)
+      reads harmoniously vs. the other margins — eyeball a few hymn
+      pages in the `.pages` files.
 
 ### Santo Cruzeiro
 
