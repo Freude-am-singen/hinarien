@@ -24,11 +24,12 @@ Source model (all 9 pages verified by manual page dumps, 2026-12-11):
   text starts at x ≈ 41) on 8 of the 9 hymns (none on 53). A bar's y
   range is matched against the lyric line tops (BAR_TOL = 3 pt) and
   recorded as `bars` (PT/input side only — the DE side is unaffected,
-  same as the originals). Hymns 18 and 33 print *nested* bars (an inner
-  bar inside the outer's range): one bar per line is the render
-  limitation → the inner bars are dropped and reported (QA). Hymns 69
-  and 20b print two adjacent same-column bars (one per half-stanza):
-  the renderer draws them as one continuous bar (reported, QA).
+  same as the originals). Hymns 18 and 33 print *two* bars per group
+  (an inner bar whose y range sits inside the outer's): the outer is
+  `bars`, the inner `bars_in` — the renderer draws the outer as the
+  table's column-A border and the inner as the column-B border. Hymns
+  69 and 20b print two adjacent same-column bars (one per
+  half-stanza): they render as one continuous bar (QA note).
 
 German text: the source carries no DE. `DE_TEXT` below is the M3-pass
 translation (line-for-line: PT wording first, singability second,
@@ -113,10 +114,8 @@ BAR_TOL = 3.0    # bar->line mapping tolerance (line tops vs bar y range)
 
 def page_bars(doc, pno):
     """Hand-drawn vertical repeat bars of one page: vertical strokes
-    left of the lyrics (x < 60), height >= 5 pt. Returns
-    (outer_bars, nested_bars): a bar whose y range sits inside another
-    bar's range is nested and cannot be rendered (one bar per line) —
-    the outer one is kept, the inner ones reported by the caller."""
+    left of the lyrics (x < 60), height >= 5 pt, all of them (outer and
+    inner columns; the caller splits them by y containment)."""
     found = []
     for dr in doc[pno].get_drawings():
         for it in dr["items"]:
@@ -126,22 +125,15 @@ def page_bars(doc, pno):
             if abs(a.x - b.x) < 1 and abs(a.y - b.y) >= 5 and a.x < 60:
                 found.append({"x": round(a.x, 1),
                               "y0": min(a.y, b.y), "y1": max(a.y, b.y)})
-    # outers first (same y0: the taller one)
     found.sort(key=lambda b: (b["y0"], b["y0"] - b["y1"]))
-    outer, nested = [], []
-    for b in found:
-        if any(o["y0"] - BAR_TOL <= b["y0"]
-               and b["y1"] <= o["y1"] + BAR_TOL for o in outer):
-            nested.append(b)
-        else:
-            outer.append(b)
-    return outer, nested
+    return found
 
 
 def extract_hymn(rows, bars=None, qa=None):
     """One source page (rows sorted by y) -> hymn dict skeleton.
-    `bars`: the page's outer repeat bars (page_bars); mapped onto the
-    pt line indices (including blank stanza lines)."""
+    `bars`: the page's repeat bars (page_bars, outer + inner); mapped
+    onto the pt line indices (including blank stanza lines); the inner
+    ones (y range inside another bar's) go to `bars_in`."""
     lines = merge_rows(rows)
     # header: first line; the key is the right part of the same line
     h0 = lines[0]
@@ -192,32 +184,44 @@ def extract_hymn(rows, bars=None, qa=None):
         pt.append(l["text"])
         pt_y.append(l["y"])
         prev_y = l["y"]
-    # bars -> pt line indices (line tops inside the bar's y range)
-    out_bars = []
+    # bars -> pt line indices (line tops inside the bar's y range).
+    # A bar whose y range sits inside another bar's is the INNER column
+    # (the source prints two bars per group: the outer spans the whole
+    # group, the inner spans a 2-line sub-group) -> `bars_in`; the rest
+    # are outer -> `bars`. The renderer draws the outer as the table's
+    # column-A border and the inner as the column-B border.
+    out_bars, in_bars = [], []
     if bars:
         pos = [(i, y) for i, y in enumerate(pt_y) if pt[i]]
         for b in bars:
+            inner = any(o is not b and
+                        o["y0"] - BAR_TOL <= b["y0"]
+                        and b["y1"] <= o["y1"] + BAR_TOL
+                        for o in bars)
             hits = [i for i, y in pos
                     if b["y0"] - BAR_TOL <= y <= b["y1"] + BAR_TOL]
+            target = in_bars if inner else out_bars
             if hits:
-                out_bars.append({"x": b["x"], "start": min(hits),
-                                 "end": max(hits)})
+                target.append({"x": b["x"], "start": min(hits),
+                               "end": max(hits)})
             elif qa is not None:
-                qa.append(f"hymn {number}: bar at x{b['x']} "
+                qa.append(f"hymn {number}: "
+                          f"{'inner ' if inner else ''}bar at x{b['x']} "
                           f"(y {b['y0']:.0f}–{b['y1']:.0f}) covers no lines")
-        # adjacent same-column bars render as one continuous bar
+        # adjacent outer bars render as one continuous bar
         for a, b in zip(out_bars, out_bars[1:]):
             if b["start"] <= a["end"] + 1:
-                qa.append(f"hymn {number}: adjacent bars "
+                qa.append(f"hymn {number}: adjacent outer bars "
                           f"lines {a['start']}–{a['end']} + "
                           f"{b['start']}–{b['end']} render as one "
-                          f"continuous bar (renderer limitation)")
+                          f"continuous bar")
     return {
         "number": number, "title_pt": title, "key": key,
         "author": author, "capo": capo, "pt": pt,
         "chords": [l["chord"] for l in lyrics],
         "pt_flat": [l["text"] for l in lyrics],
         "bars": out_bars,
+        "bars_in": in_bars,
     }
 
 
@@ -330,12 +334,17 @@ def make_master(hymns, de_text):
         # hymnal author) is NOT a per-hymn dedication.
         # repeat bars: the source's (input-language) marks ride the PT
         # side — the PT page of the singers spread and the musicians
-        # page; the DE page is unaffected (bars/bars_de, README §2)
+        # page; the DE page is unaffected (bars/bars_de, README §2).
+        # `bars` = outer column, `bars_in` = inner column (both only on
+        # the PT side).
         s_unit = {"de": de, "pt": pt}
         m_unit = {"lines": hms_lines}
         if h.get("bars"):
             s_unit["bars"] = h["bars"]
             m_unit["bars"] = h["bars"]
+        if h.get("bars_in"):
+            s_unit["bars_in"] = h["bars_in"]
+            m_unit["bars_in"] = h["bars_in"]
         tde = h.get("title_de")
         out["hymns"].append({
             "number": h["number"], "ref": None,
@@ -552,12 +561,7 @@ def main():
             notes.append(f"p{pno + 1}: unhandled page, first row "
                          f"{rows[0][2]!r}")
             continue
-        outer, nested = page_bars(doc, pno)
-        for b in nested:
-            notes.append(f"p{pno + 1}: nested bar (x{b['x']}, y "
-                         f"{b['y0']:.0f}–{b['y1']:.0f}) inside another "
-                         f"bar — not rendered (one bar per line)")
-        hymns.append(extract_hymn(rows, outer, notes))
+        hymns.append(extract_hymn(rows, page_bars(doc, pno), notes))
     hymns = merge_manual(hymns)
     master = make_master(hymns, DE_TEXT)
     with open(out, "w", encoding="utf-8") as f:
