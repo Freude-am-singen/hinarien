@@ -389,7 +389,20 @@ EMU_PT = 12700
 INNER_BAR_X = 51.0     # page-relative posOffset; the 2 pt image renders
                        # at x≈51.5-53.5 (measured: POC +0.5 pt offset),
                        # between the outer border (47-49) and the text (54)
+OUTER_BAR_X = 46.5     # renders at x≈47.0-49.0 (POC +0.5 pt offset) —
+                       # the same column as the paragraph border
 INNER_BAR_W = 2.0
+BAR_GAP = 5.0          # pt between two adjacent bars of one column: the
+                       # source leaves ≈7 pt between them at ≈23 pt line
+                       # pitch (p4/p5 strokes); ≈5 pt at our 18 pt pitch
+
+
+def _gapped_ends(ranges):
+    """Line indices that close a bar range and are immediately followed
+    by the start of the next range (adjacent bars — the source prints a
+    visible gap between them, so the closing line's bar is shortened)."""
+    starts = {r["start"] for r in ranges or ()}
+    return {r["end"] for r in ranges or () if r["end"] + 1 in starts}
 
 
 def _bar_rid(doc):
@@ -408,10 +421,9 @@ def _bar_rid(doc):
     return rid
 
 
-def set_inner_bar(doc, p, pitch_pt):
-    """2pt black bar in the INNER column (right of the outer border),
-    spanning exactly this line's pitch — the source's second repeat
-    bar (hymns 18/33 print outer + inner bars per group).
+def _bar_image(doc, p, x, height_pt, name="bar"):
+    """One line's share of a repeat bar as a 2pt anchored image at page
+    position `x`, height `height_pt`, anchored to the paragraph's top.
 
     Pages 15.4 drops every table/shape trick (POCs in tmp/bars/), but
     an *anchored* drawingml image survives the DOCX import at a fixed
@@ -419,6 +431,8 @@ def set_inner_bar(doc, p, pitch_pt):
     tmp/bars/floattest — text stays at x=54, bar at 51.5-53.5).
     """
     rid = _bar_rid(doc)
+    x = int(x * EMU_PT)
+    cy = int(height_pt * EMU_PT)
     xml = (
         f'<w:r xmlns:w="{W_NS}" '
         f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
@@ -429,12 +443,12 @@ def set_inner_bar(doc, p, pitch_pt):
         f'allowOverlap="1">'
         f'<wp:simplePos x="0" y="0"/>'
         f'<wp:positionH relativeFrom="page">'
-        f'<wp:posOffset>{int(INNER_BAR_X * EMU_PT)}</wp:posOffset></wp:positionH>'
+        f'<wp:posOffset>{x}</wp:posOffset></wp:positionH>'
         f'<wp:positionV relativeFrom="paragraph">'
         f'<wp:posOffset>0</wp:posOffset></wp:positionV>'
-        f'<wp:extent cx="{int(INNER_BAR_W * EMU_PT)}" cy="{int(pitch_pt * EMU_PT)}"/>'
+        f'<wp:extent cx="{int(INNER_BAR_W * EMU_PT)}" cy="{cy}"/>'
         f'<wp:wrapNone/>'
-        f'<wp:docPr id="{id(p) % 100000}" name="innerbar"/>'
+        f'<wp:docPr id="{id(p) % 100000}" name="{name}"/>'
         f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
         f'<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
         f'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
@@ -443,7 +457,7 @@ def set_inner_bar(doc, p, pitch_pt):
         f'<pic:blipFill><a:blip r:embed="{rid}"/>'
         f'<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
         f'<pic:spPr><a:xfrm><a:off x="0" y="0"/>'
-        f'<a:ext cx="{int(INNER_BAR_W * EMU_PT)}" cy="{int(pitch_pt * EMU_PT)}"/>'
+        f'<a:ext cx="{int(INNER_BAR_W * EMU_PT)}" cy="{cy}"/>'
         f'</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
         f'</pic:pic></a:graphicData></a:graphic>'
         f'</wp:anchor></w:drawing></w:r>')
@@ -459,6 +473,8 @@ def add_page(doc, specs, first, bars=None, bars_in=None, bar_offset=0):
     (anchored image); the verse specs start at index bar_offset
     (after the title/author/form header).
     """
+    gapped_outer = _gapped_ends(bars)
+    gapped_in = _gapped_ends(bars_in)
     for i, spec in enumerate(specs):
         p = doc.add_paragraph()
         if i == 0:
@@ -483,14 +499,24 @@ def add_page(doc, specs, first, bars=None, bars_in=None, bar_offset=0):
             r.bold = spec.get("right_bold", False)
             r.italic = spec.get("right_italic", False)
         # repeat bars covering this verse line: outer column = paragraph
-        # left border, inner column = anchored image (hymns 18/33)
+        # left border, inner column = anchored image (hymns 18/33); the
+        # closing line of a range followed by the next range gets a
+        # shortened image in the same column (visible gap between the
+        # two bars, as printed in the source)
         vi = i - bar_offset
+        pitch = spec.get("pitch", size * PITCH)
         if (bars is not None and vi >= 0
                 and any(b["start"] <= vi <= b["end"] for b in bars)):
-            set_left_bar(p)
+            if vi in gapped_outer:
+                _bar_image(doc, p, OUTER_BAR_X, pitch - BAR_GAP,
+                           name="outerbar")
+            else:
+                set_left_bar(p)
         if (bars_in is not None and vi >= 0
                 and any(b["start"] <= vi <= b["end"] for b in bars_in)):
-            set_inner_bar(doc, p, spec.get("pitch", size * PITCH))
+            _bar_image(doc, p, INNER_BAR_X,
+                       pitch - BAR_GAP if vi in gapped_in else pitch,
+                       name="innerbar")
     return False  # after the first page, subsequent pages break
 
 
@@ -638,13 +664,29 @@ def render_singers(master, path):
                 return specs
             hdr = {side: sum(spec_lines(sp) for sp in hdr_specs(side)) + off
                    for side in ("de", "pt")}
-            base = min(fit_page_size(len(de), hdr["de"], min_page=min_page),
-                       fit_page_size(len(pt), hdr["pt"], min_page=min_page))
+            # title-only header (no author/form/capo/note): the first
+            # verse line would sit flush under the title — one empty
+            # verse line between them (user 2026-12-11: ORAÇÃO)
+            title_only = {
+                side: (fixed and ui == 0
+                       and not s.get(f"author_{side}")
+                       and not (s.get(f"form_{side}_raw")
+                                or s.get(f"form_{side}"))
+                       and not h.get("capo")
+                       and not h.get(f"note_{side}"))
+                for side in ("de", "pt")}
+            base = min(fit_page_size(len(de) + title_only["de"],
+                                     hdr["de"], min_page=min_page),
+                       fit_page_size(len(pt) + title_only["pt"],
+                                     hdr["pt"], min_page=min_page))
             for side in ("de", "pt"):
                 lines = u[side]
                 specs = [{"text": "", "size": BASE_SIZE}
                          for _ in range(off // 18)]
                 specs.extend(hdr_specs(side))
+                if title_only[side]:
+                    specs.append({"text": "", "size": BASE_SIZE,
+                                  "pitch": base * PITCH})
                 specs.extend(verse_specs(lines, None, base))
                 # repeat bars: PT page gets `bars`, DE page `bars_de`
                 # (the originals carry bars on the PT side only)
@@ -782,11 +824,24 @@ def render_musicians(master, path):
                             nsz = FIXED_NOTE if fixed else NOTE_SIZE
                             specs.extend(note_specs(h[key], nsz))
                 return specs
+            # title-only header: one empty verse line between the title
+            # and the first line (see render_singers; user 2026-12-11:
+            # ORAÇÃO)
+            title_only = (fixed and ui == 0
+                          and not m.get("author")
+                          and not (m.get("form_raw") or m.get("form"))
+                          and not h.get("capo")
+                          and not h.get("note_pt")
+                          and not h.get("note_de"))
             hdr = sum(spec_lines(sp) for sp in hdr_specs()) + off
-            base = fit_page_size(len(lines), hdr, min_page=min_page)
+            base = fit_page_size(len(lines) + (1 if title_only else 0),
+                                 hdr, min_page=min_page)
             specs = [{"text": "", "size": BASE_SIZE}
                      for _ in range(off // 18)]
             specs.extend(hdr_specs())
+            if title_only:
+                specs.append({"text": "", "size": BASE_SIZE,
+                              "pitch": base * PITCH})
             specs.extend(verse_specs(lines, chords, base, fixed=fixed))
             first = add_page(doc, specs, first, bars=bars, bars_in=bars_in,
                              bar_offset=len(specs) - len(lines))
