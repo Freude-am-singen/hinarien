@@ -70,12 +70,24 @@ master from now on):
 shrinks as a unit (text + chord), which is the user's "reduce the line of
 text by a point to balance it".
 
-**Title top margin (fixed books only):** Pages places the *first* line of
-a page at the very top (y≈0), ignoring the 53.6 pt top margin (left/right
-margins are honored — verified). So fixed books prepend one empty 18 pt
-line before the hymn title: its 20.25 pt pitch ≈ the title's own height,
-giving the title a top margin harmonious with the page margins. Never
-`space_before` for this (§6: Pages drops it at page tops).
+**Title top margin (fixed books only):** fixed books prepend one empty
+18 pt line before the hymn title: its 20.25 pt pitch ≈ the title's own
+height, giving the title a top margin harmonious with the page margins.
+Never `space_before` for this (§6: Pages drops it at page tops).
+
+**Where the title actually lands (measured 2026-12-11).** In books with a
+`front_image` cover, Pages renders the *body* pages **without** the 53.6 pt
+top margin — the first body line sits at y≈0 (already true in the very
+first cover render, before this spacer existed). The legacy books — no
+cover — honor the margin (first hymn title at y≈53.5). The zero-margin
+cover section (`add_cover_page`) is the prime suspect (the DOCX body
+section still carries top = 1072 twips; Pages drops it) — fixed
+typography and the cover are confounded in the current data, so it is not
+proven. Consequences: with a cover, the spacer puts the title at
+y≈20 pt; in a fixed book *without* a cover (the upcoming Cruzeiro
+re-render) expect ≈74 pt (normal margin + spacer) — check the census
+first-line-y after re-rendering and decide whether the spacer should be
+cover-only (AGENTS.md todo 1).
 
 **Chord-line fit** (`fit_line_size`, musicians booklets): lyric + chord
 must fit `AVAIL_W`. Fixed books keep `CHORD_GAP` **absolute** (12 pt):

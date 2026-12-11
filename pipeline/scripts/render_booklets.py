@@ -9,8 +9,9 @@ Produces:
     OUT_DIR/<book-id>_musicians.docx   (Portuguese + chords)
 
 The DOCX files are opened by Pages 15+ and exported to .pages / PDF
-(see pages_convert.py). Cover, TOC and back pages are NOT generated — they
-come from the design template (open question in pipeline/README.md).
+(see pages_convert.py). The `front_image` cover and (with `book.toc`) the
+TOC spread ARE generated; design-template front/TOC/back pages (fluente-
+luz) are still not.
 
 Layout (A5 portrait, double-sided, ring-bound):
     margins: L 54 pt, R 38.5 pt, T 53.6 pt, B 57.5 pt (as in the originals)

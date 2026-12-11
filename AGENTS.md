@@ -97,7 +97,12 @@ kept verbatim, `KNOWLEDGE.md` §3).
    go back up) — expect a different page census; treat the new output as
    the deliverable only after the user sees it. (The old `MIN_PAGE` 9 pt
    shrink and `fit_title_size` title shrinking must NOT apply to fixed
-   books.) The master was already corrected on 2026-12-11 to drop the
+   books.) The fixed title spacer (empty 18 pt line) is untested
+   without a cover: the Cruzeiro re-render has no `front_image`, so
+   expect the title at ~74 pt (normal margin + spacer) instead of the
+   ~20 pt of the covered books — check the census first-line-y and
+   decide whether the spacer should be cover-only. The master was
+   already corrected on 2026-12-11 to drop the
    per-hymn "of. Mestre Irineu Serra" / "gew. Meister Raimundo Irineu
    Serra" dedication (he is the hymnal author, book-level — user rule
    2026-12-11), so the re-render must show **no author line** on the
