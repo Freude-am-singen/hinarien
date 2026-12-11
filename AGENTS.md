@@ -158,6 +158,22 @@ verified from the rendered PDFs:
   line — ORAÇÃO "Senhor," at y = 68.5, DE/PT bottoms aligned 428.5,
   both booklets.
 
+Fourth pass (2026-12-11, user requests), re-rendered + pixel-verified
+at 864 dpi from the rendered PDFs:
+- **Inner bars: equal gaps to outer bar and text** (user: inner bars
+  too close to the text): inner column moved 51.5–53.5 →
+  **50.0–52.0** (`INNER_BAR_X = 49.5`), so the gaps are 2.0 pt on
+  both sides (outer bar right edge 48.0 → 50.0; 52.0 → text x0 54.0).
+- **Outer gap image was 1 pt off-center** (user: REI DA FLORESTA's
+  first bar looked like "two bars slightly offset"): the paragraph
+  border is a 2 pt stroke *centered* at x = 47 (visual 46.0–48.0 —
+  `get_drawings()` reports the center, not the edge), while the image
+  rendered at 47.0–49.0. `OUTER_BAR_X` 46.5 → **45.5** (image now
+  46.0–48.0, coinciding with the border). Pixel-verified: REI DA
+  FLORESTA's bar column is (46.0, 48.0) on every line, border and
+  image alike (singers p21, musicians p11; fluent booklets too).
+  Census/first-line y unchanged (horizontal move only).
+
 ## ⚠️ Open todos (do in a later session, in this order)
 
 1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
@@ -227,9 +243,12 @@ verified from the rendered PDFs:
       lines 1–2; hymn 2 two outer bars **+ the 4 inner bars now
       rendered** (second column, anchored images — visually confirm
       spacing/placement); hymn 3 outer lines 1–4 **+ 2 inner, now
-      with a 5 pt gap between them**; hymn 5 lines 1–4; hymn 6 lines
-      1–2; hymn 7 lines 1–4; hymn 8 **two short outer bars with a
-      5 pt gap** (was one continuous bar, fixed 2026-12-11); hymn 9
+      with a 5 pt gap between them, and the inner column at equal
+      2 pt gaps to outer bar and text (x 50.0–52.0, 4th pass)**;
+      hymn 5 lines 1–4; hymn 6 lines 1–2; hymn 7 lines 1–4; hymn 8
+      **two short outer bars with a 5 pt gap** (was one continuous
+      bar, fixed 3rd pass; 4th pass fixed the 1 pt off-center double
+      line in the first bar); hymn 9
       lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8
       (no gap — its two bars are separated by the unbarred line 5).
 - [ ] **The German translation** (`DE_TEXT` table in

@@ -287,17 +287,28 @@ of a verse = that part; small+long = part then whole). Two columns exist:
   hugging lines `start..end` exactly. The one exception: a line that
   *closes a range whose next range starts immediately* is drawn as the
   same anchored image, 5 pt shorter (the gap, below), at
-  `OUTER_BAR_X = 46.5` (renders x ≈ 47.0–49.0, same column as the
-  border).
+  `OUTER_BAR_X = 45.5` (renders x 46.0–48.0).
+  **Border geometry gotcha (pixel-verified 864 dpi, 2026-12-11):** the
+  2 pt border stroke is CENTERED at x = 47.0, i.e. visually spans
+  **46.0–48.0** — `get_drawings()` reports the line's center x, so an
+  anchored image at 47.0–49.0 sits 1 pt off and reads as a *doubled,
+  offset* bar (the user's "two bars slightly offset" on REI DA
+  FLORESTA's first bar). The gap image must therefore use posOffset
+  45.5 (+0.5 rule) to coincide exactly.
 - **Inner column** (`bars_in`, the source's second bar inside the outer
   group — hymns 18 and 33 of Sammelmappe2): an **anchored DrawingML
   image** — a 2 pt-wide black PNG, `wp:anchor` with
-  `positionH relativeFrom="page"` (posOffset 51 pt → renders at
-  x≈51.5–53.5), `positionV relativeFrom="paragraph"` offset 0 (tops
-  align with the line box to the 0.1 pt), `wrapNone`, one run per
-  marked line, height = the line's pitch. Measured in the rendered
-  PDFs (singers p9/p11, musicians p5/p6): 8 and 4 inner-bar images,
-  tops coinciding with the expected line y's.
+  `positionH relativeFrom="page"` (posOffset 49.5 pt → renders at
+  x = 50.0–52.0, the +0.5 pt offset), `positionV relativeFrom=
+  "paragraph"` offset 0 (tops align with the line box to the 0.1 pt),
+  `wrapNone`, one run per marked line, height = the line's pitch. The
+  x is chosen for **equal gaps**: outer bar right edge 48.0 → inner
+  left 50.0 (2.0 pt) and inner right 52.0 → text x0 = 54.0 (2.0 pt)
+  (user 2026-12-11: "same distance between text and inner bars as
+  between inner and outer bars"; the earlier 51.5–53.5 left only
+  0.5 pt to the text). Measured in the rendered PDFs (singers
+  p9/p11, musicians p5/p6): 8 and 4 inner-bar images, tops
+  coinciding with the expected line y's.
 **Gaps between adjacent same-column bars** (`BAR_GAP = 5.0` pt, user
 2026-12-11): `_gapped_ends(ranges)` returns the line index that closes
 a range when the next range starts at `end + 1`; that line's bar is the

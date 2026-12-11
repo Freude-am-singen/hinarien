@@ -116,9 +116,11 @@ Layout per hymn (DE/EN side + PT side):
   Bars appear on the **PT pages only** (PT is the repeat source; the DE
   side is unaffected). Rendering: the bar hugs the marked lines exactly
   (top of the first line → bottom of the last line). **Two columns** are
-  rendered: the outer column at x ≈ 47–49 pt (paragraph left border; a
-  2 pt anchored image where a gap is needed) and the inner column
-  (`bars_in`) as a 2 pt anchored image at x ≈ 51.5–53.5 pt — the
+  rendered: the outer column at x 46.0–48.0 pt (a 2 pt paragraph-left
+  border stroke centered at x = 47; an anchored image in the same column
+  where a gap is needed) and the inner column (`bars_in`) as a 2 pt
+  anchored image at x 50.0–52.0 pt, giving equal 2 pt gaps to the
+  outer bar and to the text (x0 = 54; user 2026-12-11) — the
   source's small bar + long bar construction (e.g. hymns 18/33 of
   Sammelmappe2) comes through in full. **Adjacent same-column bars**
   (one range's end immediately followed by the next range's start — the
