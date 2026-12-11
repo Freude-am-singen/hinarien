@@ -171,6 +171,9 @@ MANUAL_HYMNS = [
         "author": "Pad. Alfredo",
         "capo": None,
         "form": "marcha", "form_raw": "Marcha",
+        # mirrored on the DE page (as a translation: "Marsch") so the
+        # spread keeps its line-for-line alignment
+        "form_de": "marcha", "form_de_raw": "Marsch",
         "pt_flat": [
             "Meu São João, meu São João",
             "Vossa excelência e Jesus Cristo Redentor",
@@ -272,7 +275,8 @@ def make_master(hymns, de_text):
             "subtitle_pt": [], "subtitle_de": [],
             "pt_raw": h["pt_flat"], "de_raw": [], "meta": [],
             "singers": {
-                "form_de": None, "form_de_raw": None,
+                "form_de": h.get("form_de"),
+                "form_de_raw": h.get("form_de_raw"),
                 "form_pt": h.get("form"), "form_pt_raw": h.get("form_raw"),
                 "author_de": h["author"],
                 "author_pt": h["author"],
