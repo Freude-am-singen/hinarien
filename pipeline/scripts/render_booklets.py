@@ -260,6 +260,8 @@ def add_toc_spread(doc, master, first):
         # (user 2026-12-11)
         specs.append({"text": "", "size": 27})
         specs.append({"text": heading, "size": 18, "bold": True})
+        # padding between the heading and the list (user 2026-12-11)
+        specs.append({"text": "", "size": 16})
         specs.extend({"text": t, "size": 16} for t in lines)
         first = add_page(doc, specs, first)
     return first
@@ -383,12 +385,79 @@ def set_left_bar(p):
     left.set(f"{{{W_NS}}}color", "000000")
 
 
-def add_page(doc, specs, first, bars=None, bar_offset=0):
+EMU_PT = 12700
+INNER_BAR_X = 51.0     # page-relative posOffset; the 2 pt image renders
+                       # at x≈51.5-53.5 (measured: POC +0.5 pt offset),
+                       # between the outer border (47-49) and the text (54)
+INNER_BAR_W = 2.0
+
+
+def _bar_rid(doc):
+    """Lazily add the inner-bar PNG (a plain black column) to the doc;
+    return its rId. One image part, shared by every anchored run, so a
+    10-hymn booklet gains ~300 bytes of image data per side."""
+    rid = getattr(doc, "_bar_rid", None)
+    if rid is None:
+        from io import BytesIO
+        from PIL import Image
+        buf = BytesIO()
+        Image.new("RGB", (4, 72), (0, 0, 0)).save(buf, "PNG")
+        buf.seek(0)
+        rid, _ = doc.part.get_or_add_image(buf)
+        doc._bar_rid = rid
+    return rid
+
+
+def set_inner_bar(doc, p, pitch_pt):
+    """2pt black bar in the INNER column (right of the outer border),
+    spanning exactly this line's pitch — the source's second repeat
+    bar (hymns 18/33 print outer + inner bars per group).
+
+    Pages 15.4 drops every table/shape trick (POCs in tmp/bars/), but
+    an *anchored* drawingml image survives the DOCX import at a fixed
+    page-relative x, anchored to the paragraph's top (POC:
+    tmp/bars/floattest — text stays at x=54, bar at 51.5-53.5).
+    """
+    rid = _bar_rid(doc)
+    xml = (
+        f'<w:r xmlns:w="{W_NS}" '
+        f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        f'<w:drawing>'
+        f'<wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+        f'distT="0" distB="0" distL="0" distR="0" simplePos="0" '
+        f'relativeHeight="0" behindDoc="0" locked="0" layoutInCell="0" '
+        f'allowOverlap="1">'
+        f'<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="page">'
+        f'<wp:posOffset>{int(INNER_BAR_X * EMU_PT)}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="paragraph">'
+        f'<wp:posOffset>0</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{int(INNER_BAR_W * EMU_PT)}" cy="{int(pitch_pt * EMU_PT)}"/>'
+        f'<wp:wrapNone/>'
+        f'<wp:docPr id="{id(p) % 100000}" name="innerbar"/>'
+        f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:nvPicPr><pic:cNvPr id="1" name="bar.png"/>'
+        f'<pic:cNvPicPr/></pic:nvPicPr>'
+        f'<pic:blipFill><a:blip r:embed="{rid}"/>'
+        f'<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        f'<pic:spPr><a:xfrm><a:off x="0" y="0"/>'
+        f'<a:ext cx="{int(INNER_BAR_W * EMU_PT)}" cy="{int(pitch_pt * EMU_PT)}"/>'
+        f'</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        f'</pic:pic></a:graphicData></a:graphic>'
+        f'</wp:anchor></w:drawing></w:r>')
+    p._p.append(etree.fromstring(xml))
+
+
+def add_page(doc, specs, first, bars=None, bars_in=None, bar_offset=0):
     """Write one page. specs: list of dicts with keys
     text, size, bold, italic, indent, right (right-column text),
     right_size, right_bold, right_italic.
-    `bars`: repeat bars [{x, start, end}] over the verse lines; the verse
-    specs start at index bar_offset (after the title/author/form header).
+    `bars` / `bars_in`: repeat bars [{x, start, end}] over the verse
+    lines — outer column (paragraph left border) and inner column
+    (anchored image); the verse specs start at index bar_offset
+    (after the title/author/form header).
     """
     for i, spec in enumerate(specs):
         p = doc.add_paragraph()
@@ -413,12 +482,15 @@ def add_page(doc, specs, first, bars=None, bar_offset=0):
             r.font.size = Pt(spec.get("right_size", spec.get("size", 16)))
             r.bold = spec.get("right_bold", False)
             r.italic = spec.get("right_italic", False)
-        # repeat bar covering this verse line (only one per line is
-        # renderable; the extractor reports nested bars)
+        # repeat bars covering this verse line: outer column = paragraph
+        # left border, inner column = anchored image (hymns 18/33)
         vi = i - bar_offset
         if (bars is not None and vi >= 0
                 and any(b["start"] <= vi <= b["end"] for b in bars)):
             set_left_bar(p)
+        if (bars_in is not None and vi >= 0
+                and any(b["start"] <= vi <= b["end"] for b in bars_in)):
+            set_inner_bar(doc, p, spec.get("pitch", size * PITCH))
     return False  # after the first page, subsequent pages break
 
 
@@ -579,6 +651,8 @@ def render_singers(master, path):
                 first = add_page(doc, specs, first,
                                  bars=(u.get("bars") if side == "pt"
                                        else u.get("bars_de")),
+                                 bars_in=(u.get("bars_in")
+                                          if side == "pt" else None),
                                  bar_offset=len(specs) - len(lines))
     # blank page(s) after the last hymn (book option "back_blanks") so the
     # final text has a page behind it, as in the originals
@@ -618,6 +692,7 @@ def render_musicians(master, path):
             lines = [l["text"] for l in unit["lines"]]
             chords = [l["chord"] for l in unit["lines"]]
             bars = unit.get("bars")
+            bars_in = unit.get("bars_in")
             off = unit.get("top_offset", 0)   # author-pushed-down page
 
             def hdr_specs():
@@ -713,7 +788,7 @@ def render_musicians(master, path):
                      for _ in range(off // 18)]
             specs.extend(hdr_specs())
             specs.extend(verse_specs(lines, chords, base, fixed=fixed))
-            first = add_page(doc, specs, first, bars=bars,
+            first = add_page(doc, specs, first, bars=bars, bars_in=bars_in,
                              bar_offset=len(specs) - len(lines))
         for _ in range(m.get("blank_after", 0)):
             first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
