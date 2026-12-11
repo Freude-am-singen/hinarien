@@ -333,19 +333,24 @@ Full prompt draft to be finalized together in a next step.
   bars, section pages, front/back matter. Findings and judgment calls:
   §10.
 - **Ausgewählte Hymnen — done (2026-12-11):** first book on the new house
-  features. 9 hymns from `Sammelmappe2.pdf` (PT + guitar chords, **no DE**
-  in the source → German translated in the M3 direction, held in the
-  extractor's `DE_TEXT` table, pending human proof-reading).
+  features. 10 hymns: 9 from `Sammelmappe2.pdf` (PT + guitar chords,
+  **no DE** in the source → German translated in the M3 direction, held in
+  the extractor's `DE_TEXT` table, pending human proof-reading) + 1
+  hand-transcribed (`MANUAL_HYMNS`: "Excelência", from a user screenshot,
+  merged after source hymn 33).
   `extract_sammelmappe.py` (one page per hymn; chord column x≥190; raw-row
   merging; solo-chord binding; y-gap stanza breaks) →
   `pipeline/data/ausgewaelte-hymnen.master.json`. Renderer additions:
   `front_image` (full-page image, white/blur fill, bottom/center, text
-  overlay) and `typography: "fixed"` (house style: titles 18 pt constant,
-  verses 16→15 pt, CAPO/form/author/notes 10 pt; chords always the verse
-  line's size). Booklets in `pipeline/out/` (singers 20 pp, musicians
-  11 pp). Open todos in `AGENTS.md`: re-render Cruzeiro in fixed
-  typography; paired-spread flow for multi-page hymns; configurable
-  translation languages.
+  overlay), `typography: "fixed"` (house style: titles 18 pt constant,
+  verses 16→15 pt, CAPO/form/author/notes 10 pt, ~18 pt title top margin;
+  chords always the verse line's size, absolute 12 pt chord gap),
+  `numbering: "sequential"` (titles renumbered 1–10) and `toc: true`
+  (two-page DE/PT TOC spread, singers only). Booklets in `pipeline/out/`
+  (singers 26 pp, musicians 14 pp). Open todos in `AGENTS.md`:
+  proof-read both booklets (the musicians booklet with the user);
+  re-render Cruzeiro in fixed typography; paired-spread flow for
+  multi-page hymns; configurable translation languages.
 - **M3:** translation pass — rework the prompt together (see §7), then
   translate the 15 musicians-only hymns; new hymns get the non-chords variant
   first, the musicians variant is derived afterwards. Make the translation
