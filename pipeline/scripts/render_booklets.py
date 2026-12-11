@@ -53,11 +53,20 @@ Extended book options (Ausgewählte Hymnen, 2026-12-11):
       CAPO / form / author (dedication) / notes 10 pt. Default "legacy"
       reproduces the original books' sizes (per-hymn title sizes, 16 pt
       authors, 14 pt forms, 12 pt capo/notes, page base down to 9 pt).
+    - book.numbering: "sequential" — titles are numbered from 1 in
+      booklet order (the source number is stripped from the label);
+      default "source" keeps the printed numbers.
+    - book.toc: true — a two-page TOC spread (DE left "INHALTSVERZEICHNIS"
+      / PT right "ÍNDICE", 18 pt heading + 16 pt lines) after the front
+      matter, before the first hymn (singers booklet only).
+    - fixed books additionally get a ~18 pt top margin above the hymn
+      title (one empty 18 pt line, its pitch ≈ the title's height).
 """
 
 import json
 import math
 import os
+import re
 import sys
 
 import fitz  # PyMuPDF, for text width measurement
@@ -206,6 +215,39 @@ def add_section_page(doc, lines, first):
         r.bold = True
         r.font.size = Pt(sz)
     return False
+
+
+_SEQ_NUM = re.compile(r"^\d+[a-zA-Z]?\.?\s+")
+
+
+def renumber_label(label, pos, dotted=False):
+    """`numbering: "sequential"` — strip the source's leading number
+    ("17 ", "20b.", …) and prepend the 1-based position (singers
+    "N TITLE", musicians "N. TITLE"). A label without a leading number
+    simply gets one."""
+    body = _SEQ_NUM.sub("", (label or "").strip(), count=1)
+    return f"{pos}{'.' if dotted else ''} {body}"
+
+
+def add_toc_spread(doc, master, first):
+    """`toc: true` — a two-page table-of-contents spread (DE left / PT
+    right, the same pairing as the hymn spreads, so the DE/PT alignment
+    holds) inserted after the front matter, before the first hymn.
+    The DE page lists `title_de` where the book has one, else the PT
+    title; the PT page lists the PT titles. Fixed typography: 18 pt
+    bold heading, 16 pt lines."""
+    seq = master["book"].get("numbering") == "sequential"
+    pt_lines, de_lines = [], []
+    for i, h in enumerate(master["hymns"], start=1):
+        num = i if seq else h["number"]
+        pt_lines.append(f"{num} {h['title_pt']}")
+        de_lines.append(f"{num} {h.get('title_de') or h['title_pt']}")
+    for lines, heading in ((de_lines, "INHALTSVERZEICHNIS"),
+                           (pt_lines, "ÍNDICE")):
+        specs = [{"text": heading, "size": 18, "bold": True}]
+        specs.extend({"text": t, "size": 16} for t in lines)
+        first = add_page(doc, specs, first)
+    return first
 
 
 COVER_PX = (1480, 2100)   # exact A5 ratio (148:210), 254 dpi
@@ -426,9 +468,14 @@ def render_singers(master, path):
     # (user rule: blank pages are kept — they serve the alignment)
     for _ in range(master["book"].get("front_blanks", 0)):
         first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
+    # TOC spread (singers only): DE left / PT right, after the front
+    # matter, before the first hymn
+    if master["book"].get("toc"):
+        first = add_toc_spread(doc, master, first)
+    seq = master["book"].get("numbering") == "sequential"
     sections = {s["id"]: s for s in master["book"].get("sections", [])}
     emitted = set()
-    for h in master["hymns"]:
+    for hidx, h in enumerate(master["hymns"], start=1):
         s = h.get("singers")
         if not s:
             continue
@@ -449,12 +496,21 @@ def render_singers(master, path):
                 "pt": (h.get("label_singers")
                        or f"{h['number']} {h['title_pt']}").strip(),
             }
+            if seq:
+                # booklet position replaces the source number
+                tlabel = {side: renumber_label(tlabel[side], hidx)
+                          for side in tlabel}
             # same base size on both sides of the spread (alignment)
             off = u.get("top_offset", 0)   # author-pushed-down spread
 
             def hdr_specs(side):
                 specs = []
                 if ui == 0:
+                    if fixed:
+                        # ~18 pt top margin above the title: one empty
+                        # 18 pt line (its 20.25 pt pitch ≈ the title's
+                        # own height), harmonious with the page margins
+                        specs.append({"text": "", "size": 18})
                     tsize = (18 if fixed
                              else s.get(f"title_{side}_size")
                              or fit_title_size(tlabel[side], None))
@@ -531,9 +587,10 @@ def render_musicians(master, path):
     # (user rule: blank pages are kept — they serve the alignment)
     for _ in range(master["book"].get("front_blanks", 0)):
         first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
+    seq = master["book"].get("numbering") == "sequential"
     sections = {s["id"]: s for s in master["book"].get("sections", [])}
     emitted = set()
-    for h in master["hymns"]:
+    for hidx, h in enumerate(master["hymns"], start=1):
         m = h.get("musicians")
         if not m:
             continue
@@ -550,10 +607,20 @@ def render_musicians(master, path):
             def hdr_specs():
                 specs = []
                 if ui == 0:
+                    if fixed:
+                        # ~18 pt top margin above the title (see
+                        # render_singers' hdr_specs)
+                        specs.append({"text": "", "size": 18})
                     # books with ready labels (new books) keep the
                     # annotation in the title ("33 PAPAI VELHO (2x)");
                     # the originals build "N. TITLE"
-                    if h.get("label"):
+                    if seq:
+                        # booklet position replaces the source number
+                        tlabel = renumber_label(
+                            h.get("label")
+                            or f"{h['number']}. {h['title_pt']}",
+                            hidx, dotted=True)
+                    elif h.get("label"):
                         tlabel = h["label"]
                         if h.get("number") is not None:
                             tlabel = tlabel.replace(
