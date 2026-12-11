@@ -372,9 +372,11 @@ def new_doc():
 def set_left_bar(p):
     """2pt black bar at the left of the paragraph (the repeat mark).
 
-    Pages renders the paragraph's left border at a fixed x=47 pt (it
-    ignores the border space), so all bars normalize to that column —
-    the originals were hand-drawn at 38-50 pt anyway.
+    Pages renders the paragraph's left border as a 2 pt stroke CENTERED
+    at x=47 pt (ignoring the border space), so the bar visually spans
+    46.0-48.0 (pixel-verified at 864 dpi) — anchored bar images must
+    use OUTER_BAR_X = 45.5 to coincide with it. The originals were
+    hand-drawn at 38-50 pt anyway.
     """
     pPr = p._p.get_or_add_pPr()
     pBdr = etree.SubElement(pPr, f"{{{W_NS}}}pBdr")
@@ -386,11 +388,17 @@ def set_left_bar(p):
 
 
 EMU_PT = 12700
-INNER_BAR_X = 51.0     # page-relative posOffset; the 2 pt image renders
-                       # at x≈51.5-53.5 (measured: POC +0.5 pt offset),
-                       # between the outer border (47-49) and the text (54)
-OUTER_BAR_X = 46.5     # renders at x≈47.0-49.0 (POC +0.5 pt offset) —
-                       # the same column as the paragraph border
+# page-relative posOffsets; the 2 pt image renders at x = offset + 0.5
+# (POC +0.5 pt rule). The border column is a 2 pt stroke CENTERED at
+# 47.0 (visual 46.0-48.0, pixel-verified); the text starts at x = 54.0.
+INNER_BAR_X = 49.5     # renders at 50.0-52.0 — equal 2.0 pt gaps to the
+                        # outer bar (48.0) and the text (54.0)
+                        # (user 2026-12-11: same distance text-to-inner
+                        # as inner-to-outer)
+OUTER_BAR_X = 45.5     # renders at 46.0-48.0 — exactly coincides with
+                        # the paragraph border stroke (the earlier 47.0-
+                        # 49.0 was 1 pt off-center, visible as a doubled
+                        # bar on gapped hymns — user 2026-12-11)
 INNER_BAR_W = 2.0
 BAR_GAP = 5.0          # pt between two adjacent bars of one column: the
                        # source leaves ≈7 pt between them at ≈23 pt line
