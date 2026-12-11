@@ -349,8 +349,10 @@ Full prompt draft to be finalized together in a next step.
   §10.
 - **Ausgewählte Hymnen — done (2026-12-11):** first book on the new house
   features. 10 hymns: 9 from `Sammelmappe2.pdf` (PT + guitar chords,
-  **no DE** in the source → German translated in the M3 direction, held in
-  the extractor's `DE_TEXT` table, pending human proof-reading) + 1
+  **no DE** in the source → German translated in the M3 direction,
+  held in the extractor's `DE_TEXT` table (verses) and `DE_TITLES`
+  table (titles) — both agent-drafted and user-approved, pending
+  human proof-reading) + 1
   hand-transcribed (`MANUAL_HYMNS`: "Excelência", from a user screenshot,
   merged after source hymn 33).
   `extract_sammelmappe.py` (one page per hymn; chord column x≥190; raw-row

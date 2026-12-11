@@ -446,7 +446,13 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
 - **No DE in the source** → the German text is a *translation pass*
   (`DE_TEXT` table in the extractor, M3 direction: line-for-line, PT
   wording first, refrains identical, DE ≤ ~40 % longer than the PT line,
-  sacred names kept). Every new PT-only book follows this pattern.
+  sacred names kept) and the German **titles** the `DE_TITLES` table
+  (source number → title; `make_master` threads it to `title_de`/
+  `label_de`, the renderer renumbers, the TOC DE column reads
+  `title_de` — no renderer change). Both tables follow the workflow:
+  agent drafts, **user approves each entry**, then it is baked in —
+  the renderer never guesses a title or a line (AGENTS.md rule
+  2026-12-11). Every new PT-only book follows this pattern.
 
 ## 8. Verification workflow (no originals to diff for new books)
 
@@ -458,7 +464,16 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   (with `startswith(first[:18])` for shrunk titles) flags continuations;
   empty pages flag blanks.
 - **Spread alignment:** dump y-positions of both pages of a spread;
-  baselines must coincide line-for-line.
+  baselines must coincide line-for-line. **Approved exception
+  (user 2026-12-11):** Ausgewählte Hymnen hymns 1, 7 and 10 carry
+  German titles too long for one 18 pt line (column x 54.0–385.5 =
+  331.5 pt: "LOBSANG DES PROPHETEN DANIEL", "DAS SCHWERT DES HEILIGEN
+  MICHAEL", "GEBET DES HEILIGEN FRANZISKUS") — the user kept the full
+  titles and lets them wrap (house rule: wrap, never shrink). A
+  wrapped DE title pushes the whole DE column down by one title-line
+  pitch (≈20.2 pt): DE verse 1 at y 82.0 vs PT 61.8 (hymn 1), DE
+  bottoms 316.0 vs 295.8 and 448.8 vs 428.5 (hymns 1/10). Accepted —
+  do not "fix" it by shortening, shrinking, or compensating blanks.
 - **Bars:** `page.get_drawings()` → vertical strokes; check x=47 and that
   top/bottom hug the intended lines.
 - **Regression discipline:** after any renderer change, re-render the

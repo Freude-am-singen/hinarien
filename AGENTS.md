@@ -174,6 +174,35 @@ at 864 dpi from the rendered PDFs:
   image alike (singers p21, musicians p11; fluent booklets too).
   Census/first-line y unchanged (horizontal move only).
 
+Fifth pass (2026-12-11, user request), re-rendered + verified from
+the rendered PDFs:
+- **German hymn titles** (user: the titles were the missing piece,
+  "translated into the to-language"): new `DE_TITLES` table in
+  `extract_sammelmappe.py` (source number → German title), drafted
+  from the approved DE verses, **user-approved with two
+  corrections: LOBSANG (not Canticule) and Michael (not Miguel)**.
+  `make_master` threads it to `title_de`/`label_de`; the renderer
+  renumbers and the TOC DE column reads `title_de` — no renderer
+  change. Master diff vs previous: exactly the 19 expected values
+  (9 `title_de` + 9 `label_de` + one DE verse line). The Michael
+  correction also fixed the DE verse "Im Schwert des heiligen
+  Miguel" → "…Michael" (hymn 62, user name rule). **Baked-in
+  workflow rule (user 2026-12-11): DE titles (and lines) follow
+  draft → user approval → bake into the extractor tables; the
+  renderer never guesses a title.** Verified: all 10 DE page titles
+  + TOC DE column German, census 26/14, musicians unchanged (PT
+  only), verse sizes unchanged (16 pt; hymn 10's documented 14.5 pt
+  on both sides).
+- **Three DE titles wrap at 18 pt (user-approved, 2026-12-11):**
+  hymns 1 (LOBSANG DES PROPHETEN DANIEL), 7 (DAS SCHWERT DES
+  HEILIGEN MICHAEL), 10 (GEBET DES HEILIGEN FRANZISKUS) are too
+  long for the 331.5 pt column (x 54.0–385.5) at 18 pt — the user
+  kept the full titles and lets them wrap (wrap, never shrink).
+  Consequence, accepted: on those three spreads the DE column sits
+  one title-line pitch (≈20.2 pt) lower — DE verse 1 y 82.0 vs PT
+  61.8 (hymn 1); DE/PT bottoms 316.0/295.8 and 448.8/428.5. **Do
+  not "fix" it** by shortening, shrinking, or compensating blanks.
+
 ## ⚠️ Open todos (do in a later session, in this order)
 
 1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
@@ -251,12 +280,18 @@ at 864 dpi from the rendered PDFs:
       line in the first bar); hymn 9
       lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8
       (no gap — its two bars are separated by the unbarred line 5).
+- [ ] **The German titles** (`DE_TITLES` table, drafted by me,
+      user-approved 2026-12-11 with LOBSANG + Michael): all 10 DE
+      page titles + the TOC DE column; hymns 1/7/10 wrap onto two
+      lines (user-approved — the DE column on those spreads sits
+      one title-line lower; leave as is).
 - [ ] **The German translation** (`DE_TEXT` table in
       `extract_sammelmappe.py`, mine — not the user's work):
       singability, length balance vs. the PT lines, sacred names,
-      refrains identical. **Excelência's German is the least sure**
-      ("Exzellenz" title from the user; "will ich siegen" for the
-      stock "hei de vencer").
+      refrains identical; hymn 62 verse now reads "…heiligen
+      Michael" (user correction). **Excelência's German is the
+      least sure** ("Exzellenz" title from the user; "will ich
+      siegen" for the stock "hei de vencer").
 - [ ] Front page: the white, centered cover (artwork centered
       vertically + horizontally, no stretch/crop).
 - [ ] **ORAÇÃO title spacing** (added 2026-12-11): the empty line
