@@ -21,6 +21,15 @@ can be proven from real sources — never what was assumed.**
   (first-line y, per-line y lists, bar y-ranges checked against line
   y's), a byte diff, or the master JSON — not from what the renderer
   code "should" produce.
+- **`get_drawings()` line items report the stroke's CENTER x, not its
+  edge.** The 2 pt outer-bar border is a stroke centered at x = 47 →
+  visually 46.0–48.0; trusting the center as the left edge put the gapped
+  bar image 1 pt off-center (the "two bars slightly offset" the user saw
+  on REI DA FLORESTA, pass 4). For sub-point column geometry, verify with
+  a **pixel run-scan**: `page.get_pixmap(matrix=fitz.Matrix(12, 12),
+  clip=...)` (12× = 864 dpi) and read the dark-run extents per row —
+  that is the ground truth for what is printed (`tmp/bars/` POCs;
+  `KNOWLEDGE.md` §8).
 - Projections and hypotheses must be labeled as such ("expected ≈84 pt
   — estimate, unmeasured"). Measured values and estimates must stay
   distinguishable in the docs; never write a projection as a fact.
@@ -41,7 +50,8 @@ can be proven from real sources — never what was assumed.**
   test-caminho, santo-cruzeiro, ausgewaelte-hymnen.
 - `pipeline/scripts/` — `extract_cruzeiro.py` (Cruzeiro source → master),
   `extract_sammelmappe.py` (Sammelmappe2/Ausgewählte Hymnen source →
-  master; the German text lives in its `DE_TEXT` table),
+  master; the German text lives in its `DE_TEXT` (verses) and
+  `DE_TITLES` (titles) tables — draft → user approval → bake),
   `render_booklets.py` (master → DOCX), `pages_convert.py` (DOCX →
   `.pages`/PDF via Pages 15.4 AppleScript), `verify_output.py`.
 
@@ -71,8 +81,10 @@ Key facts (detail in `pipeline/README.md` §10):
 - Hymns 36 (48 lines), 64 (43), and Diversões 5 (52) physically cannot
   fit one A5 page at the 9 pt minimum → they flow onto a headerless
   continuation page (DE then PT, as printed).
-- Nested repeat bars cannot be rendered (one bar per line); the extractor
-  reports the affected hymns.
+- Nested repeat bars ARE rendered since 2026-12-11 (pass 2: outer column
+  `bars` + inner column `bars_in`, two-column bars per
+  `pipeline/README.md` §2) — the pre-2026-12-11 "one bar per line"
+  limitation no longer applies.
 - Regression status (2026-12-11, third pass): the gap rule (see "Third
   pass" below) changed the committed fluente-luz output where the master
   carries adjacent bar ranges — singers p22/24/26/50/52, musicians
@@ -240,7 +252,7 @@ the rendered PDFs:
 3. **Configurable translation languages** — make the input/output
    languages of the translation pass configurable/detectable (currently
    PT→DE is hard-wired into the prompt, the M3 direction, and the
-   extractor's `DE_TEXT` pattern).
+   extractor's `DE_TEXT`/`DE_TITLES` tables).
 4. **Section pages invert the side parity** (found 2026-12-11 while
    documenting page balance): a section page is a single page, so every
    hymn after it comes out DE-right / PT-left (Cruzeiro: hymns 117 ff.
@@ -366,6 +378,29 @@ human-proofread**. Before any print run, review:
   prefix added. The author of the whole hymnal is book-level, never a
   per-hymn dedication (Cruzeiro: Mestre Raimundo Irineu Serra is NOT
   rendered on the hymn pages).
+- **Repeat bars: two columns, gapped where the source prints two bars**
+  (user rules 2026-12-11, passes 2–4; mechanics in `KNOWLEDGE.md` §3):
+  outer column = paragraph left border (2 pt stroke centered at x 47,
+  visual 46.0–48.0) or a coinciding anchored image; inner column
+  (`bars_in`) = 2 pt anchored image at 50.0–52.0 — **equal 2.0 pt
+  gaps to the outer bar and to the text**. Adjacent same-column ranges
+  (next starts at `end+1`) render as **two bars with a 5 pt gap** —
+  applies to **all books**, user decision 2026-12-11 (Fluente Luz
+  re-rendered with the gaps). PT side only.
+- **Titles: wrap, never shrink; but the verses must align** (user rule
+  2026-12-11, fifth pass): fixed-book titles are 18 pt constant; a
+  long title wraps, and when one side wraps more than the other the
+  renderer pads the shorter side with empty title lines so author/form/
+  verses still face across the spread.
+- **Translated text (verses AND titles) follows draft → user approval →
+  bake** (user rule 2026-12-11, fifth pass): the agent drafts into the
+  extractor tables (`DE_TEXT` / `DE_TITLES`), the user approves each
+  entry (this session: LOBSANG not Canticule; Michael not Miguel), then
+  it is committed. The renderer never guesses a title or a line. Sacred
+  names follow the user's corrections.
+- **Title-only headers** (no author/form/capo/note, fixed books) get
+  one empty verse line between title and first line (ORAÇÃO; user
+  request 2026-12-11, third pass).
 - Commit as you go, grouped per stage (extractor → master → renderer →
   docs), like M1 (`dfcbe3d`).
 - The pre-existing untracked files at the repo root (`Este_presenca.pages`,

@@ -73,9 +73,14 @@ Layout per hymn (DE/EN side + PT side):
   give the hymn title a **top margin of the title's height plus half its
   size** (one empty 27 pt line = 18 + 9; the TOC heading gets the same
   margin; with a `front_image` cover, Pages drops the top margin on body
-  pages, so the title lands ~30 pt from the page top — `KNOWLEDGE.md`
-  §3). The original
-  books keep their extracted per-hymn sizes (legacy default).
+   pages, so the title lands ~30 pt from the page top — `KNOWLEDGE.md`
+   §3). When one side of a spread's title wraps more than the other, the
+   shorter side is padded with empty title lines, so the header and every
+   verse still align across the spread (user rule 2026-12-11: wrapping is
+   okay **as long as the verses align**). A title-only header (no
+   author/form/capo/note) gets one empty verse line between the title and
+   the first line (ORAÇÃO). The original
+   books keep their extracted per-hymn sizes (legacy default).
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
   A hymn with N units = 2N pages. **When a hymn overflows onto extra pages it
   keeps DE left / PT right until the hymn ends** (paired spreads), not
@@ -241,9 +246,12 @@ hymns: [
 ```
 
 Label fallbacks: without `label*` the renderer builds the originals'
-`"N TITLE"` (singers) / `"N. TITLE"` (musicians). Books whose source has no
-target-language title (Santo Cruzeiro) leave `title_de`/`label_de` empty and
-the renderer prints the PT label on the DE page.
+`"N TITLE"` (singers) / `"N. TITLE"` (musicians). A source with no
+target-language titles carries them in the extractor's approved
+translation table (Ausgewählte Hymnen: `DE_TITLES`; workflow — agent
+drafts, user approves, it is baked in); a book without such a table
+(Santo Cruzeiro) leaves `title_de`/`label_de` empty and the renderer
+prints the PT label on the DE page.
 
 Rules:
 - `de`/`pt` line counts per unit **must match** (translation must be

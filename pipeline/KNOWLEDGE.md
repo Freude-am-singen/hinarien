@@ -1,9 +1,10 @@
 # Booklet pipeline — accumulated knowledge
 
-Everything learned building the Fluente Luz Universal (M1), test-caminho, and
-Santo Cruzeiro (M2) booklets. Read `README.md` for the user-facing spec and
-milestones; this file is the *how* — the hard-won mechanics, numbers, and
-pitfalls that make a future session productive on day one.
+Everything learned building the Fluente Luz Universal (M1), test-caminho,
+Santo Cruzeiro (M2) and Ausgewählte Hymnen (first `typography: "fixed"`
+book) booklets. Read `README.md` for the user-facing spec and
+milestones; this file is the *how* — the hard-won mechanics, numbers,
+and pitfalls that make a future session productive on day one.
 
 ---
 
@@ -46,7 +47,7 @@ source PDF/DOCX/text
 | constant | value | note |
 |---|---|---|
 | page | A5 portrait **420 × 595.3 pt** | |
-| margins | left 54 / right 38.5 / top 53.6 / bottom 57.5 | text right edge = 381.5 |
+| margins | left 54 / right 38.5 / top 53.6 / bottom 57.5 | text right edge = 381.5; **measured** chord/line right edge in the rendered PDFs = 385.5 (right tab stop, pass 4) |
 | `AVAIL_W` | **327.5 pt** | 420 − 54 − 38.5 |
 | `AVAIL_H` | **484.2 pt** | 595.3 − 53.6 − 57.5 |
 | `CHORD_GAP` | 12 pt | min gap between lyric end and chord start |
@@ -480,13 +481,31 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   base size unchanged (16 pt, pitch 18.0); DE/PT bottoms equal
   (316.0 / 316.0 / 448.8). Legacy books are untouched (their titles
   shrink to fit).
-- **Bars:** `page.get_drawings()` → vertical strokes; check x=47 and that
-  top/bottom hug the intended lines.
+- **Bars:** `page.get_drawings()` → vertical strokes (border column; the
+  reported x is the stroke's *center*, 47.0 = visual 46.0–48.0);
+  `page.get_images(full=True)` + `get_image_rects` → anchored bar images
+  (inner column 50.0–52.0, gapped outer images 46.0–48.0); check tops/
+  bottoms hug the intended line y's and gap lines are pitch − 5. For
+  sub-point column geometry use the **pixel run-scan**:
+  `page.get_pixmap(matrix=fitz.Matrix(12, 12), clip=Rect(...))` (12× =
+  864 dpi), then read the dark-run extents per row — that is the ground
+  truth for what is printed (how the 1 pt off-center doubled bar was
+  caught, pass 4).
 - **Regression discipline:** after any renderer change, re-render the
   committed books and diff **size signatures** (per-page Counter of rounded
-  span sizes) against `pipeline/out/` PDFs. Accept: 0 diffs (singers) or a
-  single harmless reflow (musicians p50: one line 14→13.5 pt after the
-  header-height fix). Anything else is a regression.
+  span sizes) against `pipeline/out/` PDFs. Accept: 0 diffs, a single
+  harmless reflow, or the *known, user-approved* change set (e.g. the
+  2026-12-11 bar-gap re-render of Fluente Luz: singers p22/24/26/50/52,
+  musicians p4/11/12/13/41/43). Anything else is a regression.
+- **Pages conversion is deterministic per session, not across
+  sessions** (measured 2026-12-11): the same DOCX converted twice in a
+  row gives identical PDFs, but a conversion in a *later* session can
+  shift right-aligned chord x's by ~1–1.5 pt (font-width rounding). To
+  attribute a diff to code, compare **old-renderer vs new-renderer
+  output from the same session** — never a fresh render against last
+  session's on-disk PDFs. A DOCX-level diff (unzip, compare
+  `word/document.xml` runs) isolates renderer changes exactly,
+  independent of Pages.
 - **Manual page dumps** (`fitz` dict, y-sorted lines) are the reliable
   check; `get_text("text")` line order is not.
 - Spot-render PNGs (`page.get_pixmap(dpi≈110–200)`) for the odd ones.
@@ -497,6 +516,10 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
 
 - **M1 (Fluente Luz):** done; regenerated output page-identical (singers
   68/68, musicians 63/64 with the one diff being a *typo in the original*).
+  2026-12-11 (pass 3, user-approved): the adjacent-bar gap rule changed
+  the committed output where the master carries adjacent bar ranges —
+  singers p22/24/26/50/52, musicians p4/11/12/13/41/43 (hymns
+  4/10/12/39/44); the source prints the gap there (measured 3.0–7.7 pt).
 - **M2 (Cruzeiro):** done and committed (extractor `4503df0`+`068d662`,
   master `27e3faf`, renderer `6632d36`, docs `bb7bce8`). Booklets in
   `pipeline/out/` (278 pp singers / 138 pp musicians), mechanically
@@ -510,6 +533,12 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   `typography: "fixed"`, `numbering: "sequential"` (titles 1–10, source
   numbers kept as internal ids) and `toc: true` (singers only).
   Booklets in `pipeline/out/` (singers 26 pp / musicians 14 pp).
+  Same-day passes 2–5 (all verified from the rendered PDFs, full log in
+  `AGENTS.md`): two-column repeat bars + 5 pt gaps between adjacent
+  bars (all books); ORAÇÃO title-only header blank; bar-column geometry
+  fix (border center-x gotcha; inner bars at equal 2.0 pt gaps,
+  50.0–52.0); German hymn titles (`DE_TITLES`, user-approved: LOBSANG,
+  Michael) with wrap compensation so the verses still align.
   **Open todos (AGENTS.md):** proof-read both booklets (Excelência's
   German is mine — flagged), musicians booklet review with the user;
   re-render Cruzeiro in fixed typography; multi-page paired-spread
@@ -523,9 +552,10 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   and extractors) — todo.
 - **Open decisions:** overflow hymns 36/64/div-5 (continuation page vs
   fold-out; and the new paired-spread DE-left/PT-right flow rule);
-  PT-title-on-DE-page; `(Nx)` routing to singers label only; nested-bar
-  limitation; M1 musicians fold-out still manual; physical test print of
-  a few spreads (binding margins, chord-on-line alignment).
+  PT-title-on-DE-page; `(Nx)` routing to singers label only; M1
+  musicians fold-out still manual; physical test print of a few spreads
+  (binding margins, chord-on-line alignment). (The nested-bar
+  limitation is resolved — two columns since 2026-12-11.)
 - **Known source facts** (Cruzeiro): 134 entries (2 intro duplicates of
   hymns 29/30 kept as printed; gaps at 7/14/25 — 25 reprinted as
   OFERECIMENTO in *hinos novos*; MARCHINHA = title-only instrumental
