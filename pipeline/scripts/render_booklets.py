@@ -623,6 +623,21 @@ def render_singers(master, path):
                           for side in tlabel}
             # same base size on both sides of the spread (alignment)
             off = u.get("top_offset", 0)   # author-pushed-down spread
+            # title wrap compensation (fixed books only): titles are 18 pt
+            # constant, so a long label WRAPS (house rule: wrap, never
+            # shrink) — when one side wraps more than the other, pad the
+            # shorter side with empty title lines right after its title,
+            # so the author/form/verses still face across the spread
+            # (user 2026-12-11: "as long as the verses align, the
+            # wrapping is okay"). wrap_text predicts the Pages wrap —
+            # measured match on all 10 titles (2026-12-11).
+            if fixed and ui == 0:
+                tl = {side: len(wrap_text(tlabel[side], 18)) or 1
+                      for side in ("de", "pt")}
+                max_tl = max(tl.values())
+            else:
+                tl = {"de": 1, "pt": 1}
+                max_tl = 1
 
             def hdr_specs(side):
                 specs = []
@@ -638,6 +653,10 @@ def render_singers(master, path):
                              or fit_title_size(tlabel[side], None))
                     specs.append({"text": tlabel[side], "size": tsize,
                                   "bold": True})
+                    # pad to the other side's title line count (see the
+                    # tl/max_tl block above)
+                    specs.extend({"text": "", "size": tsize}
+                                 for _ in range(max_tl - tl[side]))
                     author = s.get(f"author_{side}")
                     if author:
                         asz = FIXED_AUTH if fixed else 16
