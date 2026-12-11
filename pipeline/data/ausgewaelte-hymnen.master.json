@@ -94,6 +94,13 @@
        "",
        "Luz e trevas, bendizei o Senhor",
        "Louvai-o e exaltai-o para todo o sempre"
+      ],
+      "bars": [
+       {
+        "x": 34.7,
+        "start": 0,
+        "end": 1
+       }
       ]
      }
     ]
@@ -177,6 +184,13 @@
         "chord": null,
         "h": null
        }
+      ],
+      "bars": [
+       {
+        "x": 34.7,
+        "start": 0,
+        "end": 1
+       }
       ]
      }
     ],
@@ -250,6 +264,18 @@
        "",
        "São os ensinamentos",
        "Do velho Juramidam"
+      ],
+      "bars": [
+       {
+        "x": 35.5,
+        "start": 0,
+        "end": 4
+       },
+       {
+        "x": 34.8,
+        "start": 6,
+        "end": 10
+       }
       ]
      }
     ]
@@ -317,6 +343,18 @@
         "text": "Do velho Juramidam",
         "chord": null,
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 35.5,
+        "start": 0,
+        "end": 4
+       },
+       {
+        "x": 34.8,
+        "start": 6,
+        "end": 10
        }
       ]
      }
@@ -387,6 +425,13 @@
        "Rei Jagube e Mãe Rainha",
        "No resplendor destas matas",
        "Jesus Cristo Bom Mestre ensina"
+      ],
+      "bars": [
+       {
+        "x": 28.8,
+        "start": 0,
+        "end": 3
+       }
       ]
      }
     ]
@@ -444,6 +489,13 @@
         "text": "Jesus Cristo Bom Mestre ensina",
         "chord": null,
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 28.8,
+        "start": 0,
+        "end": 3
        }
       ]
      }
@@ -514,6 +566,18 @@
        "O Santo Daime, esta luz que nos ensina",
        "Para sempre só nos resta agradecer",
        "Para sempre com amor hei de vencer"
+      ],
+      "bars": [
+       {
+        "x": null,
+        "start": 0,
+        "end": 3
+       },
+       {
+        "x": null,
+        "start": 5,
+        "end": 8
+       }
       ]
      }
     ]
@@ -571,6 +635,18 @@
         "text": "Para sempre com amor hei de vencer",
         "chord": "Dm / E / Am",
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": null,
+        "start": 0,
+        "end": 3
+       },
+       {
+        "x": null,
+        "start": 5,
+        "end": 8
        }
       ]
      }
@@ -669,6 +745,13 @@
        "Da nossa Mãe Criadora",
        "É o alimento do Espírito",
        "E da matéria sofredora"
+      ],
+      "bars": [
+       {
+        "x": 34.7,
+        "start": 0,
+        "end": 3
+       }
       ]
      }
     ]
@@ -777,6 +860,13 @@
         "chord": null,
         "h": null
        }
+      ],
+      "bars": [
+       {
+        "x": 34.7,
+        "start": 0,
+        "end": 3
+       }
       ]
      }
     ],
@@ -866,6 +956,13 @@
        "",
        "Que faz brotar com todo vigor",
        "Vida do Rei do Amor"
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       }
       ]
      }
     ]
@@ -964,6 +1061,13 @@
         "chord": null,
         "h": null
        }
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       }
       ]
      }
     ],
@@ -1047,6 +1151,13 @@
        "Aos bons de coração",
        "Quem recebe merece",
        "Agradece e nunca esquece"
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 3
+       }
       ]
      }
     ]
@@ -1129,6 +1240,13 @@
         "text": "Agradece e nunca esquece",
         "chord": null,
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 3
        }
       ]
      }
@@ -1213,6 +1331,18 @@
        "És desta terra a flor mais preciosa",
        "És cintilante emanação",
        "Da Grande Rainha iluminação"
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 34.0,
+        "start": 2,
+        "end": 3
+       }
       ]
      }
     ]
@@ -1295,6 +1425,18 @@
         "text": "Da Grande Rainha iluminação",
         "chord": null,
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 34.0,
+        "start": 2,
+        "end": 3
        }
       ]
      }
@@ -1385,6 +1527,18 @@
        "",
        "A Terra, à floresta e o mar",
        "O vento e a todo além"
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 34.0,
+        "start": 3,
+        "end": 4
+       }
       ]
      }
     ]
@@ -1482,6 +1636,18 @@
         "text": "O vento e a todo além",
         "chord": null,
         "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 34.0,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 34.0,
+        "start": 3,
+        "end": 4
        }
       ]
      }
