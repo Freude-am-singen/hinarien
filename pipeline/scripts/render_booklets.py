@@ -107,14 +107,21 @@ def text_w(t, bold=False):
     return _FONTS[bold].text_length(t, fontsize=1)
 
 
-def fit_line_size(text, chord, base):
-    """Shrink one line (lyric + optional right chord) to fit the width."""
+def fit_line_size(text, chord, base, fixed=False):
+    """Shrink one line (lyric + optional right chord) to fit the width.
+    Fixed books keep the chord gap absolute (12 pt). The legacy formula
+    adds the gap to the per-point width instead, which inflates chord
+    lines (12 pt of gap per point of font size); the original books
+    render that way, so it is reproduced verbatim."""
     if not text:
         return 0
     wpt = text_w(text)
     if chord:
-        wpt += text_w(chord, bold=True) + CHORD_GAP
-    s = base * AVAIL_W / (wpt * base)  # = AVAIL_W / wpt, size at which it fits
+        wpt += text_w(chord, bold=True)
+        if not fixed:
+            wpt += CHORD_GAP
+    avail = (AVAIL_W - CHORD_GAP) if (chord and fixed) else AVAIL_W
+    s = base * avail / (wpt * base)  # = avail / wpt, size at which it fits
     s = min(base, s)
     return max(MIN_LINE, math.floor(s * 2) / 2)
 
@@ -418,17 +425,17 @@ def author_only(author_raw, form_raw):
     return a.strip() or None
 
 
-def verse_specs(lines, chords, base):
+def verse_specs(lines, chords, base, fixed=False):
     specs = []
     for i, t in enumerate(lines):
         ch = chords[i] if chords and i < len(chords) else None
         if not t:
             specs.append({"text": "", "size": base})
             continue
-        specs.append({"text": t, "size": fit_line_size(t, ch, base),
+        specs.append({"text": t, "size": fit_line_size(t, ch, base, fixed),
                       "pitch": base * PITCH,   # uniform pitch keeps spreads aligned
                       "right": ch, "right_bold": bool(ch),
-                      "right_size": fit_line_size(t, ch, base)})
+                      "right_size": fit_line_size(t, ch, base, fixed)})
     return specs
 
 
@@ -696,7 +703,7 @@ def render_musicians(master, path):
             specs = [{"text": "", "size": BASE_SIZE}
                      for _ in range(off // 18)]
             specs.extend(hdr_specs())
-            specs.extend(verse_specs(lines, chords, base))
+            specs.extend(verse_specs(lines, chords, base, fixed=fixed))
             first = add_page(doc, specs, first, bars=bars,
                              bar_offset=len(specs) - len(lines))
         for _ in range(m.get("blank_after", 0)):
