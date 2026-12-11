@@ -464,16 +464,22 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   (with `startswith(first[:18])` for shrunk titles) flags continuations;
   empty pages flag blanks.
 - **Spread alignment:** dump y-positions of both pages of a spread;
-  baselines must coincide line-for-line. **Approved exception
-  (user 2026-12-11):** Ausgewählte Hymnen hymns 1, 7 and 10 carry
-  German titles too long for one 18 pt line (column x 54.0–385.5 =
-  331.5 pt: "LOBSANG DES PROPHETEN DANIEL", "DAS SCHWERT DES HEILIGEN
-  MICHAEL", "GEBET DES HEILIGEN FRANZISKUS") — the user kept the full
-  titles and lets them wrap (house rule: wrap, never shrink). A
-  wrapped DE title pushes the whole DE column down by one title-line
-  pitch (≈20.2 pt): DE verse 1 at y 82.0 vs PT 61.8 (hymn 1), DE
-  bottoms 316.0 vs 295.8 and 448.8 vs 428.5 (hymns 1/10). Accepted —
-  do not "fix" it by shortening, shrinking, or compensating blanks.
+  baselines must coincide line-for-line. **Wrapped titles
+  (user 2026-12-11):** fixed-book titles are 18 pt constant and
+  *wrap, never shrink* — the user accepts wrapping **as long as the
+  verses align**. The renderer therefore compensates: it predicts
+  each side's title line count with `wrap_text(label, 18)` (measured
+  match on all 10 titles) and pads the shorter side with empty
+  18 pt title lines right after its title, so the whole header —
+  author, form, every verse — still faces across the spread.
+  Ausgewählte Hymnen hymns 1, 7, 10 (DE titles
+  "LOBSANG DES PROPHETEN DANIEL", "DAS SCHWERT DES HEILIGEN MICHAEL",
+  "GEBET DES HEILIGEN FRANZISKUS" exceed the 327.5 pt AVAIL_W at
+  18 pt) get one empty PT title line. Measured after the fix: all 10
+  spreads line-for-line aligned from the author line down; hymn 10
+  base size unchanged (16 pt, pitch 18.0); DE/PT bottoms equal
+  (316.0 / 316.0 / 448.8). Legacy books are untouched (their titles
+  shrink to fit).
 - **Bars:** `page.get_drawings()` → vertical strokes; check x=47 and that
   top/bottom hug the intended lines.
 - **Regression discipline:** after any renderer change, re-render the

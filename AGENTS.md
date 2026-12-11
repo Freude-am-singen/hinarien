@@ -193,15 +193,20 @@ the rendered PDFs:
   + TOC DE column German, census 26/14, musicians unchanged (PT
   only), verse sizes unchanged (16 pt; hymn 10's documented 14.5 pt
   on both sides).
-- **Three DE titles wrap at 18 pt (user-approved, 2026-12-11):**
-  hymns 1 (LOBSANG DES PROPHETEN DANIEL), 7 (DAS SCHWERT DES
-  HEILIGEN MICHAEL), 10 (GEBET DES HEILIGEN FRANZISKUS) are too
-  long for the 331.5 pt column (x 54.0–385.5) at 18 pt — the user
-  kept the full titles and lets them wrap (wrap, never shrink).
-  Consequence, accepted: on those three spreads the DE column sits
-  one title-line pitch (≈20.2 pt) lower — DE verse 1 y 82.0 vs PT
-  61.8 (hymn 1); DE/PT bottoms 316.0/295.8 and 448.8/428.5. **Do
-  not "fix" it** by shortening, shrinking, or compensating blanks.
+- **Three DE titles wrap at 18 pt — with verse-alignment
+  compensation (user rule 2026-12-11: "as long as the verses align,
+  the wrapping is okay"):** hymns 1 (LOBSANG DES PROPHETEN DANIEL),
+  7 (DAS SCHWERT DES HEILIGEN MICHAEL), 10 (GEBET DES HEILIGEN
+  FRANZISKUS) exceed the 327.5 pt AVAIL_W at 18 pt, so they wrap
+  (house rule: wrap, never shrink). The first render left the DE
+  column one title-line lower (verses misfaced) — the renderer now
+  predicts each side's title line count with `wrap_text(label, 18)`
+  and pads the shorter side with empty 18 pt title lines right after
+  its title (fixed books only). Measured after the fix: all 10
+  spreads line-for-line aligned from the author line down (DE/PT y
+  lists identical), hymn 10 base size unchanged (16 pt), DE/PT
+  bottoms equal (316.0, 316.0, 448.8). The legacy books are
+  untouched (their titles shrink instead of wrapping).
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -283,8 +288,9 @@ the rendered PDFs:
 - [ ] **The German titles** (`DE_TITLES` table, drafted by me,
       user-approved 2026-12-11 with LOBSANG + Michael): all 10 DE
       page titles + the TOC DE column; hymns 1/7/10 wrap onto two
-      lines (user-approved — the DE column on those spreads sits
-      one title-line lower; leave as is).
+      lines (user rule: wrapping OK if the verses align — the
+      renderer pads the PT side with an empty title line; verify
+      the three wrapped spreads read well).
 - [ ] **The German translation** (`DE_TEXT` table in
       `extract_sammelmappe.py`, mine — not the user's work):
       singability, length balance vs. the PT lines, sacred names,
