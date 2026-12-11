@@ -60,8 +60,10 @@ Extended book options (Ausgewählte Hymnen, 2026-12-11):
     - book.toc: true — a two-page TOC spread (DE left "INHALTSVERZEICHNIS"
       / PT right "ÍNDICE", 18 pt heading + 16 pt lines) after the front
       matter, before the first hymn (singers booklet only).
-    - fixed books additionally get a ~18 pt top margin above the hymn
-      title (one empty 18 pt line, its pitch ≈ the title's height).
+    - fixed books additionally get a top margin above the hymn title of
+      the title's height plus half its size (one empty 27 pt line =
+      18 + 9, its 30.375 pt pitch). The TOC heading gets the same
+      margin.
 """
 
 import json
@@ -252,7 +254,12 @@ def add_toc_spread(doc, master, first):
         de_lines.append(f"{num} {h.get('title_de') or h['title_pt']}")
     for lines, heading in ((de_lines, "INHALTSVERZEICHNIS"),
                            (pt_lines, "ÍNDICE")):
-        specs = [{"text": heading, "size": 18, "bold": True}]
+        specs = []
+        # same top margin as the hymn titles: one empty line of
+        # title-height + half (18 + 9 pt), its pitch ≈ 30.4 pt
+        # (user 2026-12-11)
+        specs.append({"text": "", "size": 27})
+        specs.append({"text": heading, "size": 18, "bold": True})
         specs.extend({"text": t, "size": 16} for t in lines)
         first = add_page(doc, specs, first)
     return first
@@ -515,10 +522,11 @@ def render_singers(master, path):
                 specs = []
                 if ui == 0:
                     if fixed:
-                        # ~18 pt top margin above the title: one empty
-                        # 18 pt line (its 20.25 pt pitch ≈ the title's
-                        # own height), harmonious with the page margins
-                        specs.append({"text": "", "size": 18})
+                        # top margin above the title = the title's own
+                        # height plus half (18 + 9 pt empty line, its
+                        # 30.375 pt pitch), harmonious with the page
+                        # margins (user 2026-12-11)
+                        specs.append({"text": "", "size": 27})
                     tsize = (18 if fixed
                              else s.get(f"title_{side}_size")
                              or fit_title_size(tlabel[side], None))
@@ -616,9 +624,9 @@ def render_musicians(master, path):
                 specs = []
                 if ui == 0:
                     if fixed:
-                        # ~18 pt top margin above the title (see
-                        # render_singers' hdr_specs)
-                        specs.append({"text": "", "size": 18})
+                        # top margin above the title = title height +
+                        # half (see render_singers' hdr_specs)
+                        specs.append({"text": "", "size": 27})
                     # books with ready labels (new books) keep the
                     # annotation in the title ("33 PAPAI VELHO (2x)");
                     # the originals build "N. TITLE"
