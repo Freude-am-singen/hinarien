@@ -25,6 +25,12 @@ German text: the source carries no DE. `DE_TEXT` below is the M3-pass
 translation (line-for-line: PT wording first, singability second,
 refrains translate to identical repeated lines, sacred names kept,
 DE lines within ~40 % of the PT length), entered 2026-12-11.
+Glossary: "hei de + infinitive" (recurs often in this hymn tradition,
+e.g. "hei de vencer") is the futuro de certeza → a firm will, "will ich
+siegen", never a weak "muss".
+
+`MANUAL_HYMNS`: hymns added by hand (no source PDF page), merged into
+the booklet at their `after` position (user-supplied, 2026-12-11).
 """
 
 import json
@@ -151,6 +157,62 @@ def extract_hymn(rows):
     }
 
 
+# Hymns added by hand (no source PDF page). `after` = the source number
+# the hymn follows in booklet order. Transcribed from a user screenshot
+# 2026-12-11: "10. Excelência", Pad. Alfredo (bare name), form Marcha,
+# no key printed, chords riding the verse lines.
+MANUAL_HYMNS = [
+    {
+        "after": 33,
+        "number": 10,
+        "title_pt": "EXCELÊNCIA",
+        "title_de": "EXZELLENZ",
+        "key": None,
+        "author": "Pad. Alfredo",
+        "capo": None,
+        "form": "marcha", "form_raw": "Marcha",
+        "pt_flat": [
+            "Meu São João, meu São João",
+            "Vossa excelência e Jesus Cristo Redentor",
+            "São quem me ensinam nesta escola do amor",
+            "A Virgem Mãe e o nosso Mestre ensinador",
+            "Santo Cruzeiro, Santa Doutrina",
+            "O Santo Daime, esta luz que nos ensina",
+            "Para sempre só nos resta agradecer",
+            "Para sempre com amor hei de vencer",
+        ],
+        "chords": [
+            "C / Am", "A7 / Dm", "Bm7(B5) / E", "Dm / E / Am",
+            "C / Am", "A7 / Dm", "Bm7(B5) / E", "Dm / E / Am",
+        ],
+        # stanza break after line 4 (as in the screenshot)
+        "breaks": (4,),
+    },
+]
+
+
+def merge_manual(hymns):
+    """Insert MANUAL_HYMNS after their `after` source number, building
+    `pt` (stanza breaks from `breaks`) into the same shape
+    `extract_hymn` returns."""
+    for m in MANUAL_HYMNS:
+        after = m.pop("after")
+        pos = next((i for i, h in enumerate(hymns)
+                    if h["number"] == after), None)
+        assert pos is not None, f"manual hymn {m['number']}: " \
+                                f"anchor {after} not found"
+        flat, breaks = m.pop("pt_flat"), set(m.pop("breaks", ()))
+        pt = []
+        for i, t in enumerate(flat):
+            if i in breaks:
+                pt.append("")
+            pt.append(t)
+        m["pt"] = pt
+        m["pt_flat"] = flat
+        hymns.insert(pos + 1, m)
+    return hymns
+
+
 def make_master(hymns, de_text):
     out = {"book": {
         "id": "ausgewaelte-hymnen",
@@ -158,6 +220,11 @@ def make_master(hymns, de_text):
         "pair": ["pt", "de"],
         "author_right": True,
         "typography": "fixed",
+        # titles numbered from 1 in booklet order (user 2026-12-11);
+        # the source numbers are kept only as internal ids
+        "numbering": "sequential",
+        # TOC spread, singers booklet only (user 2026-12-11)
+        "toc": True,
         # cover: the artwork is never stretched or cropped; it is centered
         # vertically and horizontally on the page (user rule 2026-12-11)
         "front_image": {"file": "pipeline/data/sources/ausgew.png",
@@ -190,29 +257,30 @@ def make_master(hymns, de_text):
         # dedicate only when the source says so). DE side carries the same
         # bare name (a proper noun). A book-level author (e.g. Cruzeiro's
         # hymnal author) is NOT a per-hymn dedication.
+        tde = h.get("title_de")
         out["hymns"].append({
             "number": h["number"], "ref": None,
-            "title_pt": h["title_pt"], "title_de": None,
-            "form": None, "form_raw": None,
+            "title_pt": h["title_pt"], "title_de": tde,
+            "form": h.get("form"), "form_raw": h.get("form_raw"),
             "author": h["author"],
             "key": h["key"], "capo": h["capo"],
             "label": f"{h['number']} {h['title_pt']}",
             "label_singers": f"{h['number']} {h['title_pt']}",
-            "label_de": None,
+            "label_de": (f"{h['number']} {tde}" if tde else None),
             "note_pt": None, "note_de": None,
             "section": None, "phase": None,
             "subtitle_pt": [], "subtitle_de": [],
             "pt_raw": h["pt_flat"], "de_raw": [], "meta": [],
             "singers": {
                 "form_de": None, "form_de_raw": None,
-                "form_pt": None, "form_pt_raw": None,
+                "form_pt": h.get("form"), "form_pt_raw": h.get("form_raw"),
                 "author_de": h["author"],
                 "author_pt": h["author"],
                 "title_de_size": None, "title_pt_size": None,
                 "units": [{"de": de, "pt": pt}],
             },
             "musicians": {
-                "form": None, "form_raw": None,
+                "form": h.get("form"), "form_raw": h.get("form_raw"),
                 "author": h["author"],
                 "title_size": None, "author_form_together": False,
                 "units": [{"lines": hms_lines}],
@@ -252,6 +320,17 @@ DE_TEXT = {
         "",
         "Sie sind die Lehren",
         "Des alten Juramidam",
+    ],
+    "10": [
+        "Mein São João, mein São João",
+        "Ihre Exzellenz und Jesus Christus Erlöser",
+        "Ihr, die mich lehren in der Schule der Liebe",
+        "Die Jungfrau Mutter und unser Meister der Lehre",
+        "",
+        "Santo Cruzeiro, Heilige Lehre",
+        "Der Santo Daime, dieses Licht, das uns lehrt",
+        "Für immer bleibt uns nur, zu danken",
+        "Für immer, mit Liebe, will ich siegen",
     ],
     "33": [
         "Im unendlichen Raum",
@@ -394,6 +473,7 @@ def main():
                          f"{rows[0][2]!r}")
             continue
         hymns.append(extract_hymn(rows))
+    hymns = merge_manual(hymns)
     master = make_master(hymns, DE_TEXT)
     with open(out, "w", encoding="utf-8") as f:
         json.dump(master, f, ensure_ascii=False, indent=1)

@@ -8,6 +8,8 @@
   ],
   "author_right": true,
   "typography": "fixed",
+  "numbering": "sequential",
+  "toc": true,
   "front_image": {
    "file": "pipeline/data/sources/ausgew.png",
    "align": "center"
@@ -441,6 +443,133 @@
        {
         "text": "Jesus Cristo Bom Mestre ensina",
         "chord": null,
+        "h": null
+       }
+      ]
+     }
+    ],
+    "blank_after": 0
+   }
+  },
+  {
+   "number": 10,
+   "ref": null,
+   "title_pt": "EXCELÊNCIA",
+   "title_de": "EXZELLENZ",
+   "form": "marcha",
+   "form_raw": "Marcha",
+   "author": "Pad. Alfredo",
+   "key": null,
+   "capo": null,
+   "label": "10 EXCELÊNCIA",
+   "label_singers": "10 EXCELÊNCIA",
+   "label_de": "10 EXZELLENZ",
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "Meu São João, meu São João",
+    "Vossa excelência e Jesus Cristo Redentor",
+    "São quem me ensinam nesta escola do amor",
+    "A Virgem Mãe e o nosso Mestre ensinador",
+    "Santo Cruzeiro, Santa Doutrina",
+    "O Santo Daime, esta luz que nos ensina",
+    "Para sempre só nos resta agradecer",
+    "Para sempre com amor hei de vencer"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "form_de": null,
+    "form_de_raw": null,
+    "form_pt": "marcha",
+    "form_pt_raw": "Marcha",
+    "author_de": "Pad. Alfredo",
+    "author_pt": "Pad. Alfredo",
+    "title_de_size": null,
+    "title_pt_size": null,
+    "units": [
+     {
+      "de": [
+       "Mein São João, mein São João",
+       "Ihre Exzellenz und Jesus Christus Erlöser",
+       "Ihr, die mich lehren in der Schule der Liebe",
+       "Die Jungfrau Mutter und unser Meister der Lehre",
+       "",
+       "Santo Cruzeiro, Heilige Lehre",
+       "Der Santo Daime, dieses Licht, das uns lehrt",
+       "Für immer bleibt uns nur, zu danken",
+       "Für immer, mit Liebe, will ich siegen"
+      ],
+      "pt": [
+       "Meu São João, meu São João",
+       "Vossa excelência e Jesus Cristo Redentor",
+       "São quem me ensinam nesta escola do amor",
+       "A Virgem Mãe e o nosso Mestre ensinador",
+       "",
+       "Santo Cruzeiro, Santa Doutrina",
+       "O Santo Daime, esta luz que nos ensina",
+       "Para sempre só nos resta agradecer",
+       "Para sempre com amor hei de vencer"
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "form": "marcha",
+    "form_raw": "Marcha",
+    "author": "Pad. Alfredo",
+    "title_size": null,
+    "author_form_together": false,
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "Meu São João, meu São João",
+        "chord": "C / Am",
+        "h": null
+       },
+       {
+        "text": "Vossa excelência e Jesus Cristo Redentor",
+        "chord": "A7 / Dm",
+        "h": null
+       },
+       {
+        "text": "São quem me ensinam nesta escola do amor",
+        "chord": "Bm7(B5) / E",
+        "h": null
+       },
+       {
+        "text": "A Virgem Mãe e o nosso Mestre ensinador",
+        "chord": "Dm / E / Am",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Santo Cruzeiro, Santa Doutrina",
+        "chord": "C / Am",
+        "h": null
+       },
+       {
+        "text": "O Santo Daime, esta luz que nos ensina",
+        "chord": "A7 / Dm",
+        "h": null
+       },
+       {
+        "text": "Para sempre só nos resta agradecer",
+        "chord": "Bm7(B5) / E",
+        "h": null
+       },
+       {
+        "text": "Para sempre com amor hei de vencer",
+        "chord": "Dm / E / Am",
         "h": null
        }
       ]
