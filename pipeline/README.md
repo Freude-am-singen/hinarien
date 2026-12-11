@@ -116,13 +116,18 @@ Layout per hymn (DE/EN side + PT side):
   Bars appear on the **PT pages only** (PT is the repeat source; the DE
   side is unaffected). Rendering: the bar hugs the marked lines exactly
   (top of the first line → bottom of the last line). **Two columns** are
-  rendered: the outer bar is a paragraph left border (fixed x = 47 pt),
-  the inner bar (`bars_in`) is a 2 pt anchored image at x ≈ 51.5–53.5 pt
-  — the source's small bar + long bar construction (e.g. hymns 18/33 of
-  Sammelmappe2) comes through in full. Remaining limitation, reported by
-  the extractor as a master QA note: **adjacent same-column bars**
-  (e.g. lines 4–5 and 6–7, drawn with a small gap in the originals)
-  render as one continuous bar.
+  rendered: the outer column at x ≈ 47–49 pt (paragraph left border; a
+  2 pt anchored image where a gap is needed) and the inner column
+  (`bars_in`) as a 2 pt anchored image at x ≈ 51.5–53.5 pt — the
+  source's small bar + long bar construction (e.g. hymns 18/33 of
+  Sammelmappe2) comes through in full. **Adjacent same-column bars**
+  (one range's end immediately followed by the next range's start — the
+  source prints them as two separate bars with a small gap) are rendered
+  as **two bars with a 5 pt gap**: the closing line of the first range
+  gets a shortened bar (pitch − 5 pt). Applies to both columns, all
+  books (user 2026-12-11; verified in the rendered PDFs: Sammelmappe2
+  hymns 33 and 69, Fluente Luz hymns 4/10/12/39/44 — the source's
+  measured gaps there are 3.0–7.7 pt).
 
 ## 3. Booklet type B — "Musicians" (Portuguese + chords)
 

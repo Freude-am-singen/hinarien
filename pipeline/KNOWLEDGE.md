@@ -76,6 +76,14 @@ title's own height (18 pt) **plus half its size (9 pt)**; its 30.375 pt
 pitch (PITCH 1.125) is the top margin. The TOC heading gets the same
 margin. Never `space_before` for this (§6: Pages drops it at page tops).
 
+**Title-only header (fixed books, user 2026-12-11):** a hymn whose first
+page has *no* author, form, capo or note would sit flush under the
+title — the renderer inserts one empty verse-sized line between the
+title and the first line (`title_only` in both renderers, gated on
+`fixed`). Measured (Ausgewählte Hymnen hymn 10 ORAÇÃO, singers p25 /
+musicians p13): title y = 30.3, first line "Senhor," y = 68.5; DE/PT
+bottoms stay aligned at y = 428.5.
+
 **Where the title actually lands (measured 2026-12-11).** In books with a
 `front_image` cover, Pages renders the *body* pages **without** the 53.6 pt
 top margin — the first body line sits at y≈0 (already true in the very
@@ -276,7 +284,11 @@ lines means *sing those lines again* (bar over a verse = whole verse; part
 of a verse = that part; small+long = part then whole). Two columns exist:
 - **Outer column** (`bars`): **paragraph left border** `w:pBdr left
   sz=16` (2 pt) — survives the Pages round-trip — at **fixed x = 47**,
-  hugging lines `start..end` exactly.
+  hugging lines `start..end` exactly. The one exception: a line that
+  *closes a range whose next range starts immediately* is drawn as the
+  same anchored image, 5 pt shorter (the gap, below), at
+  `OUTER_BAR_X = 46.5` (renders x ≈ 47.0–49.0, same column as the
+  border).
 - **Inner column** (`bars_in`, the source's second bar inside the outer
   group — hymns 18 and 33 of Sammelmappe2): an **anchored DrawingML
   image** — a 2 pt-wide black PNG, `wp:anchor` with
@@ -286,15 +298,28 @@ of a verse = that part; small+long = part then whole). Two columns exist:
   marked line, height = the line's pitch. Measured in the rendered
   PDFs (singers p9/p11, musicians p5/p6): 8 and 4 inner-bar images,
   tops coinciding with the expected line y's.
+**Gaps between adjacent same-column bars** (`BAR_GAP = 5.0` pt, user
+2026-12-11): `_gapped_ends(ranges)` returns the line index that closes
+a range when the next range starts at `end + 1`; that line's bar is the
+anchored image with height `pitch − BAR_GAP`, so the two bars read as
+two short bars with a visible gap instead of one continuous bar. The
+source prints the gap: Sammelmappe2 p5 (hymn 33 inner) and p9 (hymn 69
+outer) ≈ 7 pt at ≈ 23 pt line pitch; Fluente Luz p27 (AMOR) 3.0 pt,
+p31 (ESPIRITO SANTO) and p55 (GUIAI) 7.7 pt, p13 (CALMA) separate
+strokes. Applies to both columns, all books — the legacy Fluente Luz
+booklets were re-rendered with the gaps (user-approved 2026-12-11;
+singers p22/24/26/50/52, musicians p4/11/12/13/41/43, gap images 13 pt
+= pitch − 5, measured). Groups separated by an unbarred line (hymn 18,
+Excelência) are *not* adjacent → `_gapped_ends` yields nothing → the
+bar stays continuous, as before.
 The verifier compares bars by *lines covered*, not x. **Why an image:**
 Pages 15.4's DOCX import drops every second-column trick — run-level
 `w:bdr`, DrawingML anchored text boxes, VML `v:line`, and tables
 (anchored to the page bottom, reordered across page breaks; POCs in
 `tmp/bars/`: bordertest, boxtest, tbltest, geo1–3, bt3–6) — while
 paragraph borders and *anchored images* both survive. The image part is
-shared per document (one 4×72 px PNG, `_bar_rid`). Limitation: adjacent
-same-column bars (hymns 69/20b) still draw as one continuous bar
-(reported as a master QA note).
+shared per document (one 4×72 px PNG, `_bar_rid`); `docPr` names
+`outerbar`/`innerbar` mark the column.
 
 **Section pages** (`book.sections`): 24 pt bold, centered, vertically
 centered, inserted before the first hymn with that `section` id (both

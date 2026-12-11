@@ -73,8 +73,11 @@ Key facts (detail in `pipeline/README.md` §10):
   continuation page (DE then PT, as printed).
 - Nested repeat bars cannot be rendered (one bar per line); the extractor
   reports the affected hymns.
-- Regression status: fluente-luz singers 68/68 pages identical, musicians
-  differs only on p50 (harmless reflow from the header-height fix).
+- Regression status (2026-12-11, third pass): the gap rule (see "Third
+  pass" below) changed the committed fluente-luz output where the master
+  carries adjacent bar ranges — singers p22/24/26/50/52, musicians
+  p4/11/12/13/41/43 (plus the pre-existing p50 reflow); user-approved
+  2026-12-11, everything else text-identical.
 
 ## Ausgewählte Hymnen (2026-12-11) — status & open work
 
@@ -119,8 +122,7 @@ verified from the rendered PDFs:
   18 and 33: 4 + 2 inner) is a 2 pt **anchored DrawingML image** at
   x≈51.5–53.5 pt, one run per marked line, height = line pitch (the table
   / run-border / VML / text-box tricks are all dropped by the Pages import
-  — POCs in `tmp/bars/`). Hymns 69 and 20b print adjacent same-column bars
-  → one continuous bar (QA). Proven, not assumed: in the rendered PDFs
+  — POCs in `tmp/bars/`). Proven, not assumed: in the rendered PDFs
   the inner-bar image tops coincide with the expected line y's (singers
   p9/p11, musicians p5/p6) and the outer bar y-ranges cover exactly the
   expected lines (p7/p9/p13 spot-checks).
@@ -133,6 +135,28 @@ verified from the rendered PDFs:
   body page (hymn titles + TOC) at **y = 30.26 pt**. Page count
   unchanged (singers 26 / musicians 14); spread alignment 0.0; hymn 5
   (18 lines) and hymn 10 (19) bottom y 403.6 / 428.4 < 537 usable.
+
+Third pass (2026-12-11, user requests), re-rendered + mechanically
+verified from the rendered PDFs:
+- **Gaps between adjacent same-column bars** (user: hymn 3 showed no
+  gap between the two short inner bars, hymn 8's two outer bars
+  rendered as one long bar): `BAR_GAP = 5.0` pt — `_gapped_ends` finds
+  the line that closes a range when the next range starts at `end+1`;
+  that line's bar is a 2 pt anchored image of height `pitch − 5`
+  (outer column too, at x≈47.0–49.0; `OUTER_BAR_X = 46.5`). The source
+  prints the gap: Sammelmappe2 p5/p9 ≈ 7 pt at ≈ 23 pt pitch; Fluente
+  Luz p27 3.0 pt, p31/p55 7.7 pt, p13 separate strokes. Measured in
+  the re-rendered PDFs: hymn 3 inner gap 92.9→97.9 (singers p11 /
+  musicians p6), hymn 8 outer 61.8–92.9 · 97.8–134.3 (singers p21 /
+  musicians p11); hymn 2 and Excelência bars unchanged (no false
+  gaps); census 26/14, first-line y 30.26. **The gap applies to all
+  books (user decision 2026-12-11)** — the legacy Fluente Luz
+  booklets were re-rendered with the gaps (singers p22/24/26/50/52,
+  musicians p4/11/12/13/41/43; hymns 4/10/12/39/44).
+- **ORAÇÃO title spacing**: title-only headers (no author/form/capo/
+  note, fixed books) get one empty verse line between title and first
+  line — ORAÇÃO "Senhor," at y = 68.5, DE/PT bottoms aligned 428.5,
+  both booklets.
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -202,10 +226,12 @@ verified from the rendered PDFs:
 - [ ] **Repeat bars, both booklets** (PT page only) vs. source: hymn 1
       lines 1–2; hymn 2 two outer bars **+ the 4 inner bars now
       rendered** (second column, anchored images — visually confirm
-      spacing/placement); hymn 3 outer lines 1–4 **+ 2 inner**;
-      hymn 5 lines 1–4; hymn 6 lines 1–2; hymn 7 lines 1–4; hymn 8
-      two adjacent source bars render as one continuous bar; hymn 9
-      lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8.
+      spacing/placement); hymn 3 outer lines 1–4 **+ 2 inner, now
+      with a 5 pt gap between them**; hymn 5 lines 1–4; hymn 6 lines
+      1–2; hymn 7 lines 1–4; hymn 8 **two short outer bars with a
+      5 pt gap** (was one continuous bar, fixed 2026-12-11); hymn 9
+      lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8
+      (no gap — its two bars are separated by the unbarred line 5).
 - [ ] **The German translation** (`DE_TEXT` table in
       `extract_sammelmappe.py`, mine — not the user's work):
       singability, length balance vs. the PT lines, sacred names,
@@ -214,6 +240,9 @@ verified from the rendered PDFs:
       stock "hei de vencer").
 - [ ] Front page: the white, centered cover (artwork centered
       vertically + horizontally, no stretch/crop).
+- [ ] **ORAÇÃO title spacing** (added 2026-12-11): the empty line
+      between the title (y 30.3) and "Senhor," (y 68.5) reads
+      harmoniously in both booklets (singers p24/25, musicians p13).
 - [ ] The two hymn-10 (ORAÇÃO DE SÃO FRANCISCO, source 53) lines that
       still overflow at 15 pt ("Onde houver desespero…" PT, "Mache mich
       zu einem Werkzeug…" DE) were shrunk to 14.5 pt in that spread
