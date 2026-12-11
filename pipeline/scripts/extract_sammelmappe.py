@@ -26,15 +26,20 @@ Source model (all 9 pages verified by manual page dumps, 2026-12-11):
   recorded as `bars` (PT/input side only — the DE side is unaffected,
   same as the originals). Hymns 18 and 33 print *two* bars per group
   (an inner bar whose y range sits inside the outer's): the outer is
-  `bars`, the inner `bars_in` — the renderer draws the outer as the
-  table's column-A border and the inner as the column-B border. Hymns
-  69 and 20b print two adjacent same-column bars (one per
-  half-stanza): they render as one continuous bar (QA note).
+  `bars`, the inner `bars_in` — the renderer draws the outer as a
+  paragraph left border (or a matching anchored image on the closing
+  line of a gapped pair) and the inner as a 2 pt anchored image
+  (KNOWLEDGE.md §3; adjacent same-column bars render with a 5 pt
+  gap, user 2026-12-11).
 
 German text: the source carries no DE. `DE_TEXT` below is the M3-pass
 translation (line-for-line: PT wording first, singability second,
 refrains translate to identical repeated lines, sacred names kept,
-DE lines within ~40 % of the PT length), entered 2026-12-11.
+DE lines within ~40 % of the PT length), entered 2026-12-11;
+`DE_TITLES` carries the German hymn titles. Both follow the same
+workflow: drafted by the agent, approved by the user, baked into
+these tables — the renderer never guesses a title or a line
+(AGENTS.md rule 2026-12-11).
 Glossary: "hei de + infinitive" (recurs often in this hymn tradition,
 e.g. "hei de vencer") is the futuro de certeza → a firm will, "will ich
 siegen", never a weak "muss".
@@ -208,13 +213,13 @@ def extract_hymn(rows, bars=None, qa=None):
                 qa.append(f"hymn {number}: "
                           f"{'inner ' if inner else ''}bar at x{b['x']} "
                           f"(y {b['y0']:.0f}–{b['y1']:.0f}) covers no lines")
-        # adjacent outer bars render as one continuous bar
+        # adjacent outer bars render with a 5 pt gap (user 2026-12-11)
         for a, b in zip(out_bars, out_bars[1:]):
             if b["start"] <= a["end"] + 1:
                 qa.append(f"hymn {number}: adjacent outer bars "
                           f"lines {a['start']}–{a['end']} + "
-                          f"{b['start']}–{b['end']} render as one "
-                          f"continuous bar")
+                          f"{b['start']}–{b['end']} render with a "
+                          f"5 pt gap (BAR_GAP)")
     return {
         "number": number, "title_pt": title, "key": key,
         "author": author, "capo": capo, "pt": pt,
@@ -345,7 +350,9 @@ def make_master(hymns, de_text):
         if h.get("bars_in"):
             s_unit["bars_in"] = h["bars_in"]
             m_unit["bars_in"] = h["bars_in"]
-        tde = h.get("title_de")
+        # DE titles: manual hymns carry their own; the rest come from
+        # DE_TITLES (drafted + user-approved, 2026-12-11)
+        tde = h.get("title_de") or DE_TITLES.get(str(h["number"]))
         out["hymns"].append({
             "number": h["number"], "ref": None,
             "title_pt": h["title_pt"], "title_de": tde,
@@ -475,7 +482,7 @@ DE_TEXT = {
     "62": [
         "Von der Erde zum Astral",
         "Greifen die Feinde an",
-        "Im Schwert des heiligen Miguel",
+        "Im Schwert des heiligen Michael",
         "Sich alle verwandeln",
         "",
         "Die Sterne am Himmel",
@@ -546,6 +553,26 @@ DE_TEXT = {
         "Und wer stirbt, der lebt",
         "Zum ewigen Leben",
     ],
+}
+
+# German hymn TITLES — the source carries no DE titles (the booklets used
+# to print the PT title on the DE page). Same draft -> user-approval ->
+# bake workflow as DE_TEXT (AGENTS.md rule 2026-12-11): drafted 2026-12-11
+# against the approved DE verses above, user approved with two
+# corrections: LOBSANG (not Canticule) and Michael (not Miguel).
+# EXZELLENZ (10) is the user's own and lives in MANUAL_HYMNS; it is
+# listed here too, as the single table of the book's DE titles.
+DE_TITLES = {
+    "17": "LOBSANG DES PROPHETEN DANIEL",
+    "18": "DER GROSSE KÖNIG",            # verse 1: "O großer König …"
+    "33": "IM UNENDLICHEN RAUM",         # verse 1: "Im unendlichen Raum …"
+    "10": "EXZELLENZ",
+    "49": "DIE GÖTTLICHE LIEBE",         # every stanza opens with it
+    "59": "DER ENGEL GOTTES",
+    "62": "DAS SCHWERT DES HEILIGEN MICHAEL",
+    "69": "DER WALDKÖNIG",               # verses: "König der Haine, König der Wälder"
+    "20b": "OH! MOND",                   # verse 1: "O Mond, ich danke dir"
+    "53": "GEBET DES HEILIGEN FRANZISKUS",
 }
 
 
