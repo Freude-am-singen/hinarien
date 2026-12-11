@@ -1087,8 +1087,11 @@ def pair_hymn(h, bars_by_page, qa):
     }
 
 # -------------------------------------------------------------- master
-AUTHOR_PT = "of. Mestre Irineu Serra"
-AUTHOR_DE = "gew. Meister Raimundo Irineu Serra"
+# The source has NO per-hymn author: Mestre Raimundo Irineu Serra is the
+# author of the whole hymnal, not a dedication to each hymn (user rule
+# 2026-12-11 — the 10 pt line is a dedication only when the source
+# prints "of." / "ofertado" / similar). He is therefore NOT rendered on
+# the hymn pages.
 
 
 def finalize_hymn(h):
@@ -1163,8 +1166,9 @@ def build_master(hymns, sections):
                 "form_de_raw": h.get("form_raw"),
                 "form_pt": None,
                 "form_pt_raw": h.get("form_raw"),
-                "author_de": AUTHOR_DE,
-                "author_pt": AUTHOR_PT,
+                # no per-hymn dedication — the hymnal author is book-level
+                "author_de": None,
+                "author_pt": None,
                 "units": singers_units,
             },
             "musicians": {

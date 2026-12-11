@@ -52,13 +52,20 @@ Layout per hymn (DE/EN side + PT side):
   **Wrap is to be avoided as a rule** — prefer a shorter (compressed)
   target-language title that fits one line at 18 pt; the originals wrap
   only when unavoidable (hymn 50 DE).
-- Author credit (`of. Name` / `gew. Name`) and musical form line
-  (`marcha` / `valsa` / `mazurka`, DE: `Marsch` / `Walzer` / `Mazurka`)
-  are **right-aligned in the chord column, author directly above form** —
-  book option `"author_right": true` in the master (new booklets).
-  The original singers book prints the author left-indented (x=84 pt);
-  its reproduction keeps that verbatim (option off by default).
-  The form line is 14 pt italic in the originals.
+- Author credit and musical form line (`marcha` / `valsa` / `mazurka`,
+  DE: `Marsch` / `Walzer` / `Mazurka`) are **right-aligned in the chord
+  column, author directly above form** — book option `"author_right":
+  true` in the master (new booklets). The original singers book prints
+  the author left-indented (x=84 pt); its reproduction keeps that
+  verbatim (option off by default). The form line is 14 pt italic in
+  the originals.
+  **Dedication rule** (user 2026-12-11): the small line under the title
+  is a *dedication* only when the source prints one — `of. Name`,
+  `ofertado a …` or similar (DE: `gew. Name`). If the source prints a
+  bare name, it is kept bare (a name line, not a dedication — no
+  `of.`/`gew.` prefix is ever added). And the **author of the whole
+  hymnal is book-level, never a per-hymn dedication** (Santo Cruzeiro:
+  Mestre Raimundo Irineu Serra must not be rendered on the hymn pages).
 - Body text: **16 pt** default. New books use the **fixed house typography**
   (book option `typography: "fixed"`): titles 18 pt constant (a too-long
   title wraps, it is never shrunk), verses 16 pt reduced to 15 pt at most,

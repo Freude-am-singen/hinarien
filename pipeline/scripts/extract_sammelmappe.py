@@ -8,8 +8,10 @@ Source model (all 9 pages verified by manual page dumps, 2026-12-11):
 - 12 pages; p1–2 and p12 blank; one hymn per page, one reading stream.
 - Header row (y≈32.5, x≈41.6): "N. TITLE" with the key right of the same
   line (or a separate span at the same y, x>190).
-- Author row (y≈47–49, centered, x>60): the composer name; hymn 17's
-  carries "(Am capo 2)" → capo 2. Hymn 53 has no author row.
+- Author row (y≈47–49, centered, x>60): the composer name, printed BARE
+  (no "of." / "ofertado") → kept as a plain name line, not a dedication
+  (user rule 2026-12-11); hymn 17's carries "(Am capo 2)" → capo 2.
+  Hymn 53 has no author row.
 - Lyric rows (x≈40–49): the chord rides the right of the same row
   (x≥199) or a separate span at the same y; a left-aligned lone chord
   row (hymn 17 "D7/Gm") binds to the END of the previous lyric line
@@ -156,7 +158,10 @@ def make_master(hymns, de_text):
         "pair": ["pt", "de"],
         "author_right": True,
         "typography": "fixed",
-        "front_image": {"file": "pipeline/data/sources/ausgew.png"},
+        # cover: the artwork is never stretched or cropped; it is centered
+        # vertically and horizontally on the page (user rule 2026-12-11)
+        "front_image": {"file": "pipeline/data/sources/ausgew.png",
+                        "align": "center"},
         # source p1–2 are empty pages before the first hymn; p12 is the
         # one empty page after the last — blank pages are kept (user
         # rule 2026-12-11), they serve the DE/PT alignment
@@ -180,11 +185,16 @@ def make_master(hymns, de_text):
             hms_lines.append({"text": h["pt_flat"][ci],
                               "chord": h["chords"][ci], "h": None})
             ci += 1
+        # The source prints the composer's name BARE (no "of." / "ofertado")
+        # → it is a name line, not a dedication (user rule 2026-12-11:
+        # dedicate only when the source says so). DE side carries the same
+        # bare name (a proper noun). A book-level author (e.g. Cruzeiro's
+        # hymnal author) is NOT a per-hymn dedication.
         out["hymns"].append({
             "number": h["number"], "ref": None,
             "title_pt": h["title_pt"], "title_de": None,
             "form": None, "form_raw": None,
-            "author": f"of. {h['author']}" if h["author"] else None,
+            "author": h["author"],
             "key": h["key"], "capo": h["capo"],
             "label": f"{h['number']} {h['title_pt']}",
             "label_singers": f"{h['number']} {h['title_pt']}",
@@ -196,16 +206,14 @@ def make_master(hymns, de_text):
             "singers": {
                 "form_de": None, "form_de_raw": None,
                 "form_pt": None, "form_pt_raw": None,
-                "author_de": (f"gew. {h['author']}"
-                              if h["author"] else None),
-                "author_pt": (f"of. {h['author']}"
-                              if h["author"] else None),
+                "author_de": h["author"],
+                "author_pt": h["author"],
                 "title_de_size": None, "title_pt_size": None,
                 "units": [{"de": de, "pt": pt}],
             },
             "musicians": {
                 "form": None, "form_raw": None,
-                "author": f"of. {h['author']}" if h["author"] else None,
+                "author": h["author"],
                 "title_size": None, "author_form_together": False,
                 "units": [{"lines": hms_lines}],
                 "blank_after": 0,

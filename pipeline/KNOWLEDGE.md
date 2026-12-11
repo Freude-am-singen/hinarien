@@ -127,6 +127,21 @@ A5 page even at 9 pt; it must flow.
   The image's white border is auto-trimmed. `ausgew.png` (hummingbird
   cover) chose white/bottom after a 4-variant visual test.
 
+### The small author line: name vs. dedication (user rule 2026-12-11)
+
+The small line under the title (10 pt in fixed books) is a **dedication
+only when the source prints one** — `of. Name`, `ofertado a …`, or
+similar (DE: `gew. Name`). If the source prints a **bare name** (as
+Sammelmappe2 does: "Cristina Tati", "Pd Alfredo", …), it stays bare —
+**never add `of.`/`gew.`**. The German side of a bare name carries the
+same proper noun (names don't translate). A **book-level author** — the
+person who wrote/compiled the whole hymnal (Santo Cruzeiro: Mestre
+Raimundo Irineu Serra) — is **not** a per-hymn dedication and must not
+be rendered on the hymn pages. (The old Cruzeiro extractor stamped
+"of. Mestre Irineu Serra" / "gew. Meister Raimundo Irineu Serra" on all
+134 hymns; removed 2026-12-11 — the committed legacy output still
+carries it until the fixed re-render, todo 1 in `AGENTS.md`.)
+
 ### Page balance — the even/odd page math (how to set it up)
 
 **Why it exists.** A folded/ring-bound booklet is read as *spreads*:

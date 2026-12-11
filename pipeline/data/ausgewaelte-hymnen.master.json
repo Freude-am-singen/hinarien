@@ -9,7 +9,8 @@
   "author_right": true,
   "typography": "fixed",
   "front_image": {
-   "file": "pipeline/data/sources/ausgew.png"
+   "file": "pipeline/data/sources/ausgew.png",
+   "align": "center"
   },
   "front_blanks": 2,
   "back_blanks": 1,
@@ -23,7 +24,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Cristina Tati",
+   "author": "Cristina Tati",
    "key": "Gm",
    "capo": "2",
    "label": "17 CÂNTICO DO PROFETA DANIEL",
@@ -54,8 +55,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Cristina Tati",
-    "author_pt": "of. Cristina Tati",
+    "author_de": "Cristina Tati",
+    "author_pt": "Cristina Tati",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -98,7 +99,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Cristina Tati",
+    "author": "Cristina Tati",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -187,7 +188,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Luis Roque",
+   "author": "Luis Roque",
    "key": "Am",
    "capo": null,
    "label": "18 O GRANDE REI",
@@ -216,8 +217,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Luis Roque",
-    "author_pt": "of. Luis Roque",
+    "author_de": "Luis Roque",
+    "author_pt": "Luis Roque",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -254,7 +255,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Luis Roque",
+    "author": "Luis Roque",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -328,7 +329,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Sonia Palhares",
+   "author": "Sonia Palhares",
    "key": "Am",
    "capo": null,
    "label": "33 NO INFINITO DO ESPAÇO",
@@ -357,8 +358,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Sonia Palhares",
-    "author_pt": "of. Sonia Palhares",
+    "author_de": "Sonia Palhares",
+    "author_pt": "Sonia Palhares",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -391,7 +392,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Sonia Palhares",
+    "author": "Sonia Palhares",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -455,7 +456,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Antonio Gomes",
+   "author": "Antonio Gomes",
    "key": "D",
    "capo": null,
    "label": "49 O AMOR DIVINO",
@@ -492,8 +493,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Antonio Gomes",
-    "author_pt": "of. Antonio Gomes",
+    "author_de": "Antonio Gomes",
+    "author_pt": "Antonio Gomes",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -546,7 +547,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Antonio Gomes",
+    "author": "Antonio Gomes",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -660,7 +661,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Pd Alfredo",
+   "author": "Pd Alfredo",
    "key": "Am",
    "capo": null,
    "label": "59 O ANJO DE DEUS",
@@ -693,8 +694,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Pd Alfredo",
-    "author_pt": "of. Pd Alfredo",
+    "author_de": "Pd Alfredo",
+    "author_pt": "Pd Alfredo",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -743,7 +744,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Pd Alfredo",
+    "author": "Pd Alfredo",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -847,7 +848,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Baixinha",
+   "author": "Baixinha",
    "key": "Dm",
    "capo": null,
    "label": "62 ESPADA DE SAO MIGUEL",
@@ -880,8 +881,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Baixinha",
-    "author_pt": "of. Baixinha",
+    "author_de": "Baixinha",
+    "author_pt": "Baixinha",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -924,7 +925,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Baixinha",
+    "author": "Baixinha",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -1013,7 +1014,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Flavio Passos",
+   "author": "Flavio Passos",
    "key": "Am",
    "capo": null,
    "label": "69 REI DA FLORESTA",
@@ -1046,8 +1047,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Flavio Passos",
-    "author_pt": "of. Flavio Passos",
+    "author_de": "Flavio Passos",
+    "author_pt": "Flavio Passos",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -1090,7 +1091,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Flavio Passos",
+    "author": "Flavio Passos",
     "title_size": null,
     "author_form_together": false,
     "units": [
@@ -1179,7 +1180,7 @@
    "title_de": null,
    "form": null,
    "form_raw": null,
-   "author": "of. Pd Alfredo",
+   "author": "Pd Alfredo",
    "key": "Am",
    "capo": null,
    "label": "20b OH! LUA",
@@ -1212,8 +1213,8 @@
     "form_de_raw": null,
     "form_pt": null,
     "form_pt_raw": null,
-    "author_de": "gew. Pd Alfredo",
-    "author_pt": "of. Pd Alfredo",
+    "author_de": "Pd Alfredo",
+    "author_pt": "Pd Alfredo",
     "title_de_size": null,
     "title_pt_size": null,
     "units": [
@@ -1262,7 +1263,7 @@
    "musicians": {
     "form": null,
     "form_raw": null,
-    "author": "of. Pd Alfredo",
+    "author": "Pd Alfredo",
     "title_size": null,
     "author_form_together": false,
     "units": [

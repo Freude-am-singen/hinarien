@@ -60,11 +60,14 @@ Key facts (detail in `pipeline/README.md` §10):
 9 hymns from `pipeline/data/sources/Sammelmappe2.pdf` (PT + guitar
 chords, **no German in the source**). First book to use the new house
 features: `front_image` (the hummingbird artwork `ausgew.png`, white
-fill, bottom-aligned — chosen from a 4-variant visual test) and
+fill, **centered vertically and horizontally** — user rule 2026-12-11,
+fill variant chosen from a 4-variant visual test) and
 `typography: "fixed"` (house style, user rule 2026-12-11: titles
 18 pt constant — wrap instead of shrink; verses 16 pt → 15 pt at most;
 CAPO / form / dedication / notes 10 pt; chords always follow the verse
-line's size). German was translated in the M3 direction and lives in the
+line's size). Author lines: the source prints **bare names** (no
+"of."), so the booklets keep them bare — no dedication prefix (user
+rule 2026-12-11). German was translated in the M3 direction and lives in the
 extractor's `DE_TEXT` table. The source's 2 leading empty pages are kept
 (`front_blanks: 2`) and the trailing one as `back_blanks: 1`, so
 front matter = image(1) + 2 = 3 (odd) → first hymn starts on p4 (even)
@@ -76,15 +79,19 @@ musicians total is odd (no DE/PT constraint there; raise
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
-1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — the Cruzeiro
-   master must gain `"typography": "fixed"` in its book options and be
-   re-rendered + converted + re-verified (census, spot-check hymns 3/6/36/
-   56/45, section pages). This changes sizes vs. the committed legacy
-   output (authors 16→10 pt, forms 14→10 pt, capo 12→10 pt, pages that
-   shrank below 15 pt go back up) — expect a different page census; treat
-   the new output as the deliverable only after the user sees it.
-   (The old `MIN_PAGE` 9 pt shrink and `fit_title_size` title shrinking
-   must NOT apply to fixed books.)
+1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
+   `"typography": "fixed"` to the Cruzeiro master's book options and
+   re-render + convert + re-verify (census, spot-check hymns 3/6/36/56/
+   45, section pages). This changes sizes vs. the committed legacy
+   output (forms 14→10 pt, capo 12→10 pt, pages that shrank below 15 pt
+   go back up) — expect a different page census; treat the new output as
+   the deliverable only after the user sees it. (The old `MIN_PAGE` 9 pt
+   shrink and `fit_title_size` title shrinking must NOT apply to fixed
+   books.) The master was already corrected on 2026-12-11 to drop the
+   per-hymn "of. Mestre Irineu Serra" / "gew. Meister Raimundo Irineu
+   Serra" dedication (he is the hymnal author, book-level — user rule
+   2026-12-11), so the re-render must show **no author line** on the
+   hymn pages; the committed legacy output still carries it.
 2. **Multi-page hymns: paired-spread flow** (user rule 2026-12-11) — a
    hymn that overflows must continue DE left / PT right **until the hymn
    ends** (DE₁/PT₁, DE₂/PT₂, …), not all-DE-then-all-PT as the current
@@ -119,7 +126,8 @@ musicians total is odd (no DE/PT constraint there; raise
 - [ ] **The German translation** (`DE_TEXT` table in
       `extract_sammelmappe.py`, mine — not the user's work): singability,
       length balance vs. the PT lines, sacred names, refrains identical.
-- [ ] Front page: the white/bottom cover treatment (variant C).
+- [ ] Front page: the white, centered cover (artwork centered
+      vertically + horizontally, no stretch/crop).
 - [ ] The two hymn-53 lines that still overflow at 15 pt ("Onde houver
       desespero…" PT, "Mache mich zu einem Werkzeug…" DE) were shrunk to
       14.5 pt in that spread only — confirm acceptable.
@@ -135,6 +143,12 @@ human-proofread**. Before any print run, review:
       Irineu_Cruzeiro_Deutsch_PT.pdf`): lyrics, chords, repeat bars,
       labels. German lines kept verbatim incl. source hyphen breaks
       (`Ich bit-te`, `We - lt`) — confirm that is wanted.
+- [ ] **Per-hymn dedication removed** (2026-12-11, user rule): the
+      committed legacy output still prints "of. Mestre Irineu Serra" /
+      "gew. Meister Raimundo Irineu Serra" on every hymn — wrong (he is
+      the hymnal author, book-level). The corrected master has
+      `author_pt`/`author_de: null` on all 134 hymns; confirm the
+      fixed re-render shows no author line on the hymn pages.
 - [ ] **Judgment calls** (§10): PT title on DE pages; `(Nx)`/`(de pé)`
       riding the label only on the PT (singers) page; hymns 3/6/76/1/
       OFERECIMENTO source asymmetries kept as printed; absent numbers
@@ -166,6 +180,12 @@ human-proofread**. Before any print run, review:
   `back_blanks`; section pages consume 1 and invert following hymns
   (todo 4). Full even/odd math: `pipeline/KNOWLEDGE.md` §4 "Page
   balance".
+- **Author line = dedication only when the source prints one** (user
+  rule 2026-12-11): `of.` / `ofertado` / similar in the source →
+  dedication (DE `gew.`). Bare name in the source → kept bare, no
+  prefix added. The author of the whole hymnal is book-level, never a
+  per-hymn dedication (Cruzeiro: Mestre Raimundo Irineu Serra is NOT
+  rendered on the hymn pages).
 - Commit as you go, grouped per stage (extractor → master → renderer →
   docs), like M1 (`dfcbe3d`).
 - The pre-existing untracked files at the repo root (`Este_presenca.pages`,
