@@ -273,13 +273,28 @@ insert a compensating blank before each section (changes the committed
 
 **Repeat bars (both books):** a vertical 2 pt black bar left of the marked
 lines means *sing those lines again* (bar over a verse = whole verse; part
-of a verse = that part; small+long = part then whole). Rendered as a
-**paragraph left border** `w:pBdr left sz=16` (2 pt) — survives the Pages
-round-trip — at **fixed x = 47**, hugging lines `start..end` exactly.
-The verifier compares bars by *lines covered*, not x. Limitations: **nested
-bars** (inner bar inside outer's lines) can't render — one bar per line,
-outer only; adjacent same-column bars draw as one continuous bar. Both are
-reported as master issues.
+of a verse = that part; small+long = part then whole). Two columns exist:
+- **Outer column** (`bars`): **paragraph left border** `w:pBdr left
+  sz=16` (2 pt) — survives the Pages round-trip — at **fixed x = 47**,
+  hugging lines `start..end` exactly.
+- **Inner column** (`bars_in`, the source's second bar inside the outer
+  group — hymns 18 and 33 of Sammelmappe2): an **anchored DrawingML
+  image** — a 2 pt-wide black PNG, `wp:anchor` with
+  `positionH relativeFrom="page"` (posOffset 51 pt → renders at
+  x≈51.5–53.5), `positionV relativeFrom="paragraph"` offset 0 (tops
+  align with the line box to the 0.1 pt), `wrapNone`, one run per
+  marked line, height = the line's pitch. Measured in the rendered
+  PDFs (singers p9/p11, musicians p5/p6): 8 and 4 inner-bar images,
+  tops coinciding with the expected line y's.
+The verifier compares bars by *lines covered*, not x. **Why an image:**
+Pages 15.4's DOCX import drops every second-column trick — run-level
+`w:bdr`, DrawingML anchored text boxes, VML `v:line`, and tables
+(anchored to the page bottom, reordered across page breaks; POCs in
+`tmp/bars/`: bordertest, boxtest, tbltest, geo1–3, bt3–6) — while
+paragraph borders and *anchored images* both survive. The image part is
+shared per document (one 4×72 px PNG, `_bar_rid`). Limitation: adjacent
+same-column bars (hymns 69/20b) still draw as one continuous bar
+(reported as a master QA note).
 
 **Section pages** (`book.sections`): 24 pt bold, centered, vertically
 centered, inserted before the first hymn with that `section` id (both

@@ -110,16 +110,23 @@ kept verbatim, `KNOWLEDGE.md` §3).
 
 Second pass (2026-12-11, user requests), re-rendered + mechanically
 verified from the rendered PDFs:
-- **Repeat bars**: hand-drawn bars read from the source's drawing layer
-  (vertical strokes, x < 60) — 8 of the 9 PDF hymns (none on 53
-  ORAÇÃO); Excelência's two stanza bars (lines 1–4, 5–8) read
-  from the user's screenshot. Rendered **PT side only** (`bars`, never
-  `bars_de`): the singers' PT page and the musicians page. Nested source
-  bars (hymns 18 and 33: 4 + 2 inner) cannot render (one bar per line)
-  — outer kept, inner dropped and reported by the extractor's QA
-  output; hymns 69 and 20b print adjacent same-column bars → one
-  continuous bar (QA). Proven, not assumed: bar y-ranges in the rendered
-  PDFs cover exactly the expected lines (p7/p9/p13 spot-checks).
+- **Repeat bars (outer + inner)**: hand-drawn bars read from the source's
+  drawing layer (vertical strokes, x < 60) — 8 of the 9 PDF hymns (none on
+  53 ORAÇÃO); Excelência's two stanza bars (lines 1–4, 5–8) read from
+  the user's screenshot. Rendered **PT side only** (`bars`/`bars_in`,
+  never `bars_de`): the singers' PT page and the musicians page. The outer
+  bar is a paragraph left border (fixed x=47 pt); the **inner** bar (hymns
+  18 and 33: 4 + 2 inner) is a 2 pt **anchored DrawingML image** at
+  x≈51.5–53.5 pt, one run per marked line, height = line pitch (the table
+  / run-border / VML / text-box tricks are all dropped by the Pages import
+  — POCs in `tmp/bars/`). Hymns 69 and 20b print adjacent same-column bars
+  → one continuous bar (QA). Proven, not assumed: in the rendered PDFs
+  the inner-bar image tops coincide with the expected line y's (singers
+  p9/p11, musicians p5/p6) and the outer bar y-ranges cover exactly the
+  expected lines (p7/p9/p13 spot-checks).
+- **TOC heading padding**: one empty 16 pt line between the
+  INHALTSVERZEICHNIS / ÍNDICE heading and its entry list (user request
+  2026-12-11); heading still at first-line y≈30.3, first entry y≈68.5.
 - **Title top margin = title height + half** (user rule): the fixed-book
   spacer is one empty **27 pt** line (18 + 9; pitch 30.375 pt); the TOC
   heading gets the same margin. Measured census: first line of every
@@ -193,8 +200,9 @@ verified from the rendered PDFs:
       it; it was once wrongly assumed absent — see Evidence
       discipline).
 - [ ] **Repeat bars, both booklets** (PT page only) vs. source: hymn 1
-      lines 1–2; hymn 2 two outer bars — the source's 4 nested inner
-      bars are NOT rendered, confirm acceptable; hymn 3 lines 1–4;
+      lines 1–2; hymn 2 two outer bars **+ the 4 inner bars now
+      rendered** (second column, anchored images — visually confirm
+      spacing/placement); hymn 3 outer lines 1–4 **+ 2 inner**;
       hymn 5 lines 1–4; hymn 6 lines 1–2; hymn 7 lines 1–4; hymn 8
       two adjacent source bars render as one continuous bar; hymn 9
       lines 1–2 + 4–5; hymn 10 none; Excelência lines 1–4 + 5–8.

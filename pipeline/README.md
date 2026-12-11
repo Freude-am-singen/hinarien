@@ -115,13 +115,14 @@ Layout per hymn (DE/EN side + PT side):
     is repeated, then the whole construction repeated again.
   Bars appear on the **PT pages only** (PT is the repeat source; the DE
   side is unaffected). Rendering: the bar hugs the marked lines exactly
-  (top of the first line → bottom of the last line). Known limitations,
-  reported by the extractor as master issues:
-  - **nested bars** (inner bar at a different x inside the outer bar's
-    lines): the renderer can only draw one bar per line — only the outer
-    bar is rendered;
-  - **adjacent same-column bars** (e.g. lines 4–5 and 6–7, drawn with a
-    small gap in the originals): the renderer draws one continuous bar.
+  (top of the first line → bottom of the last line). **Two columns** are
+  rendered: the outer bar is a paragraph left border (fixed x = 47 pt),
+  the inner bar (`bars_in`) is a 2 pt anchored image at x ≈ 51.5–53.5 pt
+  — the source's small bar + long bar construction (e.g. hymns 18/33 of
+  Sammelmappe2) comes through in full. Remaining limitation, reported by
+  the extractor as a master QA note: **adjacent same-column bars**
+  (e.g. lines 4–5 and 6–7, drawn with a small gap in the originals)
+  render as one continuous bar.
 
 ## 3. Booklet type B — "Musicians" (Portuguese + chords)
 
@@ -215,7 +216,8 @@ hymns: [
         units: [                                    # one unit = one spread
           { de: [line, ...],                        # blank line = stanza break
             pt: [line, ...],
-            bars?: [{x, start, end}, ...],          # repeat bars (PT lines)
+            bars?: [{x, start, end}, ...],          # outer repeat bars (PT)
+            bars_in?: [{x, start, end}, ...],       # inner bars (PT)
             bars_de?: [{x, start, end}, ...],       # repeat bars (DE lines)
             top_offset?: n } ] }                    # page pushed down by hand
     musicians: {                  # null when the hymn has no chords
@@ -223,7 +225,8 @@ hymns: [
         author_form_together,     # form token printed on the author line
         units: [                  # one unit = one page (no flip mid-verse)
           { lines: [ { text, chord, h }, ... ],
-            bars?: [{x, start, end}, ...],          # repeat bars (PT lines)
+            bars?: [{x, start, end}, ...],          # outer repeat bars (PT)
+            bars_in?: [{x, start, end}, ...],       # inner bars (PT)
             top_offset?: n } ],
         blank_after }             # intentional white pages after this hymn
     } }
@@ -345,8 +348,8 @@ Full prompt draft to be finalized together in a next step.
   merged after source hymn 33).
   `extract_sammelmappe.py` (one page per hymn; chord column x≥190; raw-row
   merging; solo-chord binding; y-gap stanza breaks; hand-drawn repeat
-  bars read from the source's drawing layer — outer bars rendered on
-  the PT side only, nested bars reported as unrenderable) →
+  bars read from the source's drawing layer — outer + inner bars
+  (`bars`/`bars_in`) rendered on the PT side only) →
   `pipeline/data/ausgewaelte-hymnen.master.json`. Renderer additions:
   `front_image` (full-page image, white/blur fill, bottom/center, text
   overlay), `typography: "fixed"` (house style: titles 18 pt constant,
@@ -402,8 +405,11 @@ Judgment calls to review:
   MESTRE*) reproduced as own pages in both booklets; a line that cannot fit
   A5 width at 24 pt is shrunk to ≥16 pt.
 - **Source typos kept verbatim** (e.g. hymn 16 "Feuewerk").
-- **Nested repeat bars** still cannot be rendered (one bar per line); the
-  extractor reports the affected hymns.
+- **Nested repeat bars:** the renderer now draws **two** bar columns
+  (`bars` = outer, `bars_in` = inner — §2, `KNOWLEDGE.md` §3). This
+  extractor classifies any bar outside the outer column as `bars_extra`
+  (statistics only, not written to the master), so **this book** carries
+  inner bars nowhere — the committed booklets render outer bars only.
 - **German hyphenated line breaks** in the source (e.g. `Ich bit-te`,
   `We - lt`) are kept as printed.
 
