@@ -405,6 +405,31 @@ BAR_GAP = 5.0          # pt between two adjacent bars of one column: the
                        # pitch (p4/p5 strokes); ≈5 pt at our 18 pt pitch
 
 
+def _chunk_split(n_lines, cap_first, cap_next):
+    """Split n_lines lines into page-sized chunks: the first page carries
+    the header (capacity cap_first), continuations cap_next. Returns
+    (a, b) line windows over the 0-based line list."""
+    out, a = [], 0
+    while a < n_lines:
+        b = min(a + (cap_first if not out else cap_next), n_lines)
+        out.append((a, b))
+        a = b
+    return out or [(0, 0)]
+
+
+def _chunk_bars(ranges, a, b):
+    """Remap bar ranges {x, start, end} (0-based verse-line indices over
+    the whole unit) to the chunk's line window [a, b); drop ranges that
+    fall outside it. The gap rule is recomputed per chunk by add_page,
+    so a gap only renders when BOTH adjacent bars share the page."""
+    out = []
+    for r in ranges or ():
+        s, e = max(r["start"], a), min(r["end"], b - 1)
+        if s <= e:
+            out.append({"x": r["x"], "start": s - a, "end": e - a})
+    return out
+
+
 def _gapped_ends(ranges):
     """Line indices that close a bar range and are immediately followed
     by the start of the next range (adjacent bars — the source prints a
@@ -702,27 +727,87 @@ def render_singers(master, path):
                        and not h.get("capo")
                        and not h.get(f"note_{side}"))
                 for side in ("de", "pt")}
-            base = min(fit_page_size(len(de) + title_only["de"],
-                                     hdr["de"], min_page=min_page),
-                       fit_page_size(len(pt) + title_only["pt"],
-                                     hdr["pt"], min_page=min_page))
-            for side in ("de", "pt"):
-                lines = u[side]
-                specs = [{"text": "", "size": BASE_SIZE}
-                         for _ in range(off // 18)]
-                specs.extend(hdr_specs(side))
-                if title_only[side]:
-                    specs.append({"text": "", "size": BASE_SIZE,
-                                  "pitch": base * PITCH})
-                specs.extend(verse_specs(lines, None, base))
-                # repeat bars: PT page gets `bars`, DE page `bars_de`
-                # (the originals carry bars on the PT side only)
-                first = add_page(doc, specs, first,
-                                 bars=(u.get("bars") if side == "pt"
-                                       else u.get("bars_de")),
-                                 bars_in=(u.get("bars_in")
-                                          if side == "pt" else None),
-                                 bar_offset=len(specs) - len(lines))
+            if fixed:
+                # singers, fixed books: 16 pt constant — an overfull hymn
+                # flows onto the next spread instead of shrinking
+                # (user 2026-12-13)
+                base = BASE_SIZE
+            else:
+                base = min(fit_page_size(len(de) + title_only["de"],
+                                         hdr["de"], min_page=min_page),
+                           fit_page_size(len(pt) + title_only["pt"],
+                                         hdr["pt"], min_page=min_page))
+            # paired-spread flow (user rule 2026-12-11): a unit that
+            # overflows its first page continues on the NEXT spread,
+            # out-side left / PT right, until the hymn ends — not
+            # all-DE-then-all-PT (which a natural Pages overflow does).
+            # Capacity = the largest n with hdr + n*pitch fitting the
+            # page (the fit_page_size inequality), per side (headers
+            # differ); the title-only blank counts as one line.
+            pitch = base * PITCH
+            cap_next = int((AVAIL_H - FIT_SAFETY) // pitch)
+            ch = {
+                side: _chunk_split(len(u[side]) + (1 if title_only[side]
+                                                   else 0),
+                                   int((AVAIL_H - FIT_SAFETY - hdr[side])
+                                       // pitch),
+                                   cap_next)
+                for side in ("de", "pt")}
+            n_spreads = max(len(ch["de"]), len(ch["pt"]))
+            if n_spreads == 1:
+                # single spread — the original path, unchanged
+                for side in ("de", "pt"):
+                    lines = u[side]
+                    specs = [{"text": "", "size": BASE_SIZE}
+                             for _ in range(off // 18)]
+                    specs.extend(hdr_specs(side))
+                    if title_only[side]:
+                        specs.append({"text": "", "size": BASE_SIZE,
+                                      "pitch": base * PITCH})
+                    specs.extend(verse_specs(lines, None, base))
+                    # repeat bars: PT page gets `bars`, DE page `bars_de`
+                    # (the originals carry bars on the PT side only)
+                    first = add_page(doc, specs, first,
+                                     bars=(u.get("bars") if side == "pt"
+                                           else u.get("bars_de")),
+                                     bars_in=(u.get("bars_in")
+                                              if side == "pt" else None),
+                                     bar_offset=len(specs) - len(lines))
+            else:
+                # overflow: paired sub-spreads; continuation pages are
+                # headerless flow, bars remapped per chunk
+                for i in range(n_spreads):
+                    for side in ("de", "pt"):
+                        if i >= len(ch[side]):
+                            # the other side overran: a blank page keeps
+                            # the pairing (blank pages are kept)
+                            first = add_page(doc, [{"text": "",
+                                                    "size": BASE_SIZE}],
+                                             first)
+                            continue
+                        a, b = ch[side][i]
+                        to_blank = bool(i == 0 and title_only[side])
+                        va, vb = a, b - (1 if to_blank else 0)
+                        chunk_lines = u[side][va:vb]
+                        specs = []
+                        if i == 0:
+                            specs.extend({"text": "", "size": BASE_SIZE}
+                                         for _ in range(off // 18))
+                            specs.extend(hdr_specs(side))
+                            if to_blank:
+                                specs.append({"text": "", "size": BASE_SIZE,
+                                              "pitch": pitch})
+                        specs.extend(verse_specs(chunk_lines, None, base))
+                        if side == "pt":
+                            cbars = _chunk_bars(u.get("bars"), va, vb)
+                            cbin = _chunk_bars(u.get("bars_in"), va, vb)
+                        else:
+                            cbars = _chunk_bars(u.get("bars_de"), va, vb)
+                            cbin = None
+                        first = add_page(doc, specs, first, bars=cbars,
+                                         bars_in=cbin,
+                                         bar_offset=len(specs)
+                                         - len(chunk_lines))
     # blank page(s) after the last hymn (book option "back_blanks") so the
     # final text has a page behind it, as in the originals
     for _ in range(master["book"].get("back_blanks", 0)):
