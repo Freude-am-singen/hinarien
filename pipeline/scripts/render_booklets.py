@@ -243,16 +243,26 @@ def add_toc_spread(doc, master, first):
     """`toc: true` — a two-page table-of-contents spread (DE left / PT
     right, the same pairing as the hymn spreads, so the DE/PT alignment
     holds) inserted after the front matter, before the first hymn.
-    The DE page lists `title_de` where the book has one, else the PT
-    title; the PT page lists the PT titles. Fixed typography: 18 pt
-    bold heading, 16 pt lines."""
+    The out-language page lists the out-language title where the book
+    has one, else the PT title; the PT page lists the PT titles. Fixed
+    typography: 18 pt bold heading, entry lines 16 pt — shrunk in whole
+    points (floor 7) until they fit ONE page (user 2026-12-13: 52-entry
+    booklets shrink instead of growing the spread)."""
     seq = master["book"].get("numbering") == "sequential"
-    pt_lines, de_lines = [], []
+    pt_lines, out_lines = [], []
     for i, h in enumerate(master["hymns"], start=1):
         num = i if seq else h["number"]
         pt_lines.append(f"{num} {h['title_pt']}")
-        de_lines.append(f"{num} {h.get('title_de') or h['title_pt']}")
-    for lines, heading in ((de_lines, "INHALTSVERZEICHNIS"),
+        out_lines.append(f"{num} {h.get('title_de') or h['title_pt']}")
+    heading_out = TOC_HEADINGS[master["book"]["pair"][1]]
+    n = len(pt_lines)
+    entry = 16
+    # heading block: 27 (top margin) + 18 (heading) + 16 (padding) specs
+    while (entry > 7
+           and (27 + 18 + 16) * PITCH + n * entry * PITCH
+           > AVAIL_H - FIT_SAFETY):
+        entry -= 1
+    for lines, heading in ((out_lines, heading_out),
                            (pt_lines, "ÍNDICE")):
         specs = []
         # same top margin as the hymn titles: one empty line of
@@ -262,9 +272,13 @@ def add_toc_spread(doc, master, first):
         specs.append({"text": heading, "size": 18, "bold": True})
         # padding between the heading and the list (user 2026-12-11)
         specs.append({"text": "", "size": 16})
-        specs.extend({"text": t, "size": 16} for t in lines)
+        specs.extend({"text": t, "size": entry} for t in lines)
         first = add_page(doc, specs, first)
     return first
+
+
+# out-language TOC heading (pair slot 1); ÍNDICE is fixed
+TOC_HEADINGS = {"de": "INHALTSVERZEICHNIS", "en": "CONTENTS"}
 
 
 COVER_PX = (1480, 2100)   # exact A5 ratio (148:210), 254 dpi
@@ -946,17 +960,52 @@ def render_musicians(master, path):
                           and not h.get("note_pt")
                           and not h.get("note_de"))
             hdr = sum(spec_lines(sp) for sp in hdr_specs()) + off
-            base = fit_page_size(len(lines) + (1 if title_only else 0),
-                                 hdr, min_page=min_page)
-            specs = [{"text": "", "size": BASE_SIZE}
-                     for _ in range(off // 18)]
-            specs.extend(hdr_specs())
-            if title_only:
-                specs.append({"text": "", "size": BASE_SIZE,
-                              "pitch": base * PITCH})
-            specs.extend(verse_specs(lines, chords, base, fixed=fixed))
-            first = add_page(doc, specs, first, bars=bars, bars_in=bars_in,
-                             bar_offset=len(specs) - len(lines))
+            n = len(lines) + (1 if title_only else 0)
+            if fixed:
+                # musicians, fixed books: a hymn never flips to a third
+                # page (user 2026-12-13) — 16 pt on 1 or 2 pages, 15 pt
+                # on 2 pages only when 16 pt needs them both; the legacy
+                # one-page fit is the last resort for a >2-page hymn.
+                p16 = BASE_SIZE * PITCH
+                cf16 = int((AVAIL_H - FIT_SAFETY - hdr) // p16)
+                cn16 = int((AVAIL_H - FIT_SAFETY) // p16)
+                p15 = MIN_PAGE_FIXED * PITCH
+                cf15 = int((AVAIL_H - FIT_SAFETY - hdr) // p15)
+                cn15 = int((AVAIL_H - FIT_SAFETY) // p15)
+                if n <= cf16:
+                    base, chunks = BASE_SIZE, [(0, n)]
+                elif n <= cf16 + cn16:
+                    base = BASE_SIZE
+                    chunks = _chunk_split(n, cf16, cn16)
+                elif n <= cf15 + cn15:
+                    base = MIN_PAGE_FIXED
+                    chunks = _chunk_split(n, cf15, cn15)
+                else:
+                    base = fit_page_size(n, hdr, min_page=min_page)
+                    chunks = [(0, n)]
+            else:
+                base = fit_page_size(n, hdr, min_page=min_page)
+                chunks = [(0, n)]
+            for i, (a, b) in enumerate(chunks):
+                to_blank = bool(i == 0 and title_only)
+                va, vb = a, b - (1 if to_blank else 0)
+                chunk_lines = lines[va:vb]
+                specs = [{"text": "", "size": BASE_SIZE}
+                         for _ in range(off // 18) if i == 0]
+                if i == 0:
+                    specs.extend(hdr_specs())
+                    if to_blank:
+                        specs.append({"text": "", "size": BASE_SIZE,
+                                      "pitch": base * PITCH})
+                specs.extend(verse_specs(chunk_lines, chords[va:vb], base,
+                                         fixed=fixed))
+                if len(chunks) > 1:
+                    cbars = _chunk_bars(bars, va, vb)
+                    cbin = _chunk_bars(bars_in, va, vb)
+                else:
+                    cbars, cbin = bars, bars_in
+                first = add_page(doc, specs, first, bars=cbars, bars_in=cbin,
+                                 bar_offset=len(specs) - len(chunk_lines))
         for _ in range(m.get("blank_after", 0)):
             first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     # blank page(s) after the last hymn (book option "back_blanks"), so
