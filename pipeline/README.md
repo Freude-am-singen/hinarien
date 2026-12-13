@@ -68,8 +68,8 @@ Layout per hymn (DE/EN side + PT side):
   Mestre Raimundo Irineu Serra must not be rendered on the hymn pages).
 - Body text: **16 pt** default. New books use the **fixed house typography**
   (book option `typography: "fixed"`): titles 18 pt constant (a too-long
-  title wraps, it is never shrunk), verses 16 pt reduced to 15 pt at most,
-  and CAPO / form / author (dedication) / notes 10 pt; fixed books also
+  title wraps, it is never shrunk), verses 16 pt, and CAPO / form /
+  author (dedication) / notes 10 pt; fixed books also
   give the hymn title a **top margin of the title's height plus half its
   size** (one empty 27 pt line = 18 + 9; the TOC heading gets the same
   margin; with a `front_image` cover, Pages drops the top margin on body
@@ -79,7 +79,18 @@ Layout per hymn (DE/EN side + PT side):
    verse still align across the spread (user rule 2026-12-11: wrapping is
    okay **as long as the verses align**). A title-only header (no
    author/form/capo/note) gets one empty verse line between the title and
-   the first line (ORAÇÃO). The original
+   the first line (ORAÇÃO).
+  Fixed-book fit policy (user 2026-12-13):
+  - **Singers: flow, never shrink a page.** An overfull unit stays 16 pt
+    and flows onto paired continuation spreads (EN left / PT right,
+    headerless). (The old "verses 16 pt reduced to 15 pt at most" only
+    survives in the musicians ladder, below.)
+  - **A verse line never wraps.** A line wider than the text column
+    shrinks in 0.5 pt steps (text + chord together) rather than
+    wrapping — wrapping would break the line-for-line spread alignment.
+    Measured in Vós sois baliza: the two longest PT lines at 15.5 pt,
+    no verse wraps in either booklet.
+  The original
    books keep their extracted per-hymn sizes (legacy default).
 - Verse blocks ("units") are laid out **alternating: one DE page, one PT page**.
   A hymn with N units = 2N pages. **When a hymn overflows onto extra pages it
@@ -155,10 +166,16 @@ Layout per hymn (DE/EN side + PT side):
   (`Sou filho da Rainha Iemanjá          Am / E / Am`).
 - Short hymn ending on a page → **blank page(s)** may follow so the next hymn
   starts on a fresh page where the layout wants it.
-- Hymn spanning > 2 pages: currently solved manually (3rd+ pages taped as a
-  fold-out). The pipeline will **detect and report** such hymns so the
-  fold-out can be prepared deliberately; a proper digital fold-out is a later
-  feature.
+- **Fixed books: the two-page cap** (user 2026-12-13): a hymn renders at
+  16 pt on 1 page when it fits, 16 pt on 2 pages when not, and shrinks
+  to **15 pt only to make the two pages work** — it never flips to a
+  third page (second page headerless, 27 pt top spacer, bars remapped).
+  Vós sois baliza: hymns 5/17/25 on the 2-page rung at 16 pt; the 15 pt
+  rung never triggered (measured).
+- **Legacy books:** a hymn spanning > 2 pages is currently solved manually
+  (3rd+ pages taped as a fold-out). The pipeline **detects and reports**
+  such hymns so the fold-out can be prepared deliberately; a proper digital
+  fold-out is a later feature.
 
 ## 4. Print / binding constraints
 
@@ -192,10 +209,14 @@ back_blanks?,    # intentional blank pages after the last hymn (pad the
         author_right?,   # true: author/form in the right chord column
                          # (new books); false (default): author left-indented
         typography?,     # "fixed": house style — titles 18 pt constant
-                         # (wrap, never shrink), verses 16 pt (15 pt at
-                         # most), CAPO/form/author/notes 10 pt, top
+                         # (wrap, never shrink), verses 16 pt (a
+                         # too-wide line shrinks in 0.5 pt steps, never
+                         # wraps), CAPO/form/author/notes 10 pt, top
                          # margin above the hymn title = title height +
                          # half (empty 27 pt line; TOC heading same).
+                         # Singers overfull units flow onto paired
+                         # spreads; musicians: 16 pt on 1-2 pages, 15 pt
+                         # only to make two pages work (never 3).
                          # Absent:
                          # reproduce the original books' sizes verbatim
         numbering?,     # "sequential": titles numbered 1..N in booklet
@@ -204,9 +225,18 @@ back_blanks?,    # intentional blank pages after the last hymn (pad the
                          # from the label). Default "source" keeps the
                          # printed numbers
          toc?,           # true: a two-page TOC spread after the front
-                         # matter, before the first hymn — DE left
-                         # "INHALTSVERZEICHNIS" / PT right "ÍNDICE".
-                         # Singers booklet only
+                         # matter, before the first hymn — out-language
+                         # left / PT right; heading per out-language
+                         # ("INHALTSVERZEICHNIS" de, "CONTENTS" en, "ÍNDICE"
+                         # pt); entry size = largest of 16..7 pt that fits
+                         # one page (10 entries stay 16 pt, 52 measure
+                         # 7 pt). Singers booklet only
+                         # end_mark?,      # {image, size_pt} — the end-of-hymn
+                         # symbol: one page-centered image on its own
+                         # verse line after the last line of every unit,
+                         # both booklets (Vós sois baliza: the source
+                         # glyph U+F059 at 14 pt on all 52 hymns; consumes
+                         # one line of the page budget)
          sections?       # [{id, lines}] — a section title page is inserted
                          # before the first hymn with that "section" id
       }
@@ -377,8 +407,30 @@ Full prompt draft to be finalized together in a next step.
   (two-page DE/PT TOC spread, singers only). Booklets in `pipeline/out/`
   (singers 26 pp, musicians 14 pp). Open todos in `AGENTS.md`:
   proof-read both booklets (the musicians booklet with the user);
-  re-render Cruzeiro in fixed typography; paired-spread flow for
-  multi-page hymns; configurable translation languages.
+  re-render Cruzeiro in fixed typography; configurable translation
+  languages.
+- **Vós sois baliza — done (2026-12-13):** 52 PT hymns from `GG.pdf`
+  (30-page A4 score, guitar chords; 62 printed headers collapse to 52 —
+  hymns 11–20 printed twice, merged canon in the extractor's
+  `MERGE_*` tables) with **English** as the target language
+  (`pair: ["pt", "en"]` — the first non-German out-language; same
+  draft → user approval → bake workflow as `DE_TEXT`, held in
+  `EN_TEXT`/`EN_TITLES`). `extract_gg.py` (span-level x≥100 chord
+  split; key/capo line = solo chord row before the first lyric;
+  `KEY_CAPO` table — key as printed, capo of the retained group, the
+  capo-side chord group kept when the source prints two; the source's
+  end-of-hymn glyph U+F059 cropped to the book's `end_mark` image and
+  printed centered on all 52 hymns) →
+  `pipeline/data/vos-sois-baliza.master.json`. First book on:
+  `end_mark`, the paired-spread overflow flow (singers hymns 5/17/25),
+  the musicians two-page cap (5/17/25 at 16 pt), the no-wrap verse
+  rule, and 7 pt TOC entries (52 per page, CONTENTS/ÍNDICE). Booklets
+  in `pipeline/out/` (singers 116 pp, musicians 59 pp), verified from
+  the rendered PDFs (0 missing lines, 156 centered end marks, EN/PT
+  y-lists aligned on every spread, 24 CAPO lines match the master,
+  8/8 other booklets regression-identical). Open todos in `AGENTS.md`:
+  proof-read both booklets (the EN translation is agent-drafted),
+  musicians booklet review with the user, physical test print.
 - **M3:** translation pass — rework the prompt together (see §7), then
   translate the 15 musicians-only hymns; new hymns get the non-chords variant
   first, the musicians variant is derived afterwards. Make the translation

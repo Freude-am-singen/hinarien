@@ -153,10 +153,25 @@ A5 page even at 9 pt; it must flow.
   desynchronized the spread).
 - A PT stanza-break line is **blank on both sides** (grid is the PT's).
 - **Multi-page hymns keep DE left / PT right until the hymn ends** (user
-  rule 2026-12-11): a hymn that overflows must continue as *paired
-  spreads* (DE₁/PT₁, then DE₂/PT₂ …), not as all-DE pages followed by
-  all-PT pages. The current renderer flows DE first, then PT — a known
-  deviation, open todo for the Cruzeiro re-render (hymns 36/64/div 5).
+  rule 2026-12-11, implemented 2026-12-13 `d187512`): a hymn that
+  overflows continues as *paired spreads* (DE₁/PT₁, then DE₂/PT₂ …),
+  not as all-DE pages followed by all-PT pages. Only sub-spread 0
+  carries the header (`hdr_specs`); continuation pages are headerless
+  flow. If one side overruns the other, a **blank page** keeps the
+  pairing (blank pages are kept). Bars are remapped per chunk
+  (`_chunk_bars`).
+- **Fixed books: no page-fit shrink — flow instead** (user
+  2026-12-13): a fixed-typography singers hymn stays 16 pt; an
+  overfull unit flows onto paired continuation spreads (Vós sois
+  baliza hymns 5/17/25, measured). Legacy books keep
+  `fit_page_size`/`MIN_PAGE` shrink verbatim.
+- **Verses never wrap — shrink instead** (user 2026-12-13): a verse
+  line wider than `AVAIL_W` at 16 pt shrinks in 0.5 pt steps
+  (`fit_line_size`, chords travel with the line) rather than wrapping
+  to a second line — a wrapped verse would break the line-for-line
+  spread alignment. Measured in Vós sois baliza: the two longest PT
+  lines at 15.5 pt (singers p71, p109); no verse wraps anywhere.
+  (Titles still wrap, §3 typography.)
 - Repeat bars on the PT page (`bars`); a new book may carry `bars_de` for
   the DE page.
 - Blank pages are **intentional** for double-sided binding — **never
@@ -175,19 +190,54 @@ A5 page even at 9 pt; it must flow.
    vertically + horizontally, user rule 2026-12-11).
 - **TOC** (book option `toc: true`; singers booklet only —
   `render_musicians` ignores it): a two-page spread after the front
-  matter, before the first hymn — DE page left, heading
-  "INHALTSVERZEICHNIS", PT page right, heading "ÍNDICE"; one line per
-  hymn, `N TITLE` (the DE page carries `title_de` where the book has
-  one). Same pairing as a hymn spread, so the DE/PT alignment holds by
-  construction; 18 pt bold heading, 16 pt lines (fixed typography). It
+  matter, before the first hymn — out-language page left, PT page
+  right; one line per hymn, `N TITLE` (the out-language page carries
+  `title_de` — the slot name, any language — where the book has one).
+  Same pairing as a hymn spread, so the alignment holds by
+  construction; 18 pt bold heading, the heading's 27 pt top spacer
+  (fixed books), then one empty 16 pt line, then the entries. It
   consumes **2 pages** — even, so it never shifts the page-balance
   parity.
+  - **Headings** per out-language (`TOC_HEADINGS`, keyed by
+    `book.pair[1]`): `de` → "INHALTSVERZEICHNIS", `en` →
+    "CONTENTS", `pt` → "ÍNDICE".
+  - **Entry size fits the page** (`251077f`): the largest size in
+    `[16, 15, …, 7]` pt such that
+    `27·PITCH + 18·PITCH + 16·PITCH + n·size·PITCH ≤ AVAIL_H −
+    FIT_SAFETY` (n = entry count). 10 entries stay 16 pt; 52 entries
+    measure **7 pt** (Vós sois baliza, both pages verified at 7.0 pt,
+    last entry bottom 460.8 < 537).
 - **Numbering** (book option `numbering: "sequential"`; default
   "source"): the leading number token of the label ("17 ", "20b.") is
   stripped and the 1-based booklet position prepended — "N TITLE"
   (singers), "N. TITLE" (musicians). The master's `number` stays the
   internal id (anchors, refs). Ausgewählte Hymnen renumbers 1–10
   (user rule 2026-12-11); the TOC lists the same numbers.
+- **End mark** (book option `end_mark: {image, size_pt}`; user
+  2026-12-13): the end-of-hymn symbol on its own verse line after the
+  last line of **every** unit, in both booklets. Mechanically: one
+  centered anchored DrawingML image (same anchored-image mechanism as
+  the bars) — `positionH relativeFrom="page"` at
+  `(page_w − w)/2`, `positionV relativeFrom="paragraph"` at
+  `(pitch − size)/2` — plus **one fit-budget line** (`em_extra = 1`)
+  in the single-spread and chunk-split math. In the overflow path it
+  rides the **last chunk of each side**. Vós sois baliza: the
+  source's Wingdings U+F059 glyph (49 instances in the source, all one
+  symbol) cropped to `vos-sois-baliza_end_mark.png` by
+  `extract_gg.extract_end_mark`, printed at 14 pt on all 52 hymns —
+  incl. the 9 hymns that lack it in the source. Measured: every mark
+  page-centered (x-center 210.26 vs page center 210.0), max vertical
+  centering deviation 0.00 pt (104 + 52 marks).
+- **Chunk-window mapping (`_chunk_window`)**: the chunk split operates
+  in *slots* — real lines plus the phantom title-only blank (slot 0 of
+  the first chunk) and the end mark (last slot of the last chunk).
+  Mapping a slot window to its real-line window must subtract each
+  phantom on the **correct side**: dropping the end-mark slot from the
+  wrong chunk, or the blank from the wrong end, leaves a gap between
+  chunk windows and hymn lines silently fall through it (found
+  2026-12-13, Vós sois baliza hymns 17/25: lost lines + a
+  mark-only blank continuation spread; the fix re-rendered 8/8
+  regression-identical for the other books).
 
 ### The small author line: name vs. dedication (user rule 2026-12-11)
 
@@ -279,6 +329,14 @@ insert a compensating blank before each section (changes the committed
   `N. TITLE`.
 - Short hymn → `blank_after` pages. >2-page hymns are reported (M1: fold-out
   taped in by hand; still a manual step).
+- **Fixed books: the two-page cap** (user 2026-12-13, `251077f`): a
+  musicians hymn never flips to a third page — 16 pt on 1 page when it
+  fits, 16 pt on 2 pages (second page headerless, the hymn-page 27 pt
+  top spacer, bars remapped) when not, else **15 pt on 2 pages**
+  (the 15 pt rung exists only to make two pages work). Legacy
+  musicians keep the shrink-to-one-page behavior. Vós sois baliza:
+  hymns 5/17/25 take the 2-page rung at 16 pt; the 15 pt rung never
+  triggered (measured).
 
 **Repeat bars (both books):** a vertical 2 pt black bar left of the marked
 lines means *sing those lines again* (bar over a verse = whole verse; part
@@ -357,10 +415,18 @@ Full annotated schema: `README.md` §5. Conventions that matter:
   long bilingual instruction, OFERECIMENTO's usage note, …).
 - Books without target-language titles (Cruzeiro): `title_de`/`label_de`
   empty → DE page reuses the PT label.
-- `book`: `{id, title, pair, front_title?, front_image?, back_blanks?,
-  author_right?, typography?, sections?: [{id, lines}]}`;
+- `book`: `{id, title, pair, front_title?, front_image?, front_blanks?,
+  back_blanks?, author_right?, typography?, toc?, numbering?,
+  end_mark?: {image, size_pt}, sections?: [{id, lines}]}`;
   `hymns[].section` selects the section page. `typography: "fixed"` =
-  house style (18/16→15/10, see §3); absent = legacy original sizes.
+  house style (18/16/10, see §3); absent = legacy original sizes.
+- **`pair` is language-generic** (`["pt", "de"]`, `["pt", "en"]`, …):
+  the master's out-language slot keeps the field names `title_de` /
+  `label_de` / `singers.units[].de` whatever the language (Vós sois
+  baliza carries **English** in them, `pair: ["pt", "en"]`); the
+  renderer reads them as slot 2, never as "German". Language-neutral
+  field names are a follow-up todo, not a breaking change in this
+  build.
 - German chord names as printed: `Cis-m`, `Fis-m`, `Hm`, `HØ`, `Hø`, …
 
 ## 6. DOCX → Pages: the quirks that cost time (all verified)
@@ -385,6 +451,16 @@ Full annotated schema: `README.md` §5. Conventions that matter:
 7. The round-trip is otherwise faithful: Arial TTF metrics via
    `fitz.Font` predict wrapping; bold/right-align/italic/tab stops/borders
    all survive.
+8. **Big books exceed the 300 s conversion cap** (measured 2026-12-13,
+   Vós sois baliza, 116 pp): `pages_convert.py`'s
+   `with timeout of 300 seconds` is not enough for a cold Pages launch +
+   a ~116-page export — the run dies mid-conversion. Working
+   workaround: **launch Pages first** (`open -b com.apple.Pages`; a bare
+   `osascript` against a cold app fails with −600 „läuft nicht"), then
+   run the same staged osascript by hand with
+   `with timeout of 600 seconds`, one book per open/export/close. Both
+   GG booklets converted fine warm. (Sanctioned fix: warm up the app
+   inside the converter and/or raise the cap — open.)
 
 ## 7. Extracting a new hymnal from a PDF (Cruzeiro model)
 
@@ -453,7 +529,55 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   `title_de` — no renderer change). Both tables follow the workflow:
   agent drafts, **user approves each entry**, then it is baked in —
   the renderer never guesses a title or a line (AGENTS.md rule
-  2026-12-11). Every new PT-only book follows this pattern.
+  2026-12-11). Every new PT-only book follows this pattern. Vós sois
+  baliza is the second out-language: **English** in the same slot
+  (`EN_TEXT`/`EN_TITLES` tables in `extract_gg.py`, identical workflow;
+  the renderer is language-agnostic — it prints slot 2 wherever the
+  pair says).
+
+### GG model (Vós sois baliza, `extract_gg.py`, 2026-12-13)
+
+`pipeline/data/GG.pdf` — a 30-page A4 PT score with guitar chords,
+62 printed hymn headers that collapse to **52 canonical hymns**
+(hymns 11–20 are printed **twice**, in two 5-page blocks: A = pp. 5–9,
+B = pp. 10–14, with small textual variants). Transferable mechanics:
+
+- **Span-level chord split** (no chord *column* — chords ride inline):
+  spans with **x ≥ 100** are chord material, x < 100 lyric; one row may
+  carry both (`…brilho do amor     D7/C/D7`). A chord-only row binds to
+  the previous lyric row when within **3 pt** of it; a chord-only row
+  *between the header and the first lyric row* is the **key/capo
+  line** (not a chord) — e.g. hymn 6's lone `Am`.
+- **Merged canon** via explicit tables, every line page-verified:
+  `MERGE_COPY` (which block's text, per hymn 11–20), `MERGE_ADD`
+  (appended closing stanza), `MERGE_STRIP` (dropped stray lines, incl.
+  hymn 16's `***` end-mark line — which also carried a trailing blank
+  the EN side must not inherit: `drop_trailing_blank`),
+  `MERGE_CHORDS` (per-line chord overrides), `CHORDS_KEEP_LEFT`
+  (source prints a MAIN + a PARENTHESIZED alternative chord group —
+  keep the main; 5 hymns: 26/27/30/39/52; user rule 2026-12-13: keep
+  only the **capo-side** group when the header carries a capo →
+  `CHORDS_CAPO_ONLY`, hymn 15).
+- **Key as printed** (kept verbatim incl. `ou` alternatives and the
+  `FA (E capo 1) (D capo 3) (C capo5)..` style run-on, hymn 18); the
+  **capo** of the *retained* group from the `KEY_CAPO` table
+  (draft → user approval → bake, 2026-12-13): 23 hymns capo'd.
+  Hymn 52's retained main group is the original key (Em) → capo None.
+- **End mark `\uf059`** (Wingdings private-use, vertical stroke with a
+  leafed top through a double rail — 49 source instances, one symbol
+  across 4 sizes, verified by 30× crops): filtered from the lyrics and
+  **extracted as the book's end-mark image** (`extract_end_mark()`:
+  largest instance on source p4, 12× zoom, ink-trimmed + 0.5 pt pad →
+  `vos-sois-baliza_end_mark.png`, 118×134 RGB). Book decision
+  (user 2026-12-13): print it CENTERED on all 52 hymns, incl. the 9
+  that lack it in the source (1–8, 10).
+- **No per-hymn author** anywhere (S.R. Germano Guilherme is
+  book-level, dropped from the hymn pages); `PT_FIX` carries user-
+  approved source fixes (hymn 39 `O Dvino Pai mandou` → `O Divino
+  Pai mandou`), mirrored into `pt_flat`.
+- PyMuPDF 1.27.2 API change hit here: `Pixmap(irect)`-style crop
+  constructors are gone — crop via `PIL.Image.frombytes` + `.crop()`
+  (also: no `pix[...]` subscripting).
 
 ## 8. Verification workflow (no originals to diff for new books)
 
@@ -541,8 +665,23 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   Michael) with wrap compensation so the verses still align.
   **Open todos (AGENTS.md):** proof-read both booklets (Excelência's
   German is mine — flagged), musicians booklet review with the user;
-  re-render Cruzeiro in fixed typography; multi-page paired-spread
-  flow; configurable translation languages.
+  re-render Cruzeiro in fixed typography; configurable translation
+  languages.
+- **Vós sois baliza (2026-12-13):** 52 PT hymns from `GG.pdf` (62
+  printed headers, merged canon 11–20), EN as the **first
+  out-language that isn't German** (`pair: ["pt", "en"]`). First book
+  to use `end_mark` (the source's `\uf059` glyph centered on all 52
+  hymns), the paired-spread overflow flow (hymns 5/17/25, singers),
+  the musicians two-page cap (5/17/25 at 16 pt), the no-wrap verse
+  rule (two 15.5 pt lines measured), and 7 pt TOC entries (52
+  entries). Booklets in `pipeline/out/` (singers **116 pp** /
+  musicians **59 pp**), fully verified from the rendered PDFs
+  (census, 0 missing lines, all 156 marks centered, EN/PT y-lists
+  identical on every spread, 24 CAPO lines match the master, cover
+  0.000 % pixel diff, 8/8 other booklets regression-identical).
+  **Open:** proof-read both booklets (the EN translation is mine —
+  checklist in `AGENTS.md`), musicians booklet review with the user,
+  physical test print.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
   fidelity hierarchy, ban list, glossary, few-shot, ~40 % length bound);
   15-hymn queue from M1 (19, 21, 24, 27, 29, 32, 33, 37, 41, 45, 47, 49,
@@ -551,11 +690,12 @@ header (y < 55; may carry "(Am capo 2)"), then lyrics with the chord in a
   configurable/detectable** (currently PT→DE is hard-wired into prompts
   and extractors) — todo.
 - **Open decisions:** overflow hymns 36/64/div-5 (continuation page vs
-  fold-out; and the new paired-spread DE-left/PT-right flow rule);
-  PT-title-on-DE-page; `(Nx)` routing to singers label only; M1
-  musicians fold-out still manual; physical test print of a few spreads
-  (binding margins, chord-on-line alignment). (The nested-bar
-  limitation is resolved — two columns since 2026-12-11.)
+  fold-out — the paired-spread DE-left/PT-right flow they will use is
+  implemented, 2026-12-13 `d187512`); PT-title-on-DE-page; `(Nx)`
+  routing to singers label only; M1 musicians fold-out still manual;
+  physical test print of a few spreads (binding margins,
+  chord-on-line alignment). (The nested-bar limitation is resolved —
+  two columns since 2026-12-11.)
 - **Known source facts** (Cruzeiro): 134 entries (2 intro duplicates of
   hymns 29/30 kept as printed; gaps at 7/14/25 — 25 reprinted as
   OFERECIMENTO in *hinos novos*; MARCHINHA = title-only instrumental
@@ -576,13 +716,23 @@ python3 pipeline/scripts/render_booklets.py pipeline/data/santo-cruzeiro.master.
 python3 pipeline/scripts/render_booklets.py pipeline/data/fluente-luz-universal.master.json pipeline/out
 python3 pipeline/scripts/render_booklets.py pipeline/data/test-caminho.master.json pipeline/out
 python3 pipeline/scripts/render_booklets.py pipeline/data/ausgewaelte-hymnen.master.json pipeline/out
+python3 pipeline/scripts/render_booklets.py pipeline/data/vos-sois-baliza.master.json pipeline/out
 
 # extract (Ausgewählte Hymnen; DE_TEXT table carries the translation)
 python3 pipeline/scripts/extract_sammelmappe.py \
   pipeline/data/sources/Sammelmappe2.pdf pipeline/data/ausgewaelte-hymnen.master.json
 
+# extract (Vós sois baliza; EN_TEXT/EN_TITLES tables carry the
+# translation, KEY_CAPO the approved capo table; also re-crops the
+# end-mark asset)
+python3 pipeline/scripts/extract_gg.py \
+  pipeline/data/GG.pdf pipeline/data/vos-sois-baliza.master.json
+
 # convert DOCX → .pages + .pdf (Pages 15.4, staged through temp)
 python3 pipeline/scripts/pages_convert.py pipeline/out/santo-cruzeiro_singers.docx pipeline/out/santo-cruzeiro_musicians.docx
+# big books (Vós sois baliza, 116 pp) exceed the 300 s cap —
+# see §6 item 8: launch Pages first, then the same osascript with
+# `with timeout of 600 seconds`
 
 # verify: page census / first-line dump (see §8 for the patterns)
 python3 -c "import fitz; d=fitz.open('pipeline/out/santo-cruzeiro_singers.pdf'); print(len(d))"

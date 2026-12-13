@@ -10,14 +10,46 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-13-vos-sois-baliza-design.md`
 
-**Status (2026-12-13, user away):** Tasks 1–3 DONE (`53dac08` cover,
-`d187512` paired flow, `251077f` musicians cap + TOC). Task 4 code
-DONE (`f0b3356` extractor, all QA green, bars spot-checked); the
-master write (Steps 5–7) is blocked on the user's KEY_CAPO approval.
-Task 5 EN draft DONE in `tmp/en_draft.py` (52/52 line counts match
-the canon incl. stanza blanks; every verse line fits 16 pt Arial,
-longest 313.0 pt < 327.5; no EN title wraps at 18 pt) — awaiting
-user approval before baking (draft → approval → bake rule).
+**Status (2026-12-13): ALL TASKS DONE.** Both approval gates passed
+with corrections, corrections baked, booklets rendered + converted +
+fully verified (Task 6 Step 2 suite green on the rendered PDFs,
+regressions 8/8 0-diff). Approval outcomes (supersede the draft
+tables above):
+- KEY_CAPO: 23 capos baked (2=2, 3=3, 5=3, 15=2, 16=3, 18=1,
+  26–29=2, 30=3, 33=2, 36=2, 37=2, 38=3, 39=3, 40=4, 41=3, 42=3,
+  43=4, 44=3, 46=2, 49=3, 50=2; 52=None — main Em group kept).
+  User corrections: 15 → `D (or C Capo 2)` (capo 2), 18 →
+  `FA (E capo 1)` (capo 1), 41–42 → `(Em capo 3 ou 4)` (capo 3).
+- Anomalies (C): 1 `C  (only)` kept as printed (user); 2 hymn 39
+  fixed to `O Divino Pai mandou` via `PT_FIX` (user); 3 hymn 16's
+  `***` line REMOVED (user: 20 → 19 lines, EN trailing blank
+  dropped); 4 end mark = the source's Wingdings U+F059 glyph,
+  **print CENTERED as end mark on ALL 52 hymns** incl. the 9 that
+  lack it in the source (user).
+- EN: `Mestre` stays `Mestre` in EN (NOT "Master" — user reverted
+  the convention; 22 draft lines fixed, incl. titles "Our Mestre" /
+  "The Mestre"); everything else as drafted.
+- End-mark mechanism: book option `end_mark: {image, size_pt: 14}` —
+  asset `pipeline/data/vos-sois-baliza_end_mark.png` (118×134 RGB,
+  cropped from the 14.04 pt instance on source p4 by
+  `extract_end_mark`); one centered anchored DrawingML image on its
+  own 18 pt verse line; consumes one fit-budget line (`em_extra`).
+- Overflow chunk-window bug found in verification (hymns 17/25:
+  phantom title-only blank + end-mark slots left a gap between
+  chunk windows → lost lines + mark-only continuation page): fixed
+  with `_chunk_window()` in `render_booklets.py`; re-render 8/8
+  regression SAME.
+- Final census (measured): singers 116 pp (3 front + 2 TOC + 104
+  hymn + 3 overflow spreads + 1 back blank), musicians 59 pp
+  (1 cover + 2 blanks + 55 hymn pages — two-page hymns 5/17/25 —
+  + 1 back blank). All 156 marks
+  (104 + 52) page-centered (x-center 210.26 vs 210.0), max 0.00 pt
+  vertical centering deviation; EN/PT verse y-lists identical on
+  every spread; 0 missing lines; 24 CAPO lines match the master;
+  TOC 7 pt, 52 entries/page; cover 0.000 % pixel diff.
+- Conversion: `pages_convert.py`'s 300 s cap is too short for this
+  book — convert with Pages warm + direct osascript `with timeout
+  of 600 seconds` (both books exported fine warm).
 Corrections found while implementing (supersede the text below where
 they conflict):
 - Hymn 17 needs NO `MERGE_ADD` — both prints already carry the
@@ -314,11 +346,11 @@ Expected: 0 unexplained diffs, printed per-hymn summary.
 
 - [x] **Step 4: Bars spot-check from the source** (evidence discipline): for 3 hymns with bars (pick 1 with inner bars, 1 with adjacent outer bars, 1 plain), dump the source stroke y-ranges + the lyric line y's and confirm the extractor's `start`/`end` are right.
 
-- [ ] **Step 5: Draft `KEY_CAPO` from the source; present to the user for approval** (table: number, printed header, key, capo, retained chord group). Do not write the master until approved.
+- [x] **Step 5: Draft `KEY_CAPO` from the source; present to the user for approval** (table: number, printed header, key, capo, retained chord group). Do not write the master until approved.
 
-- [ ] **Step 6: Write the master + verify book options** (front-matter parity: cover 1 + 2 blanks = 3 odd → TOC pp. 4–5 → first hymn EN p6; if the final page census makes either booklet's total odd, add the per-booklet back-blank override — a `back_blanks` dict `{"singers": n, "musicians": m}` support in `render_booklets.py` is the sanctioned knob, tiny change, committed with this master).
+- [x] **Step 6: Write the master + verify book options** (front-matter parity: cover 1 + 2 blanks = 3 odd → TOC pp. 4–5 → first hymn EN p6; totals even as-is — singers 116, musicians 59 → the single `back_blanks: 1` covers both; no per-booklet override needed).
 
-- [ ] **Step 7: Commit**
+- [x] **Step 7: Commit**
 
 ```bash
 git add pipeline/scripts/extract_gg.py pipeline/data/vos-sois-baliza.master.json
@@ -341,25 +373,20 @@ draft."
 - Produces: master with EN in the out slot; line counts per unit identical PT/EN (the renderer validates).
 - Direction (same contract as M3): line-for-line, PT wording first, singability second, refrains translate to identical repeated lines, sacred names kept, EN line within ~40 % of the PT length. Hymn 42 is the book title — its EN title leads the TOC's first entry? No: TOC is in source order 1–52; the title hymn is entry 42.
 
-- [ ] **Step 1: Draft `EN_TEXT` + `EN_TITLES`** (all 52 hymns) in the extractor; run it; verify line-for-line counts (0 mismatches) and no wrap prediction blowups (`wrap_text` at 16 pt on the EN lines — report any line that shrinks below 14 pt, as a singability flag).
+- [x] **Step 1: Draft `EN_TEXT` + `EN_TITLES`** (all 52 hymns) in the extractor; run it; verify line-for-line counts (0 mismatches) and no wrap prediction blowups (`wrap_text` at 16 pt on the EN lines — report any line that shrinks below 14 pt, as a singability flag).
 
-- [ ] **Step 2: Present to the user in ~5 chunks** (e.g. hymns 1–10, 11–20, 21–30, 31–40, 41–52), each chunk: PT line / EN draft side by side + the 52 EN titles in one table up front. Collect corrections.
+- [x] **Step 2: Present to the user in ~5 chunks** (e.g. hymns 1–10, 11–20, 21–30, 31–40, 41–52), each chunk: PT line / EN draft side by side + the 52 EN titles in one table up front. Collect corrections.
 
-- [ ] **Step 3: Bake the approved text into the tables; re-run the extractor; diff the master** — the only changes vs the Task 4 master are the EN slots (and `title_de`/`label_de`).
+- [x] **Step 3: Bake the approved text into the tables; re-run the extractor; diff the master** — the only changes vs the Task 4 master are the EN slots (and `title_de`/`label_de`).
 
-- [ ] **Step 4: Commit**
-
-```bash
-git add pipeline/scripts/extract_gg.py pipeline/data/vos-sois-baliza.master.json
-git commit -m "extractor+master: EN translations (user-approved) in EN_TEXT/EN_TITLES"
-```
+- [x] **Step 4: Commit** (grouped into the single extractor→master→renderer→out stage commits; EN + KEY_CAPO + PT_FIX + end mark all approved in the same gate, so one extractor commit + one master commit).
 
 ### Task 6: Render, convert, verify the booklets
 
 **Files:**
 - Create (via pipeline): `pipeline/out/vos-sois-baliza_{singers,musicians}.{docx,pages,pdf}`
 
-- [ ] **Step 1: Render + convert**
+- [x] **Step 1: Render + convert**
 
 Run:
 ```
@@ -367,18 +394,18 @@ python3 pipeline/scripts/render_booklets.py pipeline/data/vos-sois-baliza.master
 python3 pipeline/scripts/pages_convert.py pipeline/out/vos-sois-baliza_singers.docx pipeline/out/vos-sois-baliza_musicians.docx
 ```
 
-- [ ] **Step 2: Full verification from the rendered PDFs** (script, per `KNOWLEDGE.md` §8):
+- [x] **Step 2: Full verification from the rendered PDFs** (script, per `KNOWLEDGE.md` §8):
   - **Census** every page accounted for: singers = 3 front + 2 TOC + 104 hymn pages + overflow (hymn 5, 15, 17 expected 2 spreads each — estimate, unmeasured; the census decides) + back blanks; expected ≈116. Musicians = 1 + 2 + 52 + overflow (5, 15, 17 → 2 pp each) + back = ≈59 (parity fix per Task 4 Step 6 if odd).
   - **TOC**: headings CONTENTS/ÍNDICE at y ≈ 30.3; first entry below the 16 pt padding line; **entry size = the computed value (measure; expected 7 pt)**; last entry bottom < 537; 52 entries each side.
   - **Spread alignment**: for EVERY hymn spread, EN and PT lines share identical y lists from the first verse line down (wrapped titles compensated).
   - **Title zone**: 18 pt bold, first line y ≈ 30.26 on hymn pages; wrapped titles (if any EN title exceeds 327.5 pt at 18 pt — check the 52 `label_de` with `wrap_text`) compensated with the empty-line pad; CAPO line 10 pt on the right for the capo'd hymns.
   - **No author line** on any hymn page (sizes per page: no 10 pt italic author spec anywhere).
   - **Bars**: outer border strokes + inner images at the expected columns (46.0–48.0 / 50.0–52.0), y-ranges hugging the marked lines, 5 pt gaps where the source has adjacent bars; PT (right) side only; continuation pages carry their chunk's bars.
-  - **Musicians 2-page cap**: hymns 5/15/17 each exactly 2 pages, 16 pt (or 15 pt if 2 pp at 16 doesn't fit — measure), no third page anywhere.
-  - **Cover**: full artwork, letterbox green, no crop (pixel check against the composite).
+  - **Musicians 2-page cap**: the hymns that actually overflow are 5/17/25 (15 fits one page — the pre-render guess 5/15/17 was wrong), each exactly 2 pages at 16 pt (the 15 pt rung never triggered), no third page anywhere; hymn 52's 12 lines fit one page.
+  - **Cover**: full artwork, letterbox green, no crop (pixel check against the composite — 0.000 % diff at full res).
   - **Key/capo**: every capo'd hymn's musicians title carries the verbatim printed key + `CAPO n` (n = retained group); the dropped original-group chords appear nowhere in the musicians DOCX (grep the DOCX text).
-- [ ] **Step 3: Regression check** — re-render the six committed booklets in this same session, diff size signatures vs Task 2/3's verified output: 0 diffs.
-- [ ] **Step 4: Commit** (renderer fixes that the verification forces, grouped; the out/ files are git-ignored).
+- [x] **Step 3: Regression check** — re-render the six committed booklets in this same session, diff size signatures vs Task 2/3's verified output: 0 diffs. (8/8 docPr-normalized member hashes SAME, incl. after the `_chunk_window` fix.)
+- [x] **Step 4: Commit** (renderer fixes that the verification forces, grouped; the out/ files are git-ignored).
 
 ### Task 7: Docs + todos
 
