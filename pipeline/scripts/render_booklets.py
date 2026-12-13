@@ -431,6 +431,23 @@ def _chunk_split(n_lines, cap_first, cap_next):
     return out or [(0, 0)]
 
 
+def _chunk_window(a, b, n, title_only, end_mark_here):
+    """Map a slot window [a, b) (out of n slots) to its real-line window.
+
+    Two phantom slots consume page budget but no line: the title-only
+    blank (slot 0) and the end mark (last slot, final chunk). Without
+    subtracting them from the RIGHT place, an overflowing title-only
+    hymn loses a line in the gap between chunk 1's window (shrinked for
+    the blank) and chunk 2's window (still slot-indexed) — found 2026-12-13
+    in Vós sois baliza hymns 17/25 (lost lines, mark-only blank spread)."""
+    t = 1 if title_only else 0
+    s0 = a + (1 if (title_only and a == 0) else 0)
+    s1 = b - 1 - (1 if (end_mark_here and b == n) else 0)
+    va = max(0, s0 - t)
+    vb = max(va, s1 - t + 1)
+    return va, vb
+
+
 def _chunk_bars(ranges, a, b):
     """Remap bar ranges {x, start, end} (0-based verse-line indices over
     the whole unit) to the chunk's line window [a, b); drop ranges that
@@ -511,6 +528,64 @@ def _bar_image(doc, p, x, height_pt, name="bar"):
     p._p.append(etree.fromstring(xml))
 
 
+def _end_mark_rid(doc):
+    """Lazily add the book's end-mark PNG to the doc; return its rId."""
+    rid = getattr(doc, "_end_mark_rid", None)
+    if rid is None:
+        rid, _ = doc.part.get_or_add_image(doc._end_mark[0])
+        doc._end_mark_rid = rid
+    return rid
+
+
+def _end_mark_image(doc, p, pitch):
+    """The end-of-hymn mark: one centered anchored image on a verse line
+    (the source's Wingdings U+F059 glyph, extracted by
+    extract_gg.extract_end_mark — user 2026-12-13: print the source
+    symbol centered at the end of every hymn). Same anchored-drawingml
+    mechanism as the bar images; horizontally centered on the page,
+    vertically centered in the line. doc._end_mark = (path, size_pt)."""
+    path, size_pt = doc._end_mark
+    from PIL import Image
+    with Image.open(path) as im:
+        iw, ih = im.size
+    w = size_pt * iw / ih
+    cy = int(size_pt * EMU_PT)
+    cx = int(w * EMU_PT)
+    page_w_pt = PAGE_W_MM * 72.0 / 25.4
+    x = int((page_w_pt - w) / 2 * EMU_PT)
+    y = int((pitch - size_pt) / 2 * EMU_PT)
+    rid = _end_mark_rid(doc)
+    xml = (
+        f'<w:r xmlns:w="{W_NS}" '
+        f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        f'<w:drawing>'
+        f'<wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
+        f'distT="0" distB="0" distL="0" distR="0" simplePos="0" '
+        f'relativeHeight="0" behindDoc="0" locked="0" layoutInCell="0" '
+        f'allowOverlap="1">'
+        f'<wp:simplePos x="0" y="0"/>'
+        f'<wp:positionH relativeFrom="page">'
+        f'<wp:posOffset>{x}</wp:posOffset></wp:positionH>'
+        f'<wp:positionV relativeFrom="paragraph">'
+        f'<wp:posOffset>{y}</wp:posOffset></wp:positionV>'
+        f'<wp:extent cx="{cx}" cy="{cy}"/>'
+        f'<wp:wrapNone/>'
+        f'<wp:docPr id="{id(p) % 100000}" name="endmark"/>'
+        f'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">'
+        f'<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+        f'<pic:nvPicPr><pic:cNvPr id="1" name="endmark.png"/>'
+        f'<pic:cNvPicPr/></pic:nvPicPr>'
+        f'<pic:blipFill><a:blip r:embed="{rid}"/>'
+        f'<a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+        f'<pic:spPr><a:xfrm><a:off x="0" y="0"/>'
+        f'<a:ext cx="{cx}" cy="{cy}"/>'
+        f'</a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>'
+        f'</pic:pic></a:graphicData></a:graphic>'
+        f'</wp:anchor></w:drawing></w:r>')
+    p._p.append(etree.fromstring(xml))
+
+
 def add_page(doc, specs, first, bars=None, bars_in=None, bar_offset=0):
     """Write one page. specs: list of dicts with keys
     text, size, bold, italic, indent, right (right-column text),
@@ -564,6 +639,8 @@ def add_page(doc, specs, first, bars=None, bars_in=None, bar_offset=0):
             _bar_image(doc, p, INNER_BAR_X,
                        pitch - BAR_GAP if vi in gapped_in else pitch,
                        name="innerbar")
+        if spec.get("end_mark"):
+            _end_mark_image(doc, p, pitch)
     return False  # after the first page, subsequent pages break
 
 
@@ -609,6 +686,15 @@ def render_singers(master, path):
                            f"{master['book']['id']}_front.png")
         add_cover_page(doc, build_cover_image(front, img))
         first = False
+    # end mark: the source's end-of-hymn glyph, centered, at the end of
+    # every hymn (book option "end_mark"; user 2026-12-13). It is one
+    # line per hymn end, so it consumes line budget in the fit math.
+    end_mark = master["book"].get("end_mark")
+    if end_mark:
+        doc._end_mark = (end_mark["image"], end_mark.get("size_pt", 14))
+        em_extra = 1
+    else:
+        em_extra = 0
     # front title page (book option "front_title"): shifts the hymn pages
     # by one so that, when folded/ring-bound, each DE page sits LEFT of its
     # PT page (as in the originals: DE on verso, PT on recto)
@@ -747,9 +833,11 @@ def render_singers(master, path):
                 # (user 2026-12-13)
                 base = BASE_SIZE
             else:
-                base = min(fit_page_size(len(de) + title_only["de"],
+                base = min(fit_page_size(len(de) + title_only["de"]
+                                         + em_extra,
                                          hdr["de"], min_page=min_page),
-                           fit_page_size(len(pt) + title_only["pt"],
+                           fit_page_size(len(pt) + title_only["pt"]
+                                         + em_extra,
                                          hdr["pt"], min_page=min_page))
             # paired-spread flow (user rule 2026-12-11): a unit that
             # overflows its first page continues on the NEXT spread,
@@ -769,7 +857,7 @@ def render_singers(master, path):
             cap_next = int((AVAIL_H - FIT_SAFETY - cont_top) // pitch)
             ch = {
                 side: _chunk_split(len(u[side]) + (1 if title_only[side]
-                                                   else 0),
+                                                   else 0) + em_extra,
                                    int((AVAIL_H - FIT_SAFETY - hdr[side])
                                        // pitch),
                                    cap_next)
@@ -786,6 +874,9 @@ def render_singers(master, path):
                         specs.append({"text": "", "size": BASE_SIZE,
                                       "pitch": base * PITCH})
                     specs.extend(verse_specs(lines, None, base))
+                    if end_mark:
+                        specs.append({"text": "", "size": BASE_SIZE,
+                                      "end_mark": True})
                     # repeat bars: PT page gets `bars`, DE page `bars_de`
                     # (the originals carry bars on the PT side only)
                     first = add_page(doc, specs, first,
@@ -793,7 +884,8 @@ def render_singers(master, path):
                                            else u.get("bars_de")),
                                      bars_in=(u.get("bars_in")
                                               if side == "pt" else None),
-                                     bar_offset=len(specs) - len(lines))
+                                     bar_offset=len(specs) - len(lines)
+                                     - (1 if end_mark else 0))
             else:
                 # overflow: paired sub-spreads; continuation pages are
                 # headerless flow, bars remapped per chunk
@@ -808,7 +900,12 @@ def render_singers(master, path):
                             continue
                         a, b = ch[side][i]
                         to_blank = bool(i == 0 and title_only[side])
-                        va, vb = a, b - (1 if to_blank else 0)
+                        n_slots = len(u[side]) + (1 if title_only[side]
+                                                  else 0) + em_extra
+                        va, vb = _chunk_window(a, b, n_slots,
+                                               title_only[side],
+                                               bool(end_mark
+                                                    and i == len(ch[side]) - 1))
                         chunk_lines = u[side][va:vb]
                         specs = []
                         if i == 0:
@@ -827,6 +924,11 @@ def render_singers(master, path):
                             # y≈30.26 (POC-verified 2026-12-13, tmp/pocD)
                             specs.append({"text": "", "size": 27})
                         specs.extend(verse_specs(chunk_lines, None, base))
+                        # the end mark rides the LAST chunk of each side
+                        em_here = bool(end_mark and i == len(ch[side]) - 1)
+                        if em_here:
+                            specs.append({"text": "", "size": BASE_SIZE,
+                                          "end_mark": True})
                         if side == "pt":
                             cbars = _chunk_bars(u.get("bars"), va, vb)
                             cbin = _chunk_bars(u.get("bars_in"), va, vb)
@@ -836,7 +938,8 @@ def render_singers(master, path):
                         first = add_page(doc, specs, first, bars=cbars,
                                          bars_in=cbin,
                                          bar_offset=len(specs)
-                                         - len(chunk_lines))
+                                         - len(chunk_lines)
+                                         - (1 if em_here else 0))
     # blank page(s) after the last hymn (book option "back_blanks") so the
     # final text has a page behind it, as in the originals
     for _ in range(master["book"].get("back_blanks", 0)):
@@ -856,6 +959,13 @@ def render_musicians(master, path):
                            f"{master['book']['id']}_front.png")
         add_cover_page(doc, build_cover_image(front, img))
         first = False
+    # end mark: one line per hymn end (see render_singers)
+    end_mark = master["book"].get("end_mark")
+    if end_mark:
+        doc._end_mark = (end_mark["image"], end_mark.get("size_pt", 14))
+        em_extra = 1
+    else:
+        em_extra = 0
     # empty pages after the front matter, as found in the source
     # (user rule: blank pages are kept — they serve the alignment)
     for _ in range(master["book"].get("front_blanks", 0)):
@@ -975,7 +1085,7 @@ def render_musicians(master, path):
                           and not h.get("note_pt")
                           and not h.get("note_de"))
             hdr = sum(spec_lines(sp) for sp in hdr_specs()) + off
-            n = len(lines) + (1 if title_only else 0)
+            n = len(lines) + (1 if title_only else 0) + em_extra
             if fixed:
                 # musicians, fixed books: a hymn never flips to a third
                 # page (user 2026-12-13) — 16 pt on 1 or 2 pages, 15 pt
@@ -1006,7 +1116,9 @@ def render_musicians(master, path):
                 chunks = [(0, n)]
             for i, (a, b) in enumerate(chunks):
                 to_blank = bool(i == 0 and title_only)
-                va, vb = a, b - (1 if to_blank else 0)
+                va, vb = _chunk_window(a, b, n, title_only,
+                                       bool(end_mark
+                                            and i == len(chunks) - 1))
                 chunk_lines = lines[va:vb]
                 specs = [{"text": "", "size": BASE_SIZE}
                          for _ in range(off // 18) if i == 0]
@@ -1022,13 +1134,19 @@ def render_musicians(master, path):
                     specs.append({"text": "", "size": 27})
                 specs.extend(verse_specs(chunk_lines, chords[va:vb], base,
                                          fixed=fixed))
+                # the end mark rides the last chunk of the hymn
+                em_here = bool(end_mark and i == len(chunks) - 1)
+                if em_here:
+                    specs.append({"text": "", "size": BASE_SIZE,
+                                  "end_mark": True})
                 if len(chunks) > 1:
                     cbars = _chunk_bars(bars, va, vb)
                     cbin = _chunk_bars(bars_in, va, vb)
                 else:
                     cbars, cbin = bars, bars_in
                 first = add_page(doc, specs, first, bars=cbars, bars_in=cbin,
-                                 bar_offset=len(specs) - len(chunk_lines))
+                                 bar_offset=len(specs) - len(chunk_lines)
+                                 - (1 if em_here else 0))
         for _ in range(m.get("blank_after", 0)):
             first = add_page(doc, [{"text": "", "size": BASE_SIZE}], first)
     # blank page(s) after the last hymn (book option "back_blanks"), so
