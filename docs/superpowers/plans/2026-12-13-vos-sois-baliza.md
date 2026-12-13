@@ -36,6 +36,20 @@ they conflict):
   on hymns 1–8 and 10 (refines the star/sun/moon todo).
 - Key can ride inline in the title span (27/33/38/41/42/45/46/48/51)
   and hymn 32's title continuation sits at x=151 (lowercase test).
+- **Cover-section top-margin quirk (found 2026-12-13, POC-verified in
+  `tmp/pocA..D`)**: in books with a `front_image` cover (zero-margin
+  cover section), Pages renders every `pageBreakBefore` page from the
+  TOP OF THE PAGE (y=0), not the top margin — that is why the fixed
+  book's house title y is 30.26 (27 pt spacer + top-of-page start),
+  while the no-cover legacy books' first lines sit at y≈53.5/57.3.
+  Consequence for the flow work: continuation pages (singers paired
+  flow + musicians two-page cap) must carry the hymn-page **27 pt top
+  spacer** or their first line lands at y≈-0.08 (clipped, 30 pt
+  higher than every other first line). Fix applied to
+  `render_booklets.py`: continuation pages get `{"text":"",
+  "size":27}` and the second-page capacities (`cap_next`, `cn16`,
+  `cn15`) subtract the spacer's 30.375 pt. Continuation first lines
+  then land at y≈30.26, aligned with the house title y.
 
 ## Approval package (queued for the user, 2026-12-13)
 

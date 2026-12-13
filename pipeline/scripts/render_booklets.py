@@ -759,7 +759,14 @@ def render_singers(master, path):
             # page (the fit_page_size inequality), per side (headers
             # differ); the title-only blank counts as one line.
             pitch = base * PITCH
-            cap_next = int((AVAIL_H - FIT_SAFETY) // pitch)
+            # cover books (zero-margin cover section): Pages renders
+            # pageBreakBefore pages from the TOP OF THE PAGE, so the
+            # continuation pages carry the hymn-page 27 pt top spacer
+            # (see below) — it consumes budget. No-cover books start
+            # at the top margin and keep the full capacity (their
+            # committed output is untouched).
+            cont_top = 27 * PITCH if front else 0
+            cap_next = int((AVAIL_H - FIT_SAFETY - cont_top) // pitch)
             ch = {
                 side: _chunk_split(len(u[side]) + (1 if title_only[side]
                                                    else 0),
@@ -811,6 +818,14 @@ def render_singers(master, path):
                             if to_blank:
                                 specs.append({"text": "", "size": BASE_SIZE,
                                               "pitch": pitch})
+                        elif front:
+                            # the hymn-page 27 pt top spacer: cover books
+                            # (zero-margin cover section) make Pages render
+                            # pageBreakBefore pages from the TOP OF THE
+                            # PAGE, so without it the continuation's first
+                            # line lands at y≈0 instead of the house title
+                            # y≈30.26 (POC-verified 2026-12-13, tmp/pocD)
+                            specs.append({"text": "", "size": 27})
                         specs.extend(verse_specs(chunk_lines, None, base))
                         if side == "pt":
                             cbars = _chunk_bars(u.get("bars"), va, vb)
@@ -968,10 +983,13 @@ def render_musicians(master, path):
                 # one-page fit is the last resort for a >2-page hymn.
                 p16 = BASE_SIZE * PITCH
                 cf16 = int((AVAIL_H - FIT_SAFETY - hdr) // p16)
-                cn16 = int((AVAIL_H - FIT_SAFETY) // p16)
+                # second-page capacity: cover-book continuations carry the
+                # 27 pt top spacer (see the chunk loop below)
+                cont_top = 27 * PITCH if front else 0
+                cn16 = int((AVAIL_H - FIT_SAFETY - cont_top) // p16)
                 p15 = MIN_PAGE_FIXED * PITCH
                 cf15 = int((AVAIL_H - FIT_SAFETY - hdr) // p15)
-                cn15 = int((AVAIL_H - FIT_SAFETY) // p15)
+                cn15 = int((AVAIL_H - FIT_SAFETY - cont_top) // p15)
                 if n <= cf16:
                     base, chunks = BASE_SIZE, [(0, n)]
                 elif n <= cf16 + cn16:
@@ -997,6 +1015,11 @@ def render_musicians(master, path):
                     if to_blank:
                         specs.append({"text": "", "size": BASE_SIZE,
                                       "pitch": base * PITCH})
+                elif len(chunks) > 1 and front:
+                    # hymn-page 27 pt top spacer (cover books render
+                    # pageBreakBefore pages from the top of the page —
+                    # see the singers flow branch, POC-verified 2026-12-13)
+                    specs.append({"text": "", "size": 27})
                 specs.extend(verse_specs(chunk_lines, chords[va:vb], base,
                                          fixed=fixed))
                 if len(chunks) > 1:
