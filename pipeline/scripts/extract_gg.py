@@ -198,6 +198,21 @@ KEY_CAPO = {
 # corrected text}. Hymn 39 line 6: the source typo "Dvino" -> "Divino".
 PT_FIX = {39: {6: "O Divino Pai mandou"}}
 
+# Stanza-blank insertions (user rule 2026-12-14: the first verse's line
+# count defines the hymn's stanza structure — a stanza longer than the
+# first's that sits on a source page break is a page-break artifact, not
+# a long stanza). hymn -> 0-based line index BEFORE which the blank goes.
+# Hymn 5: the dez stanza ends at the foot of source p2, the onze stanza
+# opens the top of p3 with no stanza gap in the source (verified: p2
+# ends at "...é quem nos dá." y537, p3 opens at "São onze horas" y38.6);
+# the first six stanzas are all 4 lines + blank, so dez/onze are two
+# 4-line stanzas clumped by the page break — the blank is inserted
+# (user-confirmed 2026-12-14). The other first-verse deviations are
+# genuine, page-verified in the source, and stay as printed (exceptions
+# to the rule): 8 [6,4,4], 10 [4,4,5], 15 [8,5,5], 20 [6,4,4,4],
+# 24 [6,4,4,4].
+STANZA_BLANKS = {5: [24]}
+
 # the end-mark glyph asset (extract_end_mark): the source's largest
 # printed instance (14 pt, hymn 13 / p6), cropped to the ink.
 END_MARK_PNG = "pipeline/data/vos-sois-baliza_end_mark.png"
@@ -841,8 +856,21 @@ def make_master(canonical, en_text, en_titles, key_capo):
     for h in canonical:
         n = str(h["number"])
         key, capo = key_capo[h["number"]]
-        de = en_text.get(n, [])
-        pt = h["pt"]
+        de = list(en_text.get(n, []))
+        pt = list(h["pt"])
+        # stanza-blank insertions (STANZA_BLANKS): a stanza longer than
+        # the first verse's on a source page break is a page-break
+        # artifact — the blank is restored, mirrored into EN (same
+        # index: the lists are line-paired)
+        for pos in STANZA_BLANKS.get(h["number"], []):
+            assert pt[pos] and pt[pos - 1], (
+                f"hymn {h['number']}: blank at {pos} is not between "
+                f"two verse lines")
+            assert len(de) == len(pt), (
+                f"hymn {h['number']}: EN not line-paired with PT "
+                f"before the stanza-blank insertion")
+            pt.insert(pos, "")
+            de.insert(pos, "")
         if de:
             assert len(de) == len(pt), (
                 f"EN line count mismatch {h['number']}: "

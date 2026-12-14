@@ -834,6 +834,7 @@
        "Our Father and our Mother we will love",
        "All that we need,",
        "Our Father and our Mother give to us.",
+       "",
        "It is eleven o'clock of the day",
        "Our Father and our Mother we will love",
        "All that we need,",
@@ -869,6 +870,7 @@
        "Nosso Pai e nossa Mãe vamos amar",
        "Que tudo que nós precisa",
        "Nosso Pai e nossa Mãe é quem nos dá.",
+       "",
        "São onze horas do dia",
        "Nosso Pai e nossa Mãe vamos amar",
        "Que tudo que nós precisa",
@@ -1020,6 +1022,11 @@
        },
        {
         "text": "Nosso Pai e nossa Mãe é quem nos dá.",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "",
         "chord": null,
         "h": null
        },
