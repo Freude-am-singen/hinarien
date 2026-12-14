@@ -558,11 +558,29 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
   keep the main; 5 hymns: 26/27/30/39/52; user rule 2026-12-13: keep
   only the **capo-side** group when the header carries a capo →
   `CHORDS_CAPO_ONLY`, hymn 15).
-- **Key as printed** (kept verbatim incl. `ou` alternatives and the
-  `FA (E capo 1) (D capo 3) (C capo5)..` style run-on, hymn 18); the
-  **capo** of the *retained* group from the `KEY_CAPO` table
-  (draft → user approval → bake, 2026-12-13): 23 hymns capo'd.
-  Hymn 52's retained main group is the original key (Em) → capo None.
+- **Key: original key, capo hint stripped** (user rule 2026-12-14):
+  the source prints capo hints in the title line (`Amaj (G capo2)`,
+  `FA (E capo 1) (D capo 3) (C capo5)..`, …); the booklet prints the
+  original key WITHOUT the capo hint wherever the **CAPO line** prints
+  the number (the smaller capo is the correct one) — all 24 capo'd
+  hymns; printed source forms recorded in the `KEY_CAPO` comment.
+  Capo numbers from the `KEY_CAPO` table (draft → user approval →
+  bake, 2026-12-13); hymn 52's retained main group is the original
+  key (Em) → capo None.
+- **Bars → line indices: the window rule** (defect pass 2026-12-14 —
+  the old top-in-range test dropped the first line of every bar, the
+  hand-drawn strokes start 3–9 pt below the first line's top; "too
+  short" bars on hymns 5/6/8). There is NO one-line stroke in the
+  source (all 133 strokes ≥ 2 lines, min 20.8 pt), so the stroke
+  height fixes the line count: `n = round(h / pitch)`. The bar is the
+  run of `n` consecutive lyric lines whose text boxes overlap the
+  stroke the most (total box overlap) — anchors the window even when
+  the drawer started late / ended early (hymn 20: outer bar ends
+  exactly where the inner one starts at the next line's top). A bar
+  whose y range sits inside another bar's is the inner one
+  (`bars_in`). Verified from the rendered PDFs by a pixel run-scan
+  (12× = 864 dpi, column at x 47 / x 51, line midpoints): ink
+  iff the line index is in a bar range — 3008 samples, 0 failures.
 - **End mark `\uf059`** (Wingdings private-use, vertical stroke with a
   leafed top through a double rail — 49 source instances, one symbol
   across 4 sizes, verified by 30× crops): filtered from the lyrics and

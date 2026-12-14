@@ -247,16 +247,19 @@ musicians **59 pp**):
   x ≥ 100 = chord, x < 100 lyric; chord-only row within 3 pt binds to
   the previous line; a chord-only row *before* the first lyric is the
   key/capo line).
-- **Key/capo (user-approval gate 2026-13):** `key` = printed key
-  verbatim (incl. `ou` alternatives and hymn 18's run-on
-  `FA (E capo 1) (D capo 3) (C capo5)..`); `capo` = the retained
-  group's, from `KEY_CAPO` — **23 capo'd hymns** (2=2, 3=3, 5=3,
-  15=2, 16=3, 18=1, 26–29=2, 30=3, 33=2, 36=2, 37=2, 38=3, 39=3,
-  40=4, 41=3, 42=3, 43=4, 44=3, 46=2, 49=3, 50=2; 52=None — main Em
-  group kept). User corrections: 15 `D (or C Capo 2)`, 18 `FA (E
-  capo 1)`, 41–42 `(Em capo 3 ou 4)`. When the source prints a main +
-  parenthesized alternative group, the **capo-side group is kept**
-  (user rule; `CHORDS_KEEP_LEFT` otherwise, 5 hymns).
+- **Key/capo (user-approval gate 2026-13; capo strip 2026-14):**
+  `key` = the original key, **capo hint stripped** wherever the CAPO
+  line prints the number (user rule 2026-12-14: the smaller capo is
+  the correct one, it rides the CAPO line, not the title) — e.g.
+  `Amaj (G capo2)`→`Amaj`, `FA (E capo 1) (D capo 3) (C capo5)..`→
+  `FA`, 41–42 `Gm ou G#m (Em capo 3 ou 4)`→`Gm ou G#m`, 43 `Em capo 4
+  (=Am bemol)`→`Em (=Am bemol)`; printed source forms recorded in the
+  `KEY_CAPO` comment. `capo` = the retained group's, from `KEY_CAPO`
+  — **24 capo'd hymns** (2=2, 3=3, 5=3, 15=2, 16=3, 18=1, 26–29=2,
+  30=3, 33=2, 36=2, 37=2, 38=3, 39=3, 40=4, 41=3, 42=3, 43=4, 44=3,
+  46=2, 49=3, 50=2; 52=None — main Em group kept). When the source
+  prints a main + parenthesized alternative group, the **capo-side
+  group is kept** (user rule; `CHORDS_KEEP_LEFT` otherwise, 5 hymns).
 - **Anomalies (user decisions 2026-12-13):** hymn 8 `C  (only)` kept
   as printed; hymn 39 line 6 fixed to `O Divino Pai mandou`
   (`PT_FIX`); hymn 16's trailing `***` line **removed** (20 → 19
@@ -283,6 +286,38 @@ musicians **59 pp**):
   paired continuation spreads (p16/17, p42/43, p60/61), musicians on
   two pages at 16 pt (the 15 pt rung never triggered; hymn 52's 12
   lines fit one page).
+
+**Defect pass (2026-12-14, user: "look at the bars" + duplicate
+capo)** — re-rendered, converted, re-verified (commit `ed8055f`):
+
+- **Bars: window rule** — the old top-in-range hit test dropped the
+  FIRST line of every bar (the source's hand-drawn strokes start 3–9
+  pt below the first line's top — hymns 5/6/8 named, 43 hymns
+  affected; all 133 source strokes are ≥ 2 lines tall, min 20.8 pt,
+  so no real one-line bar exists). New rule in `parse_hymn`: the
+  stroke height fixes the line count `n = round(h/pitch)` and the bar
+  is the run of `n` consecutive lyric lines with maximum total box
+  overlap against the stroke (anchors even where the drawer started
+  late / ended early — hymn 20's outer bar ends exactly where the
+  inner one starts). 43 hymns changed bar ranges (start-extensions +
+  6 end-corrections where the stroke bottom sat in the next line's
+  descender zone), each mapped to its source stroke, no overlaps.
+  Proven from the rendered PDFs: pixel run-scan at 864 dpi (x 47
+  outer / x 51 inner columns, line midpoints) — 3008 samples, ink
+  iff the line is in a bar range, 0 failures, both booklets, EN sides
+  bar-free, continuation pages bar-free.
+- **Capo: stripped from the title keys** — user rule 2026-12-14 (the
+  smaller capo is correct; it rides the CAPO line, not the title):
+  the 24 capo'd hymns now print `Amaj`/`Gm`/`FA`/`Bm`/… with the
+  parenthetical capo hint gone (printed source forms in the
+  `KEY_CAPO` comment); the 24 CAPO lines and all capo numbers are
+  unchanged. Musicians PDF contains no "capo" text outside `CAPO n`.
+- **Re-verified suite (from the new PDFs):** 156/156 verse lines
+  text-identical (52 PT + 52 EN + 52 musicians); EN/PT y-lists
+  identical on every spread; 156 end marks centered (max 0.26 pt off
+  210.0); all 104 hymn first-lines at y = 30.26; no text below
+  y = 545; census unchanged (singers 116 / musicians 59 — the shorter
+  keys did not reflow any page).
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
