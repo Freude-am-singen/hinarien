@@ -465,6 +465,44 @@ def _balanced_split_k(lines, cap_first, cap_next, title_only, em_extra):
     return None
 
 
+def _copy_first_verse_bars(bars, lines, va, vb):
+    """Page-2 bar rule (user rule 2026-12-14): a hymn whose first
+    verse carries repeat bars is split — the first stanza's bars are
+    ALSO drawn on the first verse landing on the continuation page
+    (mirrors the page-2 chord rule: a split hymn must be playable /
+    singable from page 2). Only bars fully inside the first verse are
+    copied, shifted onto the chunk's first verse; verse lines that
+    already carry a bar are never doubled. Returns the extra ranges
+    in whole-unit (0-based) indices — merge them into the chunk's
+    remapped bars (see _chunk_bars, which subtracts the window start)."""
+    if not bars:
+        return []
+    f = 0
+    while f < len(lines) and not lines[f]:
+        f += 1
+    fend = f
+    while fend < len(lines) and lines[fend]:
+        fend += 1
+    j = va
+    while j < vb and not lines[j]:
+        j += 1
+    jend = j
+    while jend < vb and lines[jend]:
+        jend += 1
+    if j >= jend or (jend - j) != (fend - f):
+        return []  # chunk's first verse is not the same length
+    shift = j - f
+    covered = set()
+    for b in bars or ():
+        for i in range(max(b["start"], va), min(b["end"], vb - 1) + 1):
+            covered.add(i)
+    return [{"x": b["x"], "start": b["start"] + shift,
+             "end": b["end"] + shift}
+            for b in bars
+            if b["start"] >= f and b["end"] < fend
+            and not any(i in covered
+                        for i in range(b["start"] + shift,
+                                       b["end"] + shift + 1))]
 def _apply_page2_chords(lines, chords, va, vb):
     """Overlay the hymn's first-verse chords onto the first verse of the
     continuation chunk [va, vb) (see _page2_first_verse_chords)."""
@@ -1016,6 +1054,19 @@ def render_singers(master, path):
                         if side == "pt":
                             cbars = _chunk_bars(u.get("bars"), va, vb)
                             cbin = _chunk_bars(u.get("bars_in"), va, vb)
+                            if fixed and i == len(ch[side]) - 1:
+                                # page-2 bar rule (user rule 2026-12-14):
+                                # the first stanza's bars also ride the
+                                # first verse of the continuation page
+                                cbars += _chunk_bars(
+                                    _copy_first_verse_bars(
+                                        u.get("bars"), u[side], va, vb),
+                                    va, vb)
+                                cbin += _chunk_bars(
+                                    _copy_first_verse_bars(
+                                        u.get("bars_in"), u[side],
+                                        va, vb),
+                                    va, vb)
                         else:
                             cbars = _chunk_bars(u.get("bars_de"), va, vb)
                             cbin = None
@@ -1243,6 +1294,16 @@ def render_musicians(master, path):
                 if len(chunks) > 1:
                     cbars = _chunk_bars(bars, va, vb)
                     cbin = _chunk_bars(bars_in, va, vb)
+                    if fixed and i == len(chunks) - 1:
+                        # page-2 bar rule (user rule 2026-12-14): the
+                        # first stanza's bars also ride the first verse
+                        # of the continuation page
+                        cbars += _chunk_bars(
+                            _copy_first_verse_bars(bars, lines, va, vb),
+                            va, vb)
+                        cbin += _chunk_bars(
+                            _copy_first_verse_bars(bars_in, lines, va, vb),
+                            va, vb)
                 else:
                     cbars, cbin = bars, bars_in
                 first = add_page(doc, specs, first, bars=cbars, bars_in=cbin,
