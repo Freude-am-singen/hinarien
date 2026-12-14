@@ -697,6 +697,46 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
 
 ## 8. Verification workflow (no originals to diff for new books)
 
+- **Standing suite: `pipeline/scripts/verify_booklet.py`** (promoted
+  2026-12-14 from the per-book `tmp/` scratch scripts; the ad-hoc
+  patterns below are what it automates). Usage:
+  `python3 pipeline/scripts/verify_booklet.py
+  pipeline/data/<book>.master.json pipeline/out --pages S:M`.
+  Master-driven, reads only the rendered PDFs (never the renderer
+  code). Checks, per book:
+  1. **census** (page counts, `--pages`);
+  2. **text identity** — every master line (both booklet sides)
+     appears, in order, on the hymn's pages (ordered text walk);
+  3. **chord bold** (musicians) — every master chord is present,
+     right-aligned, and BOLD (the font-steal census, §6 item 9);
+  4. **EN/PT y-identity** (singers, **fixed books only** — legacy
+     reproductions may flow the two languages at different y's,
+     e.g. fluente hymn 50 / test-caminho hymn 24 where the DE title
+     wraps and the PT one does not);
+  5. **bar ink** — 864 dpi run-scan; fixed books: strict columns
+     outer x46-48 / inner x50-52 per master range (incl. the page-2
+     first-verse copy); legacy books: one band sample x44-54 (the
+     sources draw bars at their own x, e.g. cruzeiro hymn 36 at
+     49.6/50.0), a line that CLOSES a gapped adjacent range samples
+     at y0+2 instead of y0+8 (the 5 pt gap swallows the other on a
+     ~10 pt pitch);
+  6. **end marks** (book option `end_mark`): count + centering;
+  7. **title y** (fixed books): 30.26 ± 0.5;
+  8. **bottom margin**: no text below y0 = 545.
+  Page→hymn assignment: the renderer's own label construction
+  (stored labels / `N TITLE` / `N. TITLE` / sequential renumbering)
+  matched as a PREFIX of the page's leading bold title block (fixed
+  books wrap long titles; legacy title y's vary 53–72 pt, so no
+  absolute y works). A span is the RIGHT (chord) part iff it is the
+  line's trailing run of bold spans with x0 ≥ 100 — long legacy
+  lines cross x = 100 and split mid-word across font sizes (the
+  16 pt last char of a 9 pt shrunk line). **Negative-tested
+  2026-12-14:** a mutated master (one verse line, one chord, one bar
+  start) fails on exactly those three checks. Calibrated ground
+  truth, all PASS 2026-12-14: vos 116/59 · 240 chords · 2892 bar
+  samples · 156 marks; ausgewaelte 26/14 · 39 chords · 392 bars;
+  fluente 68/64 · 377 chords · 858 bars; test-caminho 6 pp singers;
+  cruzeiro 276/139 · 2173 chords · 4128 bars.
 - **Extract round-trip:** re-extract, diff the master; census must be
   stable (134 entries / 94 notes / 0 positional fallbacks for Cruzeiro).
 - **Page census:** every page of the rendered PDF must be accounted for —
@@ -737,14 +777,15 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
   harmless reflow, or the *known, user-approved* change set (e.g. the
   2026-12-11 bar-gap re-render of Fluente Luz: singers p22/24/26/50/52,
   musicians p4/11/12/13/41/43). Anything else is a regression.
-- **Pages conversion is deterministic per session, not across
-  sessions** (measured 2026-12-11): the same DOCX converted twice in a
-  row gives identical PDFs, but a conversion in a *later* session can
-  shift right-aligned chord x's by ~1–1.5 pt (font-width rounding). To
-  attribute a diff to code, compare **old-renderer vs new-renderer
-  output from the same session** — never a fresh render against last
-  session's on-disk PDFs. A DOCX-level diff (unzip, compare
-  `word/document.xml` runs) isolates renderer changes exactly,
+- **Pages conversion is NOT a stable function of its input**
+  (measured 2026-12-11, confirmed 2026-12-14 — §6 item 10): a
+  byte-identical DOCX (test-caminho, zero drawings) re-converted in a
+  later session moved its front title 180 pt; even same-session
+  pairs can differ (right-aligned chord x's ~1–1.5 pt, font-width
+  rounding). To attribute a diff to code, compare **old-renderer vs
+  new-renderer output from the same session** — never a fresh render
+  against last session's on-disk PDFs. A DOCX-level diff (unzip,
+  compare `word/document.xml` runs) isolates renderer changes exactly,
   independent of Pages.
 - **Manual page dumps** (`fitz` dict, y-sorted lines) are the reliable
   check; `get_text("text")` line order is not.

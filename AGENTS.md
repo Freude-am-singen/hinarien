@@ -48,6 +48,20 @@ can be proven from real sources — never what was assumed.**
 - `pipeline/out/` — rendered booklets (`.docx` editable source, `.pages`
   deliverable, `.pdf` reference) for every book: fluente-luz-universal,
   test-caminho, santo-cruzeiro, ausgewaelte-hymnen, vos-sois-baliza.
+  **Every artifact is part of the pipeline definition (user
+  2026-12-14)** — the standing suite below re-verifies all of them
+  against their masters; a failing book must be backfilled (re-
+  rendered/converted), not left stale.
+- `pipeline/scripts/verify_booklet.py` — **the standing verification
+  suite** (promoted 2026-12-14 from the `tmp/` scratch scripts; user
+  decision: the chord-bold census is part of it). Master-driven,
+  reads only the rendered PDFs: census, per-line text identity (both
+  sides), chord presence + **bold** (the font-steal census), EN/PT
+  y-identity (fixed books), 864 dpi bar ink (strict columns fixed /
+  band legacy), end marks, title y, bottom margin. Negative-tested
+  (a mutated master fails exactly its three checks). All 5 books
+  PASS 2026-12-14 (census 116:59 / 26:14 / 68:64 / 6 singers-only /
+  276:139). Mechanics + ground truth: `KNOWLEDGE.md` §8.
 - `pipeline/scripts/` — `extract_cruzeiro.py` (Cruzeiro source → master),
   `extract_sammelmappe.py` (Sammelmappe2/Ausgewählte Hymnen source →
   master; the German text lives in its `DE_TEXT` (verses) and
@@ -454,6 +468,12 @@ possible")** — re-rendered all 5 books, re-converted, re-verified
   justifies a re-promotion).
 
 ## ⚠️ Open todos (do in a later session, in this order)
+
+Framing (user 2026-12-14): the open booklets below (Cruzeiro fixed
+re-render, the proof-reads) are **few-shot teachings** for the
+pipeline — each one completed extends what the standing suite and
+the renderer are proven to handle, not just another deliverable.
+
 
 1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
    `"typography": "fixed"` to the Cruzeiro master's book options and
