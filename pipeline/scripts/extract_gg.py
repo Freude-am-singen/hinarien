@@ -16,8 +16,11 @@ Source model (all 30 pages probed 2026-12-13, span-level dumps):
   "41 – A Sempre Virgem Maria  Gm ou G#m"). Key forms seen:
   "G maj (a capela)", "Amaj (G capo2)", "Gm (Em capo3)", "FA (E capo 1)
   (D capo 3) (C capo5)..", "Gm ou G#m", "Cm (Am capo3)", ... — kept
-  VERBATIM on the title (user rule 2026-12-13); the CAPO line carries
-  the capo of the retained chord group (KEY_CAPO table, user-approved).
+  on the title, but the capo hint is STRIPPED wherever the CAPO line
+  prints the number (user rule 2026-12-14: the smaller capo is correct;
+  printed forms recorded in the KEY_CAPO comment); the CAPO line
+  carries the capo of the retained chord group (KEY_CAPO table,
+  user-approved).
 - Chord material: any span starting at x >= X_CHORD (100), or any span
   (even at x=36) whose text is a full chord ("Am / C" — block B prints
   some chords as separate spans in the text column). A lyric span may
@@ -122,18 +125,26 @@ CHORDS_CAPO_ONLY = {15}
 # + "(Gm / D7 / Gm)"; 52: "Em / B7 / Em" + "(capo 2 : Dm / A4 / Dm …".
 CHORDS_KEEP_LEFT = {26, 27, 30, 39, 52}
 
-# key/capo per hymn — user-approved 2026-12-13 (draft -> approval ->
-# bake, same workflow as the EN text): key = the original key exactly
-# as printed, except the three approved re-trims (15, 18, 41/42: the
-# capo hint IS the key of record); capo = the retained group's number
+# key/capo per hymn — user-approved 2026-12-13, capo strip approved
+# 2026-12-14 (draft -> approval -> bake, same workflow as the EN text).
+# key = the original key as printed, EXCEPT the capo hint is omitted
+# wherever a CAPO line prints the number (user rule 2026-12-14: the
+# smaller capo is the correct one, and it rides the CAPO line, not the
+# title). Printed source forms, for the record: 2 'Amaj (G capo2)',
+# 3/5 'Gm (…Em capo3)', 15 'D (or C Capo 2)', 16 'Cm (Am capo3)',
+# 18 'FA (E capo 1) (D capo 3) (C capo5)..', 26-29/33/46/50
+# 'Bm (=Am capo 2)', 30/44 'Cm (…Am capo 3)', 36 'Bm (Am capo2)',
+# 37 'F#m (Em capo2)', 38/39 'Gm (Em capo 3)', 40 'B (= G capo 4)',
+# 41/42 'Gm ou G#m (Em capo 3 ou 4)', 43 'Em capo 4 (=Am bemol)',
+# 49 'A# ( G capo 3)'. capo = the retained group's number
 # (None = the printed group is the original key's — incl. 52: main Em
 # group kept, the parenthesized "(capo 2 : …)" alternative dropped).
 KEY_CAPO = {
     1: ('G maj (a capela)', None),
-    2: ('Amaj (G capo2)', 2),
-    3: ('Gm ( Em capo3)', 3),
+    2: ('Amaj', 2),
+    3: ('Gm', 3),
     4: ('C Maj', None),
-    5: ('Gm (Em capo3)', 3),
+    5: ('Gm', 3),
     6: ('Am', None),
     7: ('Am', None),
     8: ('Am', None),
@@ -143,10 +154,10 @@ KEY_CAPO = {
     12: ('D', None),
     13: ('G', None),
     14: ('C', None),
-    15: ('D (or C Capo 2)', 2),
-    16: ('Cm (Am capo3)', 3),
+    15: ('D', 2),
+    16: ('Cm', 3),
     17: ('C', None),
-    18: ('FA (E capo 1)', 1),
+    18: ('FA', 1),
     19: ('C', None),
     20: ('C', None),
     21: ('C', None),
@@ -154,31 +165,31 @@ KEY_CAPO = {
     23: ('C', None),
     24: ('C', None),
     25: ('C', None),
-    26: ('Bm (=Am capo 2)', 2),
-    27: ('Bm (=Am capo 2)', 2),
-    28: ('Bm (=Am capo 2)', 2),
-    29: ('Bm (=Am capo 2)', 2),
-    30: ('Cm (=Am capo 3)', 3),
+    26: ('Bm', 2),
+    27: ('Bm', 2),
+    28: ('Bm', 2),
+    29: ('Bm', 2),
+    30: ('Cm', 3),
     31: ('C', None),
     32: ('C', None),
-    33: ('Bm (=Am capo 2)', 2),
+    33: ('Bm', 2),
     34: ('Dm', None),
     35: ('Am', None),
-    36: ('Bm (Am capo2)', 2),
-    37: ('F#m (Em capo2)', 2),
-    38: ('Gm (Em capo 3)', 3),
-    39: ('Gm (Em capo 3)', 3),
-    40: ('B (= G capo 4)', 4),
-    41: ('(Em capo 3 ou 4)', 3),
-    42: ('(Em capo 3 ou 4)', 3),
-    43: ('Em capo 4 (=Am bemol)', 4),
-    44: ('Cm (Am capo 3)', 3),
+    36: ('Bm', 2),
+    37: ('F#m', 2),
+    38: ('Gm', 3),
+    39: ('Gm', 3),
+    40: ('B', 4),
+    41: ('Gm ou G#m', 3),
+    42: ('Gm ou G#m', 3),
+    43: ('Em (=Am bemol)', 4),
+    44: ('Cm', 3),
     45: ('Am', None),
-    46: ('Bm (Am capo 2)', 2),
+    46: ('Bm', 2),
     47: ('G ou G#', None),
     48: ('C', None),
-    49: ('A# ( G capo 3)', 3),
-    50: ('Bm (Am capo 2)', 2),
+    49: ('A#', 3),
+    50: ('Bm', 2),
     51: ('Dm', None),
     52: ('Em', None),
 }
@@ -207,26 +218,30 @@ def page_spans(doc, pno):
                 if all(0xF000 <= ord(c) <= 0xF8FF for c in t):
                     continue
                 # the SPAN's x (a line object can start at x=36 and
-                # carry the key span at x=184 — the line x lies)
-                out.append((l["bbox"][1], s["bbox"][0], t, (bi, li, si)))
-    out.sort(key=lambda r: (r[0], r[1], r[3]))
+                # carry the key span at x=184 — the line x lies); the
+                # LINE's top and bottom (bars need the full box — the
+                # hand-drawn bars start 3-9 pt below line tops)
+                out.append((l["bbox"][1], l["bbox"][3], s["bbox"][0],
+                            t, (bi, li, si)))
+    out.sort(key=lambda r: (r[0], r[2], r[4]))
     return out
 
 
 def group_lines(spans, y_tol=Y_TOL):
     """Group spans into lines: spans closer than y_tol are one line.
-    Returns [{"y": y, "parts": [(x, text, idx), ...]}] with parts in
-    (x, idx) order."""
+    Returns [{"y": y, "y1": y1, "parts": [(x, text, idx), ...]}] with
+    parts in (x, idx) order; y/y1 = the line's text box."""
     out = []
-    for y, x, t, idx in spans:
+    for y, y1, x, t, idx in spans:
         if out and y - out[-1][0] <= y_tol:
             out[-1][1].append((x, t, idx))
+            out[-1][2] = max(out[-1][2], y1)
         else:
-            out.append([y, [(x, t, idx)]])
+            out.append([y, [(x, t, idx)], y1])
     lines = []
-    for y, parts in out:
+    for y, parts, y1 in out:
         parts.sort(key=lambda p: (p[0], p[2]))
-        lines.append({"y": y, "parts": parts})
+        lines.append({"y": y, "y1": y1, "parts": parts})
     return lines
 
 
@@ -355,7 +370,8 @@ def parse_hymn(lines, bars, qa, label=""):
         if not groups and set(text) <= set("*!"):
             qa.append(f"hymn {number}: lyric-column mark line "
                       f"{text!r} (MERGE decides)")
-        lyrics.append({"y": ln["y"], "text": text, "groups": groups})
+        lyrics.append({"y": ln["y"], "y1": ln["y1"],
+                       "text": text, "groups": groups})
     for y, groups, gtext in lone:
         best = min(lyrics, key=lambda l: abs(l["y"] - y))
         if abs(best["y"] - y) > 12:
@@ -373,26 +389,53 @@ def parse_hymn(lines, bars, qa, label=""):
     ys = [l["y"] for l in lyrics]
     gaps = sorted(b - a for a, b in zip(ys, ys[1:]))
     pitch = gaps[len(gaps) // 2] if gaps else 16.0
-    pt, pt_y, prev = [], [], None
+    pt, pt_y, pt_y1, prev = [], [], [], None
     for l in lyrics:
         if prev is not None and l["y"] - prev > 1.6 * pitch:
             pt.append("")
             pt_y.append(pt_y[-1])
+            pt_y1.append(pt_y1[-1])
         pt.append(l["text"])
         pt_y.append(l["y"])
+        pt_y1.append(l["y1"])
         prev = l["y"]
-    # bars -> line indices (line tops inside the bar's y range). A bar
-    # whose y range sits inside another bar's is the INNER one.
+    # bars -> line indices (window rule, user defect pass 2026-12-14).
+    # The hand-drawn strokes start 3-9 pt below the first line's top
+    # and end a few pt off the last line's bottom, so neither top-
+    # in-range (the old rule: dropped the first line of every bar —
+    # "too short" bars on hymns 5/6/8) nor box-overlap is right.
+    # There is NO one-line stroke in the source (min height 20.8 pt,
+    # all 133 strokes >= 2 lines), so the stroke's height fixes the
+    # line count: n = round(h / pitch + 0.5). The bar is the run of n
+    # consecutive lyric lines whose text boxes overlap the stroke the
+    # most (total overlap); that anchors the window even when the
+    # drawer started late and/or ended early (hymn 20: the outer bar
+    # ends where the inner one starts at the next line's top — a
+    # clean handoff the per-line tests can't see). A bar whose y
+    # range sits inside another bar's is the INNER one.
     out_bars, in_bars = [], []
     if bars:
-        pos = [(i, y) for i, y in enumerate(pt_y) if pt[i]]
+        pos = [(i, y, y1) for i, (y, y1) in
+               enumerate(zip(pt_y, pt_y1)) if pt[i]]
         for b in bars:
             inner = any(o is not b and
                         o["y0"] - BAR_TOL <= b["y0"]
                         and b["y1"] <= o["y1"] + BAR_TOL
                         for o in bars)
-            hits = [i for i, y in pos
-                    if b["y0"] - BAR_TOL <= y <= b["y1"] + BAR_TOL]
+            n = max(1, int(round((b["y1"] - b["y0"]) / pitch + 0.5)))
+            best_k, best_score = None, -1.0
+            for k in range(len(pos) - n + 1):
+                score = 0.0
+                for i, y, y1 in pos[k:k + n]:
+                    score += max(0.0, min(y1, b["y1"]) - max(y, b["y0"]))
+                if score > best_score:
+                    best_k, best_score = k, score
+            if best_score < 2.0:
+                qa.append(f"hymn {number}: bar at x{b['x']} "
+                          f"(y {b['y0']:.0f}-{b['y1']:.0f}) covers "
+                          f"no lines (best overlap {best_score:.1f})")
+                continue
+            hits = [i for i, y, y1 in pos[best_k:best_k + n]]
             if not hits:
                 qa.append(f"hymn {number}: bar at x{b['x']} "
                           f"(y {b['y0']:.0f}-{b['y1']:.0f}) covers "
