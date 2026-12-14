@@ -9,6 +9,31 @@ keep translated (DE/EN) pages aligned with the Portuguese pages for binding.
 
 ---
 
+## 0. Reproducing the pipeline from a fresh clone
+
+- **Platform: macOS with Apple Pages 15.4.** The extract → render
+  (DOCX) → verify chain is pure Python and platform-neutral, but the
+  final DOCX → `.pages`/PDF conversion (`pages_convert.py`) drives
+  Pages via AppleScript — on other platforms you stop at the DOCX
+  (and the standing suite's PDF checks, which read the converted
+  output). Big books (> ~60 pp) need the warm-app 600 s osascript
+  variant (`KNOWLEDGE.md` §6 item 8).
+- **Environment:** Python 3.12, `pip install -r requirements.txt`
+  (PyMuPDF, python-docx, lxml — pinned as verified 2026-12-14).
+- **Inputs are tracked:** source PDFs in `pipeline/data/sources/`
+  (+ `pipeline/data/GG.pdf`, the vos cover artwork), masters in
+  `pipeline/data/*.master.json`, POC evidence in
+  `pipeline/data/pocs/`. Nothing needs to be copied in.
+- **Full run, per book:** extract (scripts `extract_*.py`) →
+  `pipeline/data/<book>.master.json` → `render_booklets.py` →
+  `pages_convert.py` → `verify_booklet.py` (standing suite,
+  `KNOWLEDGE.md` §8). All 5 books PASS the suite 2026-12-14
+  (census 116:59 / 26:14 / 68:64 / 6 / 276:139).
+- **`pipeline/out/` is NOT tracked** (user decision 2026-12-14):
+  deliverables are regenerated locally after any change; re-verify
+  with the standing suite, because the Pages conversion is not a
+  stable function of its input (`KNOWLEDGE.md` §6 item 10).
+
 ## 1. File format findings (verified on Fluente Luz Universal)
 
 ### `.pages` files

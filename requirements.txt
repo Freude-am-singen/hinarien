@@ -1,0 +1,8 @@
+# Pipeline dependencies (Python 3.12; verified 2026-12-14)
+# Extract + render + verify: pip install -r requirements.txt
+# The DOCX -> .pages/PDF conversion (pages_convert.py) additionally
+# requires macOS with Apple Pages 15.4 installed — no pip package
+# covers that step (KNOWLEDGE.md §6).
+PyMuPDF==1.27.2.3
+python-docx==1.2.0
+lxml==6.0.0
