@@ -282,11 +282,12 @@ musicians **59 pp**):
   8/8 committed booklets re-render byte-identical (docPr-
   normalized).
 - **Overflow hymns** (singers paired flow, musicians two-page cap):
-  **5 (33 lines), 17 (27), 25 (23 incl. 3 blanks)** — singers on
-  paired continuation spreads (p16/17, p42/43, p60/61), musicians on
-  two pages at 16 pt (the 15 pt rung never triggered; hymn 52's 12
-  lines fit one page). Since the even split (2026-12-14 pass, below):
-  5 → 15+18 lines (12+16 verse lines, page 2 starts "São nove horas
+  **5 (34 lines after the stanza-blank restore), 17 (27), 25 (23
+  incl. 3 blanks)** — singers on paired continuation spreads
+  (p16/17, p42/43, p60/61), musicians on two pages at 16 pt (the
+  15 pt rung never triggered; hymn 52's 12 lines fit one page).
+  Since the even split + stanza blank (2026-12-14 passes, below):
+  5 → 15+19 lines (12+16 verse lines, page 2 starts "São nove horas
   do dia"), 17 → 14+13 (12+12, page 2 starts "Tem a sempre Virgem
   Maria"), 25 → 12+11 (10+10, page 2 starts "O meu divino Pai");
   census unchanged (116/59).
@@ -340,7 +341,9 @@ re-rendered, converted, re-verified (commit `9dc1b20`):
   lines, p2 starts "São nove horas do dia"), hymn 17 → 14+13 (12+12,
   p2 "Tem a sempre Virgem Maria"), hymn 25 → 12+11 (10+10, p2 "O
   meu divino Pai") — musicians pp8/9, 21/22, 30/31; singers
-  pp14/15+16/17, 40/41+42/43, 58/59+60/61.
+  pp14/15+16/17, 40/41+42/43, 58/59+60/61. (Hymn 5's page 1 later
+  gained the restored dez/onze stanza blank → 15+19 lines, next
+  pass; the 12+16 text-line split is unchanged.)
 - **Page-2 first-verse chords (musicians only)**: the source writes
   chords on the first verse only, so the first verse landing on page
   2 carries the first verse's chord sequence **1:1**
@@ -360,6 +363,50 @@ re-rendered, converted, re-verified (commit `9dc1b20`):
   y = 545; census 116/59 unchanged. **Regression: the 8 other
   committed booklets re-render text-identical** (their code paths —
   legacy books, single-page hymns — are untouched by the new rules).
+
+**Page-2 bars + hymn-5 stanza blank (2026-12-14, user: the first
+stanza's bars also go on the first verse of page 2; hymn 5's dez/
+onze stanzas must be separated)** — re-rendered, converted,
+re-verified (commits `74abfb7` + `8d3818b`):
+
+- **Page-2 first-verse bars (both booklets, PT side only)** — user
+  rule 2026-12-14 (mirrors the page-2 chord rule: a split hymn must
+  be singable/playable from page 2): a hymn whose first verse carries
+  repeat bars ALSO draws them on the first verse landing on the
+  continuation page. `_copy_first_verse_bars` copies only bars fully
+  inside the first verse, shifted 1:1 onto the chunk's first verse
+  (same length required); verse lines that already carry a bar are
+  never doubled; the 5 pt gap rule is recomputed on the merged list.
+  Woven into both chunk loops (singers PT continuation page +
+  musicians page 2; the EN side is never inked). Measured at 864 dpi:
+  hymn 5 p17 (singers PT) / p9 (musicians) lines 16–19, hymn 17
+  p43/p22 lines 15–20, hymn 25 p61/p31 lines 13–17 — all inked at
+  x 46–48, control lines on the same pages bar-free, EN pages at the
+  same y's bar-free.
+- **Hymn 5 stanza blank restored** — the source continues hymn 5
+  across its p2/p3 page break WITHOUT the stanza gap (p2 ends the dez
+  stanza, p3 opens the onze stanza), so the two 4-line stanzas were
+  ingested clumped as one 8-line stanza. User rule 2026-12-14: **the
+  first verse's line count defines the hymn's stanza structure —
+  mostly** (a longer stanza straddling a source page break is an
+  artifact; occasional exceptions exist and stay as printed).
+  Curation table `STANZA_BLANKS = {5: [24]}` in `extract_gg.py`
+  inserts the blank (mirrored into EN at the same line-paired index;
+  the musicians lines mirror it from PT) — hymn 5 is now 34 lines
+  (28 verse + 6 blanks). All 52 hymns scanned: hymn 5 is the only
+  artifact; the other first-verse deviations are genuine,
+  page-verified in the source (gaps 27.8–28.4 pt between the
+  stanzas), and stay as printed: 8 [6,4,4], 10 [4,4,5], 15 [8,5,5],
+  20 [6,4,4,4], 24 [6,4,4,4].
+- **Master diff:** exactly hymn 5's three line lists (33 → 34 lines),
+  everything else byte-equal. **Verified from the rendered PDFs:**
+  156/156 verse lines master-identical; EN/PT y-lists identical
+  every spread; hymn 5's p2 now shows the dez/onze blank (musicians
+  p9 gaps 34.2/36.0/36.0 pt vs ≈17 intra-stanza); bar ink (incl. the
+  page-2 copies) 0 failures both booklets; end marks 104+52
+  centered; all titles y = 30.26 ± 0.5; no text below y = 545;
+  census 116/59 unchanged. **Regression: the 8 other committed
+  booklets re-render text-identical.**
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -593,7 +640,19 @@ human-proofread**. Before any print run, review:
   as equally as possible at a verse boundary (page 2 starts at a
   verse, never a stanza blank; EN/PT break at the same line), and in
   the musicians booklet the first verse of page 2 carries the hymn's
-  first-verse chords 1:1 (rest of page 2 chord-free).
+  first-verse chords 1:1 (rest of page 2 chord-free), **and both
+  booklets** carry the first-verse repeat bars onto the first verse
+  of page 2 (PT side only, `_copy_first_verse_bars` — a split hymn
+  must be singable/playable from page 2; bars fully inside the first
+  verse are copied 1:1, never doubled).
+- **Stanza structure from the first verse** (user rule 2026-12-14,
+  Vós sois baliza): the first verse's line count is the template for
+  the hymn's stanzas — *mostly*. A stanza longer than the first's
+  that straddles a source page break is an artifact (the source
+  continues across the break without the stanza gap) and the blank
+  is restored via the extractor's `STANZA_BLANKS` table (hymn 5
+  dez/onze); genuine structural exceptions stay as printed (scanned
+  2026-12-14: 8 [6,4,4], 10 [4,4,5], 15 [8,5,5], 20/24 [6,4,4,4]).
 - **TOC entries shrink to fit the page**: entry size = largest of
   16…7 pt that fits one page; heading per out-language
   (INHALTSVERZEICHNIS / CONTENTS / ÍNDICE).

@@ -181,7 +181,9 @@ A5 page even at 9 pt; it must flow.
   baliza: hymn 5 → 15+18 lines (12+16 verse lines, page 2 starts
   "São nove horas do dia"), hymn 17 → 14+13 (12+12), hymn 25 →
   12+11 (10+10, page 2 starts "O meu divino Pai"); page counts
-  unchanged (116/59).
+  unchanged (116/59). (Hymn 5's page 1 later gained the restored
+  dez/onze stanza blank → 15+19 lines, next section; the 12+16
+  verse-line split is unchanged.)
 - **Page-2 first-verse chords** (user rule 2026-12-14, musicians):
   the source writes chords on the hymn's **first verse only**, but a
   split hymn must be playable from page 2 — so the first verse
@@ -191,6 +193,43 @@ A5 page even at 9 pt; it must flow.
   as in the source. Measured in Vós sois baliza hymn 25 p31:
   C / C! / Am / E / Am / Em / G7 / C; the "As pétalas desta flor"
   verse is chord-free.
+- **Page-2 first-verse bars** (user rule 2026-12-14, both booklets,
+  PT side only): the same rationale as the chord rule — a split hymn
+  must be singable from page 2, and the source marks the first stanza
+  with repeat bars. `_copy_first_verse_bars(bars, lines, va, vb)`
+  returns the hymn's bar ranges that lie **fully inside the first
+  verse**, shifted 1:1 onto the continuation chunk's first verse (the
+  two verses must be the same length, else nothing is copied); the
+  extra ranges come back in whole-unit indices and are merged into the
+  chunk's bars through `_chunk_bars` (which subtracts the window
+  start) — the 5 pt gap rule (`_gapped_ends`) is then recomputed on
+  the merged list, so a gap only renders where both adjacent bars
+  share the page. Lines the chunk already carries a bar on are never
+  doubled. Wired into both chunk loops, final chunk only, `fixed`
+  books only; the out-language side is never inked. Measured at 864
+  dpi in Vós sois baliza (all three split hymns, both booklets,
+  control lines bar-free, EN pages bar-free at the same y's): hymn 5
+  singers PT p17 / musicians p9, lines 16–19; hymn 17 p43/p22, lines
+  15–20; hymn 25 p61/p31, lines 13–17.
+- **Stanza structure from the first verse** (user rule 2026-12-14,
+  Vós sois baliza): the first verse's line count is the template for
+  the hymn's stanza structure — *mostly*, with occasional exceptions
+  that stay as printed. The source continues a hymn across its page
+  breaks **without the stanza gap**, so a stanza straddling a page
+  break can be two clumped stanzas. Hymn 5: the dez stanza ends at
+  the foot of source p2, the onze stanza opens p3 (gap 16.6 pt = a
+  normal line gap, not the ≈28 pt stanza gap) — the two 4-line
+  stanzas were ingested as one 8-line stanza. `STANZA_BLANKS` in
+  `extract_gg.py` (hymn → 0-based line index before which the blank
+  goes) restores the blank, mirrored into the out-language list at
+  the same line-paired index; the musicians lines mirror it from PT.
+  All 52 hymns were scanned 2026-12-14 against the first-verse rule:
+  hymn 5 is the only artifact; the genuine exceptions are 8 [6,4,4],
+  10 [4,4,5], 15 [8,5,5], 20 [6,4,4,4], 24 [6,4,4,4] (each
+  page-verified in the source with real 27.8–28.4 pt stanza gaps).
+  Hymn 5 became 34 lines (28 verse + 6 blanks); the even split's
+  verse-line count (12+16) and the page census (116/59) are
+  unchanged — the blank rides on page 1 (total 15+19 lines).
 - **Verses never wrap — shrink instead** (user 2026-12-13): a verse
   line wider than `AVAIL_W` at 16 pt shrinks in 0.5 pt steps
   (`fit_line_size`, chords travel with the line) rather than wrapping
@@ -727,10 +766,12 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
   identical on every spread, 24 CAPO lines match the master, cover
   0.000 % pixel diff, 8/8 other booklets regression-identical).
   **2026-12-14 passes** (full logs in `AGENTS.md`): the bar window
-  rule + capo strip (defect pass), and the even two-page split +
-  page-2 first-verse chords (hymns 5/17/25 now 15+18 / 14+13 /
-  12+11 lines, verified from the re-rendered PDFs; the 8 other
-  booklets re-render text-identical). **Open:** proof-read both booklets (the EN translation is mine —
+  rule + capo strip (defect pass), the even two-page split + page-2
+  first-verse chords, and the page-2 first-verse bars + hymn 5
+  stanza-blank restore (hymns 5/17/25 now 15+19 / 14+13 / 12+11
+  lines; hymn 5 = 34 lines; the first-verse bars inked on the
+  continuation page 1, verified from the re-rendered PDFs; the 8
+  other booklets re-render text-identical). **Open:** proof-read both booklets (the EN translation is mine —
   checklist in `AGENTS.md`), musicians booklet review with the user,
   physical test print.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
