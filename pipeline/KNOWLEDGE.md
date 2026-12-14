@@ -801,7 +801,11 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
   stanza-blank restore (hymns 5/17/25 now 15+19 / 14+13 / 12+11
   lines; hymn 5 = 34 lines; the first-verse bars inked on the
   continuation page 1, verified from the re-rendered PDFs; the 8
-  other booklets re-render text-identical). **Open:** proof-read both booklets (the EN translation is mine —
+  other booklets re-render text-identical). **2026-12-14 chord-bold
+  pass:** the Pages font-steal fix (above, §3/§6) re-rendered +
+  re-converted all 5 books — 0 non-bold chord spans in every
+  musicians booklet (was 24 here, 6/37/9 in the legacy books).
+  **Open:** proof-read both booklets (the EN translation is mine —
   checklist in `AGENTS.md`), musicians booklet review with the user,
   physical test print.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
