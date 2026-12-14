@@ -285,7 +285,11 @@ musicians **59 pp**):
   **5 (33 lines), 17 (27), 25 (23 incl. 3 blanks)** — singers on
   paired continuation spreads (p16/17, p42/43, p60/61), musicians on
   two pages at 16 pt (the 15 pt rung never triggered; hymn 52's 12
-  lines fit one page).
+  lines fit one page). Since the even split (2026-12-14 pass, below):
+  5 → 15+18 lines (12+16 verse lines, page 2 starts "São nove horas
+  do dia"), 17 → 14+13 (12+12, page 2 starts "Tem a sempre Virgem
+  Maria"), 25 → 12+11 (10+10, page 2 starts "O meu divino Pai");
+  census unchanged (116/59).
 
 **Defect pass (2026-12-14, user: "look at the bars" + duplicate
 capo)** — re-rendered, converted, re-verified (commit `ed8055f`):
@@ -318,6 +322,44 @@ capo)** — re-rendered, converted, re-verified (commit `ed8055f`):
   210.0); all 104 hymn first-lines at y = 30.26; no text below
   y = 545; census unchanged (singers 116 / musicians 59 — the shorter
   keys did not reflow any page).
+
+**Even-split pass (2026-12-14, user: two-page hymns divide the verses
+equally; musicians page 2 gets the first verse's chords 1:1)** —
+re-rendered, converted, re-verified (commit `9dc1b20`):
+
+- **Even two-page split, all fixed-book hymns that overflow** (user
+  rule 2026-12-14, scope confirmed: all two-page hymns, not just the
+  lone-line case): the fill-first split (19+1, 19+5, 19+9) is
+  replaced by an even division of the VERSE lines — `_balanced_split_k`
+  picks the verse boundary (page 2 starts at the first line of a
+  verse; the separating stanza blank rides at the foot of page 1)
+  closest to a 50/50 verse-line count; if none fits both pages'
+  capacities, the fill-first split is kept. Singers: EN and PT must
+  break at the same line (adopted only when they agree and the line
+  is a verse on both). Measured: hymn 5 → 15+18 lines (12+16 verse
+  lines, p2 starts "São nove horas do dia"), hymn 17 → 14+13 (12+12,
+  p2 "Tem a sempre Virgem Maria"), hymn 25 → 12+11 (10+10, p2 "O
+  meu divino Pai") — musicians pp8/9, 21/22, 30/31; singers
+  pp14/15+16/17, 40/41+42/43, 58/59+60/61.
+- **Page-2 first-verse chords (musicians only)**: the source writes
+  chords on the first verse only, so the first verse landing on page
+  2 carries the first verse's chord sequence **1:1**
+  (`_apply_page2_chords`, fills only chord-free lines); the rest of
+  page 2 stays chord-free. Hymn 25 p31 (user-confirmed mapping):
+  "O meu divino Pai"→C, "Foi quem Lhe acompanhou"→C!, "E aqui Lhe
+  colocou,"→Am / E, "E aqui Lhe colocou"→Am / Em, "Como Mestre
+  ensinador."→G7 / C; hymns 5/17 page 2 first verse: Em/D/Em/C-D7-G
+  and C/Am-C/Am-G/Am-G/Am-G/F-C.
+- **Verified from the rendered PDFs:** 156/156 verse lines
+  text-identical (12.5–16.6 pt filter — the no-wrap shrinks count);
+  EN/PT y-lists identical on every spread; bar ink 2892
+  line-samples (864 dpi, x 46–48 outer / 50–52 inner, master-line
+  index → line y map, blanks walked) 0 failures — bars stay on page
+  1, continuation pages bar-free; end marks 104+52 centered (max
+  0.26 pt off 210.0); all titles y = 30.26 ± 0.5; no text below
+  y = 545; census 116/59 unchanged. **Regression: the 8 other
+  committed booklets re-render text-identical** (their code paths —
+  legacy books, single-page hymns — are untouched by the new rules).
 
 ## ⚠️ Open todos (do in a later session, in this order)
 
@@ -546,7 +588,12 @@ human-proofread**. Before any print run, review:
   always; an overfull unit **flows** onto paired continuation spreads
   (out-language left / PT right, headerless). Musicians — **never a
   third page**: 16 pt on 1–2 pages, 15 pt only to make two pages work.
-  Legacy books keep their shrink behavior.
+  Legacy books keep their shrink behavior. A two-page split is the
+  **even verse split** (user rule 2026-12-14): verse lines divided
+  as equally as possible at a verse boundary (page 2 starts at a
+  verse, never a stanza blank; EN/PT break at the same line), and in
+  the musicians booklet the first verse of page 2 carries the hymn's
+  first-verse chords 1:1 (rest of page 2 chord-free).
 - **TOC entries shrink to fit the page**: entry size = largest of
   16…7 pt that fits one page; heading per out-language
   (INHALTSVERZEICHNIS / CONTENTS / ÍNDICE).

@@ -165,6 +165,32 @@ A5 page even at 9 pt; it must flow.
   overfull unit flows onto paired continuation spreads (Vós sois
   baliza hymns 5/17/25, measured). Legacy books keep
   `fit_page_size`/`MIN_PAGE` shrink verbatim.
+- **Even two-page split** (user rule 2026-12-14): a fixed-book hymn
+  that overflows onto a second page divides its verse lines **as
+  equally as possible** between the two pages instead of filling page
+  1 to capacity (`_balanced_split_k`; the fill-first split stranded
+  the tail — Vós sois baliza hymn 25 was 19+1). The split lands on a
+  **verse boundary** (page 2 starts at the first line of a verse —
+  never mid-verse, so the page-2 chord rule's 1:1 mapping stays
+  intact, and never on a stanza blank, which rides at the foot of
+  page 1); among the boundaries, the one closest to a 50/50
+  verse-line count wins (ties: closest total-line count). Singers:
+  both sides of the spread break at the **same** line (adopted only
+  when the per-side choices agree and the line is a verse on both
+  sides — the EN/PT lists mirror each other). Measured in Vós sois
+  baliza: hymn 5 → 15+18 lines (12+16 verse lines, page 2 starts
+  "São nove horas do dia"), hymn 17 → 14+13 (12+12), hymn 25 →
+  12+11 (10+10, page 2 starts "O meu divino Pai"); page counts
+  unchanged (116/59).
+- **Page-2 first-verse chords** (user rule 2026-12-14, musicians):
+  the source writes chords on the hymn's **first verse only**, but a
+  split hymn must be playable from page 2 — so the first verse
+  landing on the continuation page carries the first verse's chords,
+  **line for line** (`_apply_page2_chords`, only fills lines that
+  carry no chord of their own); the rest of page 2 stays chord-free,
+  as in the source. Measured in Vós sois baliza hymn 25 p31:
+  C / C! / Am / E / Am / Em / G7 / C; the "As pétalas desta flor"
+  verse is chord-free.
 - **Verses never wrap — shrink instead** (user 2026-12-13): a verse
   line wider than `AVAIL_W` at 16 pt shrinks in 0.5 pt steps
   (`fit_line_size`, chords travel with the line) rather than wrapping
@@ -333,10 +359,13 @@ insert a compensating blank before each section (changes the committed
   musicians hymn never flips to a third page — 16 pt on 1 page when it
   fits, 16 pt on 2 pages (second page headerless, the hymn-page 27 pt
   top spacer, bars remapped) when not, else **15 pt on 2 pages**
-  (the 15 pt rung exists only to make two pages work). Legacy
-  musicians keep the shrink-to-one-page behavior. Vós sois baliza:
-  hymns 5/17/25 take the 2-page rung at 16 pt; the 15 pt rung never
-  triggered (measured).
+  (the 15 pt rung exists only to make two pages work). The 2-page
+  split is the **even verse split** (user 2026-12-14, above), not a
+  fill of page 1, and the page-2 first verse carries the first
+  verse's chords (above). Legacy musicians keep the
+  shrink-to-one-page behavior. Vós sois baliza: hymns 5/17/25 take
+  the 2-page rung at 16 pt; the 15 pt rung never triggered
+  (measured).
 
 **Repeat bars (both books):** a vertical 2 pt black bar left of the marked
 lines means *sing those lines again* (bar over a verse = whole verse; part
@@ -697,7 +726,11 @@ B = pp. 10–14, with small textual variants). Transferable mechanics:
   (census, 0 missing lines, all 156 marks centered, EN/PT y-lists
   identical on every spread, 24 CAPO lines match the master, cover
   0.000 % pixel diff, 8/8 other booklets regression-identical).
-  **Open:** proof-read both booklets (the EN translation is mine —
+  **2026-12-14 passes** (full logs in `AGENTS.md`): the bar window
+  rule + capo strip (defect pass), and the even two-page split +
+  page-2 first-verse chords (hymns 5/17/25 now 15+18 / 14+13 /
+  12+11 lines, verified from the re-rendered PDFs; the 8 other
+  booklets re-render text-identical). **Open:** proof-read both booklets (the EN translation is mine —
   checklist in `AGENTS.md`), musicians booklet review with the user,
   physical test print.
 - **M3 translation:** prompt direction agreed (line-for-line contract,
