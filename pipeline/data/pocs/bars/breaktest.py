@@ -46,5 +46,5 @@ tiny(doc)                      # plain paragraph between table and next page bre
 header(doc, "PAGE2", True)     # page break AFTER a table+paragraph
 table(doc, 6)
 tiny(doc)                       # trailing paragraph at end of body
-doc.save("tmp/bars/breaktest.docx")
+doc.save("pipeline/data/pocs/bars/breaktest.docx")
 print("saved")

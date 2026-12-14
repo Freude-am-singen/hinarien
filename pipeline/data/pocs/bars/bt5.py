@@ -39,5 +39,5 @@ tiny(doc)
 tiny(doc, brk=True)       # page 2
 table(doc, 6, "P2")
 tiny(doc)
-doc.save("tmp/bars/bt5.docx")
+doc.save("pipeline/data/pocs/bars/bt5.docx")
 print("saved")

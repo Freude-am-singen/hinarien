@@ -4,7 +4,7 @@ from docx.shared import Pt, Mm
 
 # bar PNG: 3 px wide, 36 px tall, black  (1.5pt x 18pt at 96dpi)
 from PIL import Image
-Image.new("RGBA", (3, 36), (0, 0, 0, 255)).save("tmp/bars/bar3.png")
+Image.new("RGBA", (3, 36), (0, 0, 0, 255)).save("pipeline/data/pocs/bars/bar3.png")
 
 EMU_PT = 12700
 
@@ -37,7 +37,7 @@ import copy
 # add the image part once
 p0 = doc.add_paragraph()
 r = p0.add_run()
-r.add_picture("tmp/bars/bar3.png", width=Pt(1.5), height=Pt(18))
+r.add_picture("pipeline/data/pocs/bars/bar3.png", width=Pt(1.5), height=Pt(18))
 blip = r._r.xpath('.//a:blip')[0]
 rid = blip.attrib['{http://schemas.openxmlformats.org/officeDocument/2006/relationships}embed']
 # remove the inline picture (we will use anchors)
@@ -51,5 +51,5 @@ for i in range(4):
     if i < 3:
         run = parse_xml(ANCHOR.format(x=int(53*EMU_PT), cx=cx, cy=cy, rid=rid))
         p._p.append(run)
-doc.save("tmp/bars/floattest.docx")
+doc.save("pipeline/data/pocs/bars/floattest.docx")
 print("saved", "rid:", rid)

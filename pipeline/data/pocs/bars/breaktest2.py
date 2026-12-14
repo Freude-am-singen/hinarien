@@ -46,5 +46,5 @@ normline(doc, "PAGE2", brk=True)  # page break
 header(doc, "PAGE2hdr")
 table(doc, 6)
 normline(doc, "trail2")
-doc.save("tmp/bars/breaktest2.docx")
+doc.save("pipeline/data/pocs/bars/breaktest2.docx")
 print("saved")

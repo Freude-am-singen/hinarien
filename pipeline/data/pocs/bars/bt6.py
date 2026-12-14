@@ -45,5 +45,5 @@ elif variant == "after-two-paragraphs":
     line(doc, "B")
     table(doc, 4)
     line(doc, "B2")
-doc.save(f"tmp/bars/bt6_{variant}.docx")
+doc.save(f"pipeline/data/pocs/bars/bt6_{variant}.docx")
 print("saved", variant)

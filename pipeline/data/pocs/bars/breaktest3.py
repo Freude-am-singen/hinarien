@@ -55,5 +55,5 @@ else:  # twopages-narrow
     normline(doc, "C", brk=True)
     table(doc, 6, wcolb=5000)
     normline(doc, "D")
-doc.save(f"tmp/bars/bt3_{which}.docx")
+doc.save(f"pipeline/data/pocs/bars/bt3_{which}.docx")
 print("saved", which)
