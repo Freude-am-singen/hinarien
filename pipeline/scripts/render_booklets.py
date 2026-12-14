@@ -431,6 +431,64 @@ def _chunk_split(n_lines, cap_first, cap_next):
     return out or [(0, 0)]
 
 
+def _balanced_split_k(lines, cap_first, cap_next, title_only, em_extra):
+    """Even two-page split (user rule 2026-12-14): a hymn that overflows
+    onto a second page divides the VERSE lines as equally as possible
+    between the two pages — the fill-first split stranded the tail
+    (Vós sois baliza hymn 25: 19+1; hymn 17: 19+5; hymn 5: 19+9).
+    The split lands on a VERSE boundary (page 2 starts at the first
+    line of a verse — never mid-verse, so the page-2 chord rule's
+    1:1 mapping stays intact, and never on a stanza blank, which
+    rides at the foot of page 1). Among the verse boundaries, the one
+    closest to a 50/50 verse-line count wins (ties: the closest
+    total-line count). Returns the 0-based line index where page 2
+    starts, or None (keep the fill-first split)."""
+    L = len(lines)
+    vpos = [i for i, t in enumerate(lines) if t]
+    V = len(vpos)
+    if V < 2:
+        return None
+    t = 1 if title_only else 0
+    # verse starts: line 0 and any verse line preceded by a blank
+    starts = [i for i in vpos if i == 0 or not lines[i - 1]]
+    scored = []
+    for k in starts[1:]:
+        left = sum(1 for i in vpos if i < k)
+        if left == 0 or left == V:
+            continue
+        scored.append((abs(left - (V - left)),
+                       abs((k + t) - (L - k + em_extra)), k))
+    scored.sort()
+    for _, _, k in scored:
+        if k + t <= cap_first and L - k + em_extra <= cap_next:
+            return k
+    return None
+
+
+def _apply_page2_chords(lines, chords, va, vb):
+    """Overlay the hymn's first-verse chords onto the first verse of the
+    continuation chunk [va, vb) (see _page2_first_verse_chords)."""
+    win = list(chords)
+    j = va
+    while j < vb and not lines[j]:
+        j += 1
+    end = j
+    while end < vb and lines[end]:
+        end += 1
+    if j >= end or any(win[j:end]):
+        return win
+    f, fend = 0, 0
+    while f < len(lines) and not lines[f]:
+        f += 1
+    fend = f
+    while fend < len(lines) and lines[fend]:
+        fend += 1
+    for q in range(min(end - j, fend - f)):
+        if chords[f + q]:
+            win[j + q] = chords[f + q]
+    return win
+
+
 def _chunk_window(a, b, n, title_only, end_mark_here):
     """Map a slot window [a, b) (out of n slots) to its real-line window.
 
@@ -855,13 +913,39 @@ def render_singers(master, path):
             # committed output is untouched).
             cont_top = 27 * PITCH if front else 0
             cap_next = int((AVAIL_H - FIT_SAFETY - cont_top) // pitch)
+            cap1 = {side: int((AVAIL_H - FIT_SAFETY - hdr[side]) // pitch)
+                    for side in ("de", "pt")}
             ch = {
                 side: _chunk_split(len(u[side]) + (1 if title_only[side]
                                                    else 0) + em_extra,
-                                   int((AVAIL_H - FIT_SAFETY - hdr[side])
-                                       // pitch),
-                                   cap_next)
+                                   cap1[side], cap_next)
                 for side in ("de", "pt")}
+            if fixed and any(len(ch[side]) == 2 for side in ("de", "pt")):
+                # even two-page split (user rule 2026-12-14): both sides
+                # must break at the SAME line to keep the spread
+                # line-aligned; the EN/PT lists mirror each other (same
+                # length, same stanza blanks), so the split point is
+                # computed per side and adopted only if they agree and
+                # the line is a verse on both sides.
+                twos = [side for side in ("de", "pt") if len(ch[side]) == 2]
+                k = None
+                for side in twos:
+                    kk = _balanced_split_k(u[side],
+                                           min(cap1[s] for s in twos),
+                                           cap_next, bool(title_only[side]),
+                                           em_extra)
+                    if k is None:
+                        k = kk
+                    elif kk != k:
+                        k = None
+                if k is not None and all(
+                        len(u[side]) > k and u[side][k]
+                        for side in ("de", "pt")):
+                    for side in twos:
+                        t = 1 if title_only[side] else 0
+                        L = len(u[side])
+                        ch[side] = [(0, k + t),
+                                    (k + t, L + t + em_extra)]
             n_spreads = max(len(ch["de"]), len(ch["pt"]))
             if n_spreads == 1:
                 # single spread — the original path, unchanged
@@ -1111,6 +1195,17 @@ def render_musicians(master, path):
                 else:
                     base = fit_page_size(n, hdr, min_page=min_page)
                     chunks = [(0, n)]
+                if len(chunks) == 2:
+                    # even two-page split (user rule 2026-12-14)
+                    k = _balanced_split_k(lines,
+                                          cf16 if base == BASE_SIZE
+                                          else cf15,
+                                          cn16 if base == BASE_SIZE
+                                          else cn15,
+                                          bool(title_only), em_extra)
+                    if k is not None:
+                        t = 1 if title_only else 0
+                        chunks = [(0, k + t), (k + t, n)]
             else:
                 base = fit_page_size(n, hdr, min_page=min_page)
                 chunks = [(0, n)]
@@ -1132,8 +1227,14 @@ def render_musicians(master, path):
                     # pageBreakBefore pages from the top of the page —
                     # see the singers flow branch, POC-verified 2026-12-13)
                     specs.append({"text": "", "size": 27})
-                specs.extend(verse_specs(chunk_lines, chords[va:vb], base,
-                                         fixed=fixed))
+                chord_win = chords
+                if fixed and len(chunks) > 1 and i == len(chunks) - 1:
+                    # page-2 chord rule (user rule 2026-12-14): the first
+                    # verse landing on the continuation page carries the
+                    # hymn's first-verse chords, line for line
+                    chord_win = _apply_page2_chords(lines, chords, va, vb)
+                specs.extend(verse_specs(chunk_lines, chord_win[va:vb],
+                                         base, fixed=fixed))
                 # the end mark rides the last chunk of the hymn
                 em_here = bool(end_mark and i == len(chunks) - 1)
                 if em_here:
