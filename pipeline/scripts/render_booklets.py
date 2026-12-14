@@ -589,13 +589,26 @@ def _bar_image(doc, p, x, height_pt, name="bar"):
     an *anchored* drawingml image survives the DOCX import at a fixed
     page-relative x, anchored to the paragraph's top (POC:
     tmp/bars/floattest — text stays at x=54, bar at 51.5-53.5).
+
+    FONT-STEAL RULE (POCs tmp/pocbold/, found 2026-12-14): Pages
+    splits the text run that ends right before the drawing and
+    re-renders the stolen final glyph(s) with the DRAWING RUN's rPr.
+    With no rPr, the last char of a BOLD chord comes out regular on
+    every bar-image line (user: "render all in bold"). So the drawing
+    run carries the SAME weight as the run preceding it — bold when
+    the line ends in a chord, explicit regular otherwise (a regular
+    lyric's stolen char stays regular, a bold chord's stays bold).
     """
     rid = _bar_rid(doc)
     x = int(x * EMU_PT)
     cy = int(height_pt * EMU_PT)
+    last_bold = bool(p.runs) and bool(p.runs[-1].bold)
+    rpr = '<w:rPr><w:b/></w:rPr>' if last_bold \
+        else '<w:rPr><w:b w:val="0"/></w:rPr>'
     xml = (
         f'<w:r xmlns:w="{W_NS}" '
         f'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
+        f'{rpr}'
         f'<w:drawing>'
         f'<wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" '
         f'distT="0" distB="0" distL="0" distR="0" simplePos="0" '
