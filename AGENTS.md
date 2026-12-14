@@ -28,7 +28,7 @@ can be proven from real sources — never what was assumed.**
   on REI DA FLORESTA, pass 4). For sub-point column geometry, verify with
   a **pixel run-scan**: `page.get_pixmap(matrix=fitz.Matrix(12, 12),
   clip=...)` (12× = 864 dpi) and read the dark-run extents per row —
-  that is the ground truth for what is printed (`tmp/bars/` POCs;
+  that is the ground truth for what is printed (`pipeline/data/pocs/bars/` POCs;
   `KNOWLEDGE.md` §8).
 - Projections and hypotheses must be labeled as such ("expected ≈84 pt
   — estimate, unmeasured"). Measured values and estimates must stay
@@ -155,7 +155,7 @@ verified from the rendered PDFs:
   18 and 33: 4 + 2 inner) is a 2 pt **anchored DrawingML image** at
   x≈51.5–53.5 pt, one run per marked line, height = line pitch (the table
   / run-border / VML / text-box tricks are all dropped by the Pages import
-  — POCs in `tmp/bars/`). Proven, not assumed: in the rendered PDFs
+  — POCs in `pipeline/data/pocs/bars/`). Proven, not assumed: in the rendered PDFs
   the inner-bar image tops coincide with the expected line y's (singers
   p9/p11, musicians p5/p6) and the outer bar y-ranges cover exactly the
   expected lines (p7/p9/p13 spot-checks).
@@ -436,7 +436,7 @@ possible")** — re-rendered all 5 books, re-converted, re-verified
   Cruzeiro 37, Ausgewählte Hymnen 9. Proven in the DOCX XML: the
   chord run is bold (`<w:b/>`) — the loss happens in the **Pages
   import**, not the renderer.
-- **Mechanism (POCs `tmp/pocbold*/`):** Pages re-renders the final
+- **Mechanism (POCs `pipeline/data/pocs/pocbold*/`):** Pages re-renders the final
   glyph of the run that ends right before an anchored drawing with
   the **drawing run's rPr** ("font-steal"); a bold drawing run even
   bolds a regular lyric's last char, a bare one reg-ifies a bold
@@ -742,8 +742,10 @@ last chord char prints regular.
 - Commit as you go, grouped per stage (extractor → master → renderer →
   docs), like M1 (`dfcbe3d`).
 - The pre-existing untracked files at the repo root (`Este_presenca.pages`,
-  `Mestre_Irineu/…`, `Pd_Ze_Ricardo/…`, `Wunder_Berliner_Liederbuch/…`,
-  `pipeline/data/sources/`, `tmp/`) are user material — leave them alone.
+  `Mestre_Irineu/…`, `Pd_Ze_Ricardo/…`, `Wunder_Berliner_Liederbuch/…`)
+  are user material — leave them alone. (`pipeline/data/sources/` and
+  the other pipeline inputs are tracked since 2026-12-14, for
+  reproducible clones — `pipeline/README.md` §0.)
 - `tmp/` is scratch space for renders and dumps.
 - Booklet rules (chords bold right-aligned in the verse line's size,
   house typography 18/16→15/10 for `typography: "fixed"` books, author

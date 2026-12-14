@@ -454,7 +454,7 @@ The verifier compares bars by *lines covered*, not x. **Why an image:**
 Pages 15.4's DOCX import drops every second-column trick — run-level
 `w:bdr`, DrawingML anchored text boxes, VML `v:line`, and tables
 (anchored to the page bottom, reordered across page breaks; POCs in
-`tmp/bars/`: bordertest, boxtest, tbltest, geo1–3, bt3–6) — while
+`pipeline/data/pocs/bars/`: bordertest, boxtest, tbltest, geo1–3, bt3–6) — while
 paragraph borders and *anchored images* both survive. The image part is
 shared per document (one 4×72 px PNG, `_bar_rid`); `docPr` names
 `outerbar`/`innerbar` mark the column.
@@ -471,8 +471,8 @@ shared per document (one 4×72 px PNG, `_bar_rid`); `docPr` names
    w:val="0"/>` otherwise) — a bold chord's stolen char stays bold, a
    regular lyric's stays regular. Moving the drawing run earlier in the
    paragraph or inserting a spacer run did NOT help; only the drawing
-   run's own rPr does (POCs `tmp/pocbold/`, `tmp/pocbold2/`,
-   `tmp/pocbold3/`). Side effect (measured): the stolen glyph's width
+   run's own rPr does (POCs `pipeline/data/pocs/pocbold/`, `pipeline/data/pocs/pocbold2/`,
+   `pipeline/data/pocs/pocbold3/`). Side effect (measured): the stolen glyph's width
    changes, so the chord on that line shifts ≤ 1 pt horizontally (e.g.
    fluente p11 "Am / Em / Am" left edge 306.5 → 305.56 pt); line y's
    unchanged, no other character in the 8 re-rendered booklets moved

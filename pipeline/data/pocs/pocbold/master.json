@@ -1,0 +1,439 @@
+{
+ "book": {
+  "id": "pocbold",
+  "title": "POC Bold",
+  "pair": [
+   "pt",
+   "en"
+  ],
+  "author_right": true,
+  "typography": "fixed",
+  "front_blanks": 0,
+  "back_blanks": 0,
+  "source": "poc"
+ },
+ "hymns": [
+  {
+   "number": 1,
+   "ref": null,
+   "title_pt": "POC TITLE 1",
+   "title_de": "POC TITLE EN 1",
+   "form": null,
+   "form_raw": null,
+   "author": null,
+   "key": "Cm",
+   "capo": null,
+   "label": "1 POC TITLE 1",
+   "label_singers": "1 POC TITLE 1",
+   "label_de": "1 POC TITLE EN 1",
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "",
+    "Line 2 text line 1",
+    "Line 3 text line 1",
+    "Line 4 text line 1",
+    "",
+    "Line 6 text line 1",
+    "Line 7 text line 1",
+    "Line 8 text line 1"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "units": [
+     {
+      "de": [
+       "",
+       "Line 2 text line 1",
+       "Line 3 text line 1",
+       "Line 4 text line 1",
+       "",
+       "Line 6 text line 1",
+       "Line 7 text line 1",
+       "Line 8 text line 1"
+      ],
+      "pt": [
+       "",
+       "Line 2 text line 1",
+       "Line 3 text line 1",
+       "Line 4 text line 1",
+       "",
+       "Line 6 text line 1",
+       "Line 7 text line 1",
+       "Line 8 text line 1"
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 40,
+        "start": 2,
+        "end": 3
+       }
+      ],
+      "bars_in": null
+     }
+    ]
+   },
+   "musicians": {
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Line 2 text line 1",
+        "chord": "Dm",
+        "h": null
+       },
+       {
+        "text": "Line 3 text line 1",
+        "chord": "E / Am",
+        "h": null
+       },
+       {
+        "text": "Line 4 text line 1",
+        "chord": "G7",
+        "h": null
+       },
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Line 6 text line 1",
+        "chord": "Dm",
+        "h": null
+       },
+       {
+        "text": "Line 7 text line 1",
+        "chord": "E / Am",
+        "h": null
+       },
+       {
+        "text": "Line 8 text line 1",
+        "chord": "G7",
+        "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 40,
+        "start": 2,
+        "end": 3
+       }
+      ],
+      "bars_in": null
+     }
+    ]
+   }
+  },
+  {
+   "number": 2,
+   "ref": null,
+   "title_pt": "POC TITLE 2",
+   "title_de": "POC TITLE EN 2",
+   "form": null,
+   "form_raw": null,
+   "author": null,
+   "key": "Cm",
+   "capo": null,
+   "label": "2 POC TITLE 2",
+   "label_singers": "2 POC TITLE 2",
+   "label_de": "2 POC TITLE EN 2",
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "",
+    "Line 2 text line 2",
+    "Line 3 text line 2",
+    "Line 4 text line 2"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "units": [
+     {
+      "de": [
+       "",
+       "Line 2 text line 2",
+       "Line 3 text line 2",
+       "Line 4 text line 2"
+      ],
+      "pt": [
+       "",
+       "Line 2 text line 2",
+       "Line 3 text line 2",
+       "Line 4 text line 2"
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 40,
+        "start": 2,
+        "end": 3
+       }
+      ],
+      "bars_in": [
+       {
+        "x": 42,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 42,
+        "start": 2,
+        "end": 3
+       }
+      ]
+     }
+    ]
+   },
+   "musicians": {
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Line 2 text line 2",
+        "chord": "Bb",
+        "h": null
+       },
+       {
+        "text": "Line 3 text line 2",
+        "chord": "Em",
+        "h": null
+       },
+       {
+        "text": "Line 4 text line 2",
+        "chord": "A7",
+        "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 40,
+        "start": 2,
+        "end": 3
+       }
+      ],
+      "bars_in": [
+       {
+        "x": 42,
+        "start": 0,
+        "end": 1
+       },
+       {
+        "x": 42,
+        "start": 2,
+        "end": 3
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "number": 3,
+   "ref": null,
+   "title_pt": "POC TITLE 3",
+   "title_de": "POC TITLE EN 3",
+   "form": null,
+   "form_raw": null,
+   "author": null,
+   "key": "Cm",
+   "capo": null,
+   "label": "3 POC TITLE 3",
+   "label_singers": "3 POC TITLE 3",
+   "label_de": "3 POC TITLE EN 3",
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "",
+    "Line 2 text line 3",
+    "Line 3 text line 3",
+    "Line 4 text line 3"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "units": [
+     {
+      "de": [
+       "",
+       "Line 2 text line 3",
+       "Line 3 text line 3",
+       "Line 4 text line 3"
+      ],
+      "pt": [
+       "",
+       "Line 2 text line 3",
+       "Line 3 text line 3",
+       "Line 4 text line 3"
+      ],
+      "bars": null,
+      "bars_in": null
+     }
+    ]
+   },
+   "musicians": {
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Line 2 text line 3",
+        "chord": "Bb",
+        "h": null
+       },
+       {
+        "text": "Line 3 text line 3",
+        "chord": "Em",
+        "h": null
+       },
+       {
+        "text": "Line 4 text line 3",
+        "chord": "A7",
+        "h": null
+       }
+      ],
+      "bars": null,
+      "bars_in": null
+     }
+    ]
+   }
+  },
+  {
+   "number": 4,
+   "ref": null,
+   "title_pt": "POC TITLE 4",
+   "title_de": "POC TITLE EN 4",
+   "form": null,
+   "form_raw": null,
+   "author": null,
+   "key": "Cm",
+   "capo": null,
+   "label": "4 POC TITLE 4",
+   "label_singers": "4 POC TITLE 4",
+   "label_de": "4 POC TITLE EN 4",
+   "note_pt": null,
+   "note_de": null,
+   "section": null,
+   "phase": null,
+   "subtitle_pt": [],
+   "subtitle_de": [],
+   "pt_raw": [
+    "",
+    "Line 2 text line 4",
+    "Line 3 text line 4",
+    "Line 4 text line 4"
+   ],
+   "de_raw": [],
+   "meta": [],
+   "singers": {
+    "units": [
+     {
+      "de": [
+       "",
+       "Line 2 text line 4",
+       "Line 3 text line 4",
+       "Line 4 text line 4"
+      ],
+      "pt": [
+       "",
+       "Line 2 text line 4",
+       "Line 3 text line 4",
+       "Line 4 text line 4"
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 3
+       }
+      ],
+      "bars_in": null
+     }
+    ]
+   },
+   "musicians": {
+    "units": [
+     {
+      "lines": [
+       {
+        "text": "",
+        "chord": null,
+        "h": null
+       },
+       {
+        "text": "Line 2 text line 4",
+        "chord": "Bb",
+        "h": null
+       },
+       {
+        "text": "Line 3 text line 4",
+        "chord": "Em",
+        "h": null
+       },
+       {
+        "text": "Line 4 text line 4",
+        "chord": "A7",
+        "h": null
+       }
+      ],
+      "bars": [
+       {
+        "x": 40,
+        "start": 0,
+        "end": 3
+       }
+      ],
+      "bars_in": null
+     }
+    ]
+   }
+  }
+ ]
+}
