@@ -1,0 +1,1605 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="Unsere seite für Gesangbücher">
+      
+      
+        <meta name="author" content="Rolf Guescini">
+      
+      
+      
+      
+      
+      <link rel="icon" href="../../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.5.3, mkdocs-material-9.5.17">
+    
+    
+      
+        <title>Vós sois baliza booklet (PT → EN) — Implementation Plan - Freude am Singen -  Gesangbücher</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../../assets/stylesheets/main.bcfcd587.min.css">
+      
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/palette.06af60db.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="light-blue">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#vos-sois-baliza-booklet-pt-en-implementation-plan" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+<header class="md-header" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="Freude am Singen -  Gesangbücher" class="md-header__button md-logo" aria-label="Freude am Singen -  Gesangbücher" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3V6m0 5h18v2H3v-2m0 5h18v2H3v-2Z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Freude am Singen -  Gesangbücher
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Vós sois baliza booklet (PT → EN) — Implementation Plan
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="blue-grey" data-md-color-accent="light-blue"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 6H7c-3.31 0-6 2.69-6 6s2.69 6 6 6h10c3.31 0 6-2.69 6-6s-2.69-6-6-6zm0 10H7c-2.21 0-4-1.79-4-4s1.79-4 4-4h10c2.21 0 4 1.79 4 4s-1.79 4-4 4zM7 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="blue-grey" data-md-color-accent="cyan"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M17 7H7a5 5 0 0 0-5 5 5 5 0 0 0 5 5h10a5 5 0 0 0 5-5 5 5 0 0 0-5-5m0 8a3 3 0 0 1-3-3 3 3 0 0 1 3-3 3 3 0 0 1 3 3 3 3 0 0 1-3 3Z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var media,input,key,value,palette=__md_get("__palette");if(palette&&palette.color){"(prefers-color-scheme)"===palette.color.media&&(media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']"),palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent"));for([key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      <label class="md-header__button md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+      </label>
+      <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.516 6.516 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5Z"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11h12Z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"/></svg>
+        </button>
+      </nav>
+      
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Freude-am-singen/hinarien" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Freude-am-singen/hinarien
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+            
+<nav class="md-tabs" aria-label="Tabs" data-md-component="tabs">
+  <div class="md-grid">
+    <ul class="md-tabs__list">
+      
+        
+  
+  
+  
+    <li class="md-tabs__item">
+      <a href="../../.." class="md-tabs__link">
+        
+  
+    
+  
+  Home
+
+      </a>
+    </li>
+  
+
+      
+        
+  
+  
+  
+    
+    
+      
+  
+  
+  
+    
+    
+      <li class="md-tabs__item">
+        <a href="../../../novadimensao/" class="md-tabs__link">
+          
+  
+  Gesangbücher
+
+        </a>
+      </li>
+    
+  
+
+    
+  
+
+      
+    </ul>
+  </div>
+</nav>
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+  
+
+
+  
+
+<nav class="md-nav md-nav--primary md-nav--lifted md-nav--integrated" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="Freude am Singen -  Gesangbücher" class="md-nav__button md-logo" aria-label="Freude am Singen -  Gesangbücher" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54Z"/></svg>
+
+    </a>
+    Freude am Singen -  Gesangbücher
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Freude-am-singen/hinarien" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.5.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2023 Fonticons, Inc.--><path d="M439.55 236.05 244 40.45a28.87 28.87 0 0 0-40.81 0l-40.66 40.63 51.52 51.52c27.06-9.14 52.68 16.77 43.39 43.68l49.66 49.66c34.23-11.8 61.18 31 35.47 56.69-26.49 26.49-70.21-2.87-56-37.34L240.22 199v121.85c25.3 12.54 22.26 41.85 9.08 55a34.34 34.34 0 0 1-48.55 0c-17.57-17.6-11.07-46.91 11.25-56v-123c-20.8-8.51-24.6-30.74-18.64-45L142.57 101 8.45 235.14a28.86 28.86 0 0 0 0 40.81l195.61 195.6a28.86 28.86 0 0 0 40.8 0l194.69-194.69a28.86 28.86 0 0 0 0-40.81z"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Freude-am-singen/hinarien
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Home
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Gesangbücher
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            Gesangbücher
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_1" id="__nav_2_1_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Padrinho Alfredo
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_1_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_1">
+            <span class="md-nav__icon md-icon"></span>
+            Padrinho Alfredo
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../novadimensao/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Nova Dimensão
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../glauco/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Glauco Vilas Boas
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../caparelli/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Caparelli Nilton
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_4" id="__nav_2_4_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Mestre Irineu
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_4">
+            <span class="md-nav__icon md-icon"></span>
+            Mestre Irineu
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../mestre/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    O Cruzeiro Auswahl
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../mestre_de/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Hymnarium Heiliges Kreuz
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_5" id="__nav_2_5_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Pd. Ze Ricardo
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_5">
+            <span class="md-nav__icon md-icon"></span>
+            Pd. Ze Ricardo
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../zericardo/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Fluente Luz Universal
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_6" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_6" id="__nav_2_6_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Md. Sophie
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_6_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_6">
+            <span class="md-nav__icon md-icon"></span>
+            Md. Sophie
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../oamorinfinito/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    O amor Infinito
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../mimosaflor/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Mimosa Flor
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_7" id="__nav_2_7_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Christina Tati
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_7_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_7">
+            <span class="md-nav__icon md-icon"></span>
+            Christina Tati
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../floresdesaojoao/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Flores de São João
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    
+    
+    
+      
+      
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_2_8" id="__nav_2_8_label" tabindex="0">
+            
+  
+  <span class="md-ellipsis">
+    Gesangbuchsammlungen
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_2_8_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2_8">
+            <span class="md-nav__icon md-icon"></span>
+            Gesangbuchsammlungen
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../cura/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Cura
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../iemanja/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Iemanjá
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../santamaria/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Hinario de Santa Maria
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../oracaoconcentracao/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Oração - Concentração
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../trabalhosaomiguel/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Trabalho de São Miguel
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../wunder/" class="md-nav__link">
+        
+  
+  <span class="md-ellipsis">
+    Wunder - Berliner LiederBuch
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+  
+  
+
+
+<h1 id="vos-sois-baliza-booklet-pt-en-implementation-plan">Vós sois baliza booklet (PT → EN) — Implementation Plan</h1>
+<blockquote>
+<p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p>
+</blockquote>
+<p><strong>Goal:</strong> Build the "Vós sois baliza" (S.R. Germano Guilherme) A5 booklet from <code>pipeline/data/GG.pdf</code>: 52 PT hymns with chords, EN translation, cover + TOC + repeat bars — and land the three approved renderer changes (paired-spread flow, per-booklet fit policy, TOC sizing/heading) in the shared pipeline.</p>
+<p><strong>Architecture:</strong> New extractor <code>extract_gg.py</code> on the <code>extract_sammelmappe.py</code> pattern (span-level parse, drawing-layer bars, explicit curation tables) → <code>pipeline/data/vos-sois-baliza.master.json</code> → shared <code>render_booklets.py</code> (modified: paired-spread flow, fit policy, TOC sizing, EN heading) → <code>pages_convert.py</code> → verify from the rendered PDFs.</p>
+<p><strong>Tech Stack:</strong> Python 3, PyMuPDF (<code>fitz</code>), python-docx, PIL, Pages 15.4 AppleScript. Run everything from the repo root.</p>
+<p><strong>Spec:</strong> <code>docs/superpowers/specs/2026-12-13-vos-sois-baliza-design.md</code></p>
+<p><strong>Status (2026-12-13): ALL TASKS DONE.</strong> Both approval gates passed
+with corrections, corrections baked, booklets rendered + converted +
+fully verified (Task 6 Step 2 suite green on the rendered PDFs,
+regressions 8/8 0-diff). Approval outcomes (supersede the draft
+tables above):
+- KEY_CAPO: 23 capos baked (2=2, 3=3, 5=3, 15=2, 16=3, 18=1,
+  26–29=2, 30=3, 33=2, 36=2, 37=2, 38=3, 39=3, 40=4, 41=3, 42=3,
+  43=4, 44=3, 46=2, 49=3, 50=2; 52=None — main Em group kept).
+  User corrections: 15 → <code>D (or C Capo 2)</code> (capo 2), 18 →
+  <code>FA (E capo 1)</code> (capo 1), 41–42 → <code>(Em capo 3 ou 4)</code> (capo 3).
+- Anomalies (C): 1 <code>C  (only)</code> kept as printed (user); 2 hymn 39
+  fixed to <code>O Divino Pai mandou</code> via <code>PT_FIX</code> (user); 3 hymn 16's
+  <code>***</code> line REMOVED (user: 20 → 19 lines, EN trailing blank
+  dropped); 4 end mark = the source's Wingdings U+F059 glyph,
+  <strong>print CENTERED as end mark on ALL 52 hymns</strong> incl. the 9 that
+  lack it in the source (user).
+- EN: <code>Mestre</code> stays <code>Mestre</code> in EN (NOT "Master" — user reverted
+  the convention; 22 draft lines fixed, incl. titles "Our Mestre" /
+  "The Mestre"); everything else as drafted.
+- End-mark mechanism: book option <code>end_mark: {image, size_pt: 14}</code> —
+  asset <code>pipeline/data/vos-sois-baliza_end_mark.png</code> (118×134 RGB,
+  cropped from the 14.04 pt instance on source p4 by
+  <code>extract_end_mark</code>); one centered anchored DrawingML image on its
+  own 18 pt verse line; consumes one fit-budget line (<code>em_extra</code>).
+- Overflow chunk-window bug found in verification (hymns 17/25:
+  phantom title-only blank + end-mark slots left a gap between
+  chunk windows → lost lines + mark-only continuation page): fixed
+  with <code>_chunk_window()</code> in <code>render_booklets.py</code>; re-render 8/8
+  regression SAME.
+- Final census (measured): singers 116 pp (3 front + 2 TOC + 104
+  hymn + 3 overflow spreads + 1 back blank), musicians 59 pp
+  (1 cover + 2 blanks + 55 hymn pages — two-page hymns 5/17/25 —
+  + 1 back blank). All 156 marks
+  (104 + 52) page-centered (x-center 210.26 vs 210.0), max 0.00 pt
+  vertical centering deviation; EN/PT verse y-lists identical on
+  every spread; 0 missing lines; 24 CAPO lines match the master;
+  TOC 7 pt, 52 entries/page; cover 0.000 % pixel diff.
+- Conversion: <code>pages_convert.py</code>'s 300 s cap is too short for this
+  book — convert with Pages warm + direct osascript <code>with timeout
+  of 600 seconds</code> (both books exported fine warm).
+Corrections found while implementing (supersede the text below where
+they conflict):
+- Hymn 17 needs NO <code>MERGE_ADD</code> — both prints already carry the
+  repeated closing stanza; the A/B diff is only "Quem seguir"→
+  "Quem segue" (line 7) + a period (line 18).
+- Hymn 18's A/B prints are line-for-line IDENTICAL (the planned
+  "B's 3 closing lines" never existed) — the merge is a no-op.
+- 5 more hymns print two chord groups, as a MAIN group + a
+  PARENTHESIZED alternative: 26/27 <code>(Bm /D)</code>-side, 30 <code>(Cm)</code>, 39
+  <code>(Gm / D7 / Gm)</code>, 52 <code>(capo 2 : Dm / A4 / Dm …)</code> — implemented as
+  <code>CHORDS_KEEP_LEFT</code> (keep the main group). Hymn 52 is the odd one:
+  its main group is the ORIGINAL key (Em) and the capo-2 alternative
+  is the parenthesized one → my draft keeps Em / capo None; this is
+  a NEW judgment call the user must confirm.
+- End mark: 49 Wingdings U+F059 glyphs for 43 hymn numbers, MISSING
+  on hymns 1–8 and 10 (refines the star/sun/moon todo).
+- Key can ride inline in the title span (27/33/38/41/42/45/46/48/51)
+  and hymn 32's title continuation sits at x=151 (lowercase test).
+- <strong>Cover-section top-margin quirk (found 2026-12-13, POC-verified in
+  <code>tmp/pocA..D</code>)</strong>: in books with a <code>front_image</code> cover (zero-margin
+  cover section), Pages renders every <code>pageBreakBefore</code> page from the
+  TOP OF THE PAGE (y=0), not the top margin — that is why the fixed
+  book's house title y is 30.26 (27 pt spacer + top-of-page start),
+  while the no-cover legacy books' first lines sit at y≈53.5/57.3.
+  Consequence for the flow work: continuation pages (singers paired
+  flow + musicians two-page cap) must carry the hymn-page <strong>27 pt top
+  spacer</strong> or their first line lands at y≈-0.08 (clipped, 30 pt
+  higher than every other first line). Fix applied to
+  <code>render_booklets.py</code>: continuation pages get <code>{"text":"",
+  "size":27}</code> and the second-page capacities (<code>cap_next</code>, <code>cn16</code>,
+  <code>cn15</code>) subtract the spacer's 30.375 pt. Continuation first lines
+  then land at y≈30.26, aligned with the house title y.</p>
+<h2 id="approval-package-queued-for-the-user-2026-12-13">Approval package (queued for the user, 2026-12-13)</h2>
+<h3 id="a-key_capo-draft-approve-before-the-master-is-written">A. KEY_CAPO (draft — approve before the master is written)</h3>
+<p><code>key</code> = original key verbatim; <code>capo</code> = the retained group's capo
+(hint <code>KEY capo N</code> in the header, matched against the first two
+retained chord lines). Draft:</p>
+<table>
+<thead>
+<tr>
+<th>n</th>
+<th>key</th>
+<th>capo</th>
+<th></th>
+<th>n</th>
+<th>key</th>
+<th>capo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>G maj (a capela)</td>
+<td>—</td>
+<td></td>
+<td>27</td>
+<td>Bm (=Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Amaj (G capo2)</td>
+<td>2</td>
+<td></td>
+<td>28</td>
+<td>Bm (=Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Gm ( Em capo3)</td>
+<td>3</td>
+<td></td>
+<td>29</td>
+<td>Bm (=Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>C Maj</td>
+<td>—</td>
+<td></td>
+<td>30</td>
+<td>Cm (=Am capo 3)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Gm (Em capo3)</td>
+<td>3</td>
+<td></td>
+<td>31–32</td>
+<td>C</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6–14</td>
+<td>Am/Am/Am/Am/G/CMaj/D/D/G/C/C/C</td>
+<td>—</td>
+<td></td>
+<td>33</td>
+<td>Bm (=Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>15</td>
+<td>D</td>
+<td>2</td>
+<td></td>
+<td>34</td>
+<td>Dm</td>
+<td>—</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Cm (Am capo3)</td>
+<td>3</td>
+<td></td>
+<td>35</td>
+<td>Am</td>
+<td>—</td>
+</tr>
+<tr>
+<td>17–25</td>
+<td>C (18: FA (E capo 1)(D capo 3)(C capo5)..)</td>
+<td>18→1</td>
+<td></td>
+<td>36</td>
+<td>Bm (Am capo2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>26</td>
+<td>Bm (=Am capo 2)</td>
+<td>2</td>
+<td></td>
+<td>37</td>
+<td>F#m (Em capo2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Gm (Em capo 3)</td>
+<td>3</td>
+<td></td>
+<td>39</td>
+<td>Gm (Em capo 3)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>40</td>
+<td>B (= G capo 4)</td>
+<td>4</td>
+<td></td>
+<td>41–42</td>
+<td>Gm ou G#m (Em capo 3 ou 4)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>43</td>
+<td>Em capo 4 (=Am bemol)</td>
+<td>4</td>
+<td></td>
+<td>44</td>
+<td>Cm (Am capo 3)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>45</td>
+<td>Am</td>
+<td>—</td>
+<td></td>
+<td>46</td>
+<td>Bm (Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>47</td>
+<td>G ou G#</td>
+<td>—</td>
+<td></td>
+<td>49</td>
+<td>A# ( G capo 3)</td>
+<td>3</td>
+</tr>
+<tr>
+<td>48</td>
+<td>C</td>
+<td>—</td>
+<td></td>
+<td>50</td>
+<td>Bm (Am capo 2)</td>
+<td>2</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Dm</td>
+<td>—</td>
+<td></td>
+<td>52</td>
+<td>Em</td>
+<td>— (see C3)</td>
+</tr>
+</tbody>
+</table>
+<p>Judgment calls: <strong>52</strong> — main group is the ORIGINAL key (Em) and the
+<code>(capo 2 : …)</code> alternative is parenthesized and dropped → capo None;
+<strong>41/42</strong> — hint "capo 3 ou 4", retained chords are Em-shape → capo 3.</p>
+<h3 id="b-en-text-draft-in-tmpen_draftpy-5252-line-verified">B. EN text (draft in <code>tmp/en_draft.py</code>, 52/52 line-verified)</h3>
+<p>Conventions to approve (all applied; any change is a find-replace):
+- <code>Mestre</code> → <strong>Master</strong> (the DE book used "Meister" — translated)
+- <code>sempre Virgem Maria</code> → <strong>Ever-Virgin Mary</strong>
+- <code>Divino Pai Eterno</code> → Divine Eternal Father;
+  <code>Jesus Cristo Redentor</code> → Jesus Christ the Redeemer
+- <code>Vós/Vosso</code> → You/Your (reverent capitals); <code>Cruzeiro</code> → the Cross;
+  <code>hinário</code> → hymn; <code>baliza</code> → beacon (hymn 42 title:
+  <strong>You Are the Beacon</strong>); <code>Soloína</code> → Soloina;
+  <code>Cires Beija Mar</code> → Countess Cires Beija-Mar;
+  <code>Senhora da Conceição</code> → Our Lady of Conception
+- Duplicate PT titles keep their duplicates in EN (6/12, 9/14, 34/41,
+  47/49)
+- Every verse line fits 16 pt (longest 313.0 pt &lt; 327.5); no EN
+  title wraps at 18 pt</p>
+<h3 id="c-source-anomalies-to-confirm-kept-as-printed-unless-said">C. Source anomalies to confirm (kept as printed unless said)</h3>
+<ol>
+<li>Hymn 8 line 3 chord annotation <strong><code>C  (only)</code></strong> — printed in the
+   source; the musicians booklet will carry it. Keep or drop?</li>
+<li>Hymn 39 line 1 PT typo <strong><code>O Dvino Pai mandou</code></strong> — kept as printed
+   (Cruzeiro precedent: typos kept). Fix to "Divino"?</li>
+<li>Hymn 16's trailing <strong><code>***</code></strong> end-mark line → renders as a final
+   blank line (the pending star/sun/moon design todo).</li>
+<li>End mark (Wingdings U+F059): after 43 of 52 hymns, MISSING on
+   1–8 and 10 — the design decision is deferred (user).</li>
+</ol>
+<h2 id="global-constraints">Global Constraints</h2>
+<ul>
+<li><strong>Evidence discipline</strong> (AGENTS.md, user rule 2026-12-11): source facts from the layer that carries them (<code>get_text("dict")</code> span level; bars from <code>get_drawings()</code>); output facts only from rendered-PDF census / per-line y lists / pixel scans. Estimates labeled as estimates.</li>
+<li><strong>Commit as you go</strong>, grouped per stage (renderer → extractor → master → docs).</li>
+<li><strong>The <code>de</code> master slot is the out-language slot</strong>: for this book the out language is English but the master keeps the field names <code>title_de</code>/<code>label_de</code>/<code>u["de"]</code> (the renderer's pair slots are generic). Renaming to language-neutral fields is follow-up todo 3 (configurable languages) — do NOT rename in this build.</li>
+<li><strong>Bars</strong>: PT side only (<code>bars</code>/<code>bars_in</code>, never on the EN slot); outer column = paragraph left border (2 pt stroke centered at x 47 → visual 46.0–48.0), inner = 2 pt anchored image at 50.0–52.0; adjacent same-column ranges → 5 pt gap (<code>BAR_GAP</code>, <code>_gapped_ends</code>). Mechanics: <code>KNOWLEDGE.md</code> §3.</li>
+<li><strong>Titles</strong>: 18 pt constant, wrap never shrink, shorter side padded with empty title lines so verses align (fixed books).</li>
+<li><strong>Verses</strong>: 16 pt. Singers fixed books: NO page-fit shrink — an overfull hymn flows onto the next spread (paired). Musicians: a hymn must never flip to a third page — shrink to 15 pt only to fit two pages. Legacy books keep their current shrink behavior (this build changes nothing for legacy fit, only the singers flow ORDER).</li>
+<li><strong>Key/capo</strong>: <code>key</code> = original key as printed in the header (kept verbatim, incl. <code>ou</code> alternatives); <code>capo</code> = the capo number of the retained capo-side chord group; the booklet keeps only the capo-side chord group when the source prints two (user rule 2026-12-13).</li>
+<li><strong>Translated text (EN verses AND titles)</strong>: draft → user approval → bake into <code>EN_TEXT</code>/<code>EN_TITLES</code> tables. The renderer never guesses a line or a title.</li>
+<li><strong>Blank pages kept</strong>; page balance: front matter must be odd so the first EN page is even (verso/left).</li>
+<li><strong>No author line</strong> on hymn pages (source has no per-hymn authors; GERMANO GUILHERME is book-level).</li>
+<li>Numbers: keep source numbering 1–52 (<code>numbering</code> default "source"; the 62 printed headers collapse to the 52 merged hymns).</li>
+<li>TOC: two-page spread, singers only, heading <code>CONTENTS</code> (EN) / <code>ÍNDICE</code> (PT), entry size computed to fit one page per language.</li>
+<li><code>FIT_SAFETY = 2.0</code> pt, <code>PITCH = 1.125</code>, <code>AVAIL_H = 484.2</code>, <code>AVAIL_W = 327.5</code> (render_booklets.py constants — use them, don't re-derive).</li>
+</ul>
+<h2 id="review-focus">Review Focus</h2>
+<ol>
+<li><strong>A 52-line TOC at ~7 pt</strong> — the computed entry size must actually fit one page (measured, not assumed); verify the last entry's bottom y &lt; 537 and no page-overflow in the PDF.</li>
+<li><strong>Hymn 5 flow (28 lines)</strong> — singers: paired spreads EN₁|PT₁, EN₂|PT₂ with continuation pages headerless; musicians: exactly two pages (no third). Verify both from the PDFs.</li>
+<li><strong>Hymn 15's two chord groups</strong> — only the capo-side (C-based) group may reach the master; the original D-based group is dropped. Verify the master chord strings.</li>
+<li><strong>Merged canon hymns 11–20</strong> — every merged line must be page-verified against the source copy it came from; a wrong copy selection changes the printed lyrics. Verify with the master-vs-source dump check in Task 4.</li>
+<li><strong>Key forms with alternatives</strong> (<code>FA (E capo 1) (D capo 3) (C capo5)..</code>, <code>Gm ou G#m</code>) — the parser must not choke or mis-split; the printed key survives on the title, the kept capo prints on the CAPO line.</li>
+<li><strong>Committed-book regressions</strong> — fluent/cruzeiro/ausgew must re-render with zero diff except the intended flow-order change on the four overflowing singer hymns (fluent 51; cruzeiro 36, 64, div-5).</li>
+</ol>
+<hr />
+<h3 id="task-1-cover-pre-composite-exact-a5-letterbox">Task 1: Cover pre-composite (exact-A5 letterbox)</h3>
+<p><strong>Files:</strong>
+- Create: <code>pipeline/scripts/make_gg_cover.py</code>
+- Create: <code>pipeline/data/vos-sois-baliza_cover.png</code> (the pre-composited cover)</p>
+<p><strong>Interfaces:</strong>
+- Consumes: <code>pipeline/data/Vos_Sois_Baliza_Germano_Guilherme.png</code> (736×1055 RGBA, 0.6976 aspect)
+- Produces: <code>pipeline/data/vos-sois-baliza_cover.png</code> at exactly <code>COVER_PX = (1480, 2100)</code> (render_booklets.py:270, 254 dpi A5), full artwork visible, letterbox fill = the artwork's own border green (sampled from a corner pixel of the source PNG). The master's <code>front_image</code> will point at this file; <code>build_cover_image</code> then only trims white borders and applies fill — with an exact-A5 input it must be a pass-through, so the task also verifies that.</p>
+<ul>
+<li>[x] <strong>Step 1: Write <code>make_gg_cover.py</code></strong></li>
+</ul>
+<p>Script: load the source PNG; canvas = (1480, 2100) filled with the sampled border green; scale the artwork to width 1480 → height = 1480×1055/736 = 2122 px; since 2122 &gt; 2100, instead scale to height 2100 → width = 2100×736/1055 = 1462 px (letterbox 9 px left/right); paste centered. Save.</p>
+<ul>
+<li>[x] <strong>Step 2: Run it and verify the composite</strong></li>
+</ul>
+<p>Run: <code>python3 pipeline/scripts/make_gg_cover.py</code>
+Expected: writes <code>pipeline/data/vos-sois-baliza_cover.png</code> (1480×2100). Verify with PIL: size exact; the artwork's white border frame is fully inside (scan: no non-green pixels lost — the source's outermost white frame row/column maps inside the canvas with ≥9 px horizontal margin).</p>
+<ul>
+<li>[x] <strong>Step 3: Verify <code>build_cover_image</code> is a pass-through for this input</strong></li>
+</ul>
+<p>Run: import <code>render_booklets</code> in a throwaway <code>python3 -c</code>, call <code>build_cover_image("pipeline/data/vos-sois-baliza_cover.png", "/tmp/gg_front.png", fill="white")</code> (or the function's actual signature — read <code>render_booklets.py:290</code> first), and compare: output must not crop the artwork (the composite's top/bottom green rows survive; check by pixel: output top row and bottom row are the green, artwork frame intact). If <code>build_cover_image</code> crops/stretch, adjust the composite (e.g. bake the white fill into the composite) so the final cover PNG is exactly what will be printed.
+Expected: a cover PNG where the full artwork is visible, no seam.</p>
+<ul>
+<li>[x] <strong>Step 4: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add pipeline/scripts/make_gg_cover.py pipeline/data/vos-sois-baliza_cover.png
+git commit -m &quot;cover: pre-composite Vós sois baliza artwork to exact A5 (no crop)&quot;
+</code></pre>
+<h3 id="task-2-renderer-paired-spread-flow-for-overflowing-singers-units">Task 2: Renderer — paired-spread flow for overflowing singers units</h3>
+<p><strong>Files:</strong>
+- Modify: <code>pipeline/scripts/render_booklets.py</code> — <code>render_singers</code> (556–733)</p>
+<p><strong>Interfaces:</strong>
+- Consumes: master schema unchanged; <code>u["de"]</code>/<code>u["pt"]</code> line lists, <code>u.get("bars")</code>/<code>u.get("bars_in")</code> = <code>{x, start, end}</code> ranges over unit line indices; <code>spec_lines</code>, <code>FIT_SAFETY</code>, <code>AVAIL_H</code>, <code>PITCH</code>; <code>add_page(doc, specs, first, bars, bars_in, bar_offset)</code>.
+- Produces: <code>render_singers(master, path)</code> — same signature, same behavior for non-overflowing hymns (byte-identical DOCX), and for an overflowing unit: sub-spreads emitted <strong>paired</strong> (side <code>"de"</code> chunk i, then side <code>"pt"</code> chunk i) until both sides are exhausted; only sub-spread 0 carries the header (<code>hdr_specs</code>); continuation pages are headerless flow.</p>
+<p>Algorithm (the one decision the signature doesn't make):</p>
+<pre><code>base  = 16 (fixed books — no page-fit shrink, user 2026-12-13)
+      = fit_page_size(...) (legacy — unchanged from today)
+hdr   = sum(spec_lines(s) for s in hdr_specs(side)) + off   (per side)
+cap_first = floor((AVAIL_H - FIT_SAFETY - hdr) / (base * PITCH))
+cap_next  = floor((AVAIL_H - FIT_SAFETY) / (base * PITCH))
+for each side: split its lines into chunks [c0, c1, ...] using
+              cap_first, cap_next, cap_next, ...
+  (title_only empty line counts toward the side's first chunk)
+n_spreads = max(len(chunks_de), len(chunks_pt))
+for i in 0..n_spreads-1:
+    for side in (&quot;de&quot;, &quot;pt&quot;):
+        chunk = chunks[side][i] if i &lt; len(chunks[side]) else:
+            # the other side is longer: emit a blank page to keep
+            # the pairing (blank pages are kept, user rule)
+        specs = (header specs if i == 0 else []) + verse_specs(chunk)
+        bars  = this chunk's share of u[&quot;bars&quot;]/[&quot;bars_in&quot;]:
+                range r -&gt; clamp to [a, b) -&gt; {start: r.start - a,
+                end: min(r.end, b) - a}; drop empty;
+                bars_in only on the pt side, as today
+        first = add_page(doc, specs, first, bars, bars_in,
+                         bar_offset=len(specs) - len(chunk_lines))
+</code></pre>
+<ul>
+<li>
+<p>[x] <strong>Step 1: Implement the chunk-split + paired emission in <code>render_singers</code></strong>, keeping the existing single-page path byte-identical when both sides fit one page (n_spreads == 1 must produce exactly today's specs — guard: when <code>n_spreads == 1</code> keep calling <code>add_page</code> with the current specs construction).</p>
+</li>
+<li>
+<p>[x] <strong>Step 2: Re-render + convert ALL committed books</strong></p>
+</li>
+</ul>
+<p>Run:</p>
+<pre><code>python3 pipeline/scripts/render_booklets.py pipeline/data/fluente-luz-universal.master.json pipeline/out/
+python3 pipeline/scripts/render_booklets.py pipeline/data/santo-cruzeiro.master.json pipeline/out/
+python3 pipeline/scripts/render_booklets.py pipeline/data/ausgewaelte-hymnen.master.json pipeline/out/
+python3 pipeline/scripts/pages_convert.py pipeline/out/{fluente-luz-universal,santo-cruzeiro,ausgewaelte-hymnen}_{singers,musicians}.docx
+</code></pre>
+<ul>
+<li>[x] <strong>Step 3: Verify from the rendered PDFs</strong></li>
+</ul>
+<p>Census must be unchanged: fluent 68/64, cruzeiro 278/138, ausgew 26/14.
+Intended diffs (singers books only — musicians unchanged this task):
+- fluent singers: hymn 51's continuation pages now read EN-left/PT-right per spread (was all-DE-then-all-PT);
+- cruzeiro singers: hymns 36, 64, div-5 same — verify e.g. hymn 36: page k and k+1 carry DE-left/PT-right text of the SAME hymn (spot-check line text at the same y on both pages), continuation pages have no title line (first line y = page-top area, no 18 pt bold title).
+Everything else: 0 diff (size signatures + first-line census per <code>KNOWLEDGE.md</code> §8).
+Expected: the four hymns' page ORDER changes, page COUNTS do not; all other pages byte-comparable.</p>
+<ul>
+<li>[x] <strong>Step 4: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add pipeline/scripts/render_booklets.py pipeline/out/   # out/ is git-ignored — commit renderer only
+git commit -m &quot;renderer: paired-spread flow for overflowing singers hymns
+
+User rule 2026-12-11 (AGENTS todo 2, approved for implementation
+2026-12-13): an overflowing hymn continues out-language left / PT
+right until the hymn ends (EN1|PT1, EN2|PT2), not all-DE-then-all-PT.
+Fixed singers books keep 16 pt (no page-fit shrink) and flow; legacy
+books keep their shrink, only the flow order changes.
+Verified: census unchanged (68/64, 278/138, 26/14); fluent hymn 51
+and cruzeiro 36/64/div-5 now paired; all other pages 0-diff.&quot;
+</code></pre>
+<h3 id="task-3-renderer-musicians-two-page-cap-toc-sizing-en-heading">Task 3: Renderer — musicians two-page cap, TOC sizing + EN heading</h3>
+<p><strong>Files:</strong>
+- Modify: <code>pipeline/scripts/render_booklets.py</code> — <code>render_musicians</code> (734–885) fit block; <code>add_toc_spread</code> (242–271); constants near line 270</p>
+<p><strong>Interfaces:</strong>
+- Produces:
+  - Musicians (fixed books): a hymn renders on 1 page at 16 pt when it fits; else 2 pages at 16 pt (second page headerless, bars remapped as in Task 2); else shrunk to 15 pt to fit 2 pages. Legacy musicians: unchanged (shrink-to-one-page, <code>MIN_PAGE = 9</code>).
+  - <code>add_toc_spread</code>: entry size = largest of <code>[16, 15, ..., 7]</code> (pt) such that <code>27*PITCH + 18*PITCH + 16*PITCH + n*entry*PITCH &lt;= AVAIL_H - FIT_SAFETY</code> (n = entry count); heading for the out-language page from <code>TOC_HEADINGS = {"de": "INHALTSVERZEICHNIS", "en": "CONTENTS"}</code> keyed by the pair slot's language (<code>master["book"]["pair"][0]</code> is "pt", <code>[1]</code> the out language).</p>
+<ul>
+<li>
+<p>[x] <strong>Step 1: Implement the musicians fit policy</strong> (read <code>render_musicians</code> 840–860 first; the <code>base = fit_page_size(...)</code> call is the single change point: replace with the 1-page/2-page/15-pt ladder; 2-page emission reuses Task 2's chunk helpers — extract the chunk logic from <code>render_singers</code> into a shared helper <code>_chunk_split(n_lines, cap_first, cap_next)</code> both call).</p>
+</li>
+<li>
+<p>[x] <strong>Step 2: Implement TOC sizing + heading map</strong> in <code>add_toc_spread</code>.</p>
+</li>
+<li>
+<p>[x] <strong>Step 3: Re-render + convert the two fixed books + verify</strong></p>
+</li>
+</ul>
+<p>Expected:
+- ausgewaelte-hymnen musicians: still 14 pp, all hymns 1 page (none needs 2 at 16 pt — verify, this is a check not an assumption); hymn-10's two 14.5 pt lines unchanged (that's a width shrink, untouched).
+- ausgewaelte-hymnen singers: still 26 pp; TOC entries still 16 pt (n = 10 fits); headings still INHALTSVERZEICHNIS/ÍNDICE.
+- Legacy books: 0 diff (musicians unchanged, singers already verified in Task 2).</p>
+<ul>
+<li>[x] <strong>Step 4: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add pipeline/scripts/render_booklets.py
+git commit -m &quot;renderer: musicians two-page cap (15 pt only to fit), TOC entry sizing + EN heading
+
+User rule 2026-12-13: a musicians hymn never flips to a third page —
+16 pt for 1 or 2 pages, 15 pt only when 2 pages at 16 pt won't fit.
+TOC entries shrink to fit one page per language (10 entries stay 16
+pt; 52 entries measure ~7 pt); out-language heading per pair
+(CONTENTS for EN). Verified: fixed books 0-diff vs Task 2 output;
+legacy untouched.&quot;
+</code></pre>
+<h3 id="task-4-extractor-extract_ggpy-parse-merge-bars-keycapo">Task 4: Extractor — <code>extract_gg.py</code> (parse, merge, bars, key/capo)</h3>
+<p><strong>Files:</strong>
+- Create: <code>pipeline/scripts/extract_gg.py</code> (modeled on <code>extract_sammelmappe.py</code> — read its full header + <code>page_rows</code>/bar code first and reuse what fits)
+- Create: <code>pipeline/data/vos-sois-baliza.master.json</code> (task deliverable)</p>
+<p><strong>Interfaces:</strong>
+- Produces: master per the existing schema with <code>book</code> options:
+  <code>id: "vos-sois-baliza"</code>, <code>title: "VÓS SOIS BALIZA"</code>, <code>pair: ["pt", "en"]</code>, <code>author_right: True</code>, <code>typography: "fixed"</code>, <code>toc: True</code>, <code>front_image: "vos-sois-baliza_cover.png"</code> (Task 1), <code>front_blanks: 2</code>, <code>back_blanks: 1</code> (re-verify parity after the page count is known — see Step 6), book author line only on the TOC? No — no per-hymn author anywhere.
+  Hymns: <code>number</code> 1–52 (source numbering, <code>label_singers</code> = <code>"N TITLE"</code> as printed), <code>title_pt</code>, <code>key</code> (verbatim), <code>capo</code> (int or null), <code>singers: {units: [{de: [], pt: [...]}]}</code> with <code>de</code> = placeholder EN lines (Task 5 fills them), <code>musicians: {units: [{lines: [{text, chord}]}]}</code>, <code>bars</code>/<code>bars_in</code> PT side.
+- Curation tables (all in the extractor, every entry page-verified):
+  - <code>MERGE_COPY = {"11": "B", "12": "B", "13": "A", "14": "B", "15": "B", "16": "A", "17": "B", "18": "B", "19": "A", "20": "A"}</code> (A = first block pp. 5–9, B = second block pp. 10–14)
+  - <code>MERGE_ADD = {"17": ["Faz a entrega para o Divino", "Para um dia receber.", "Faz a entrega para o Divino", "Para um dia receber."]}</code> (A's closing stanza, appended)
+  - <code>MERGE_STRIP = {"16": ["***"]}</code> (A's stray; B's trailing lone <code>C</code> chord line also dropped — user: drop the asterisks, no closing chord on 16; 14's apparent trailing <code>D</code> is hymn 15's key — parser must not bind it to 14)
+  - <code>MERGE_CHORDS = {"15": {…the '!!' line: chord "F / Am" with "!!" kept in the lyric text, A's value over B's "F / Bm"}}</code> — locked when the canonical text is finalized
+  - <code>CHORDS_CAPO_ONLY = {"15": True}</code> — hymns whose header carries a capo and print two chord groups: keep only the capo-side group (rightmost group); QA (Step 4) reports ALL candidates, the table is the decision
+  - <code>KEY_CAPO = {…draft per Step 5, user-approved before the master is written…}</code> — e.g. <code>{"2": ("Amaj", 2), "3": ("Gm", 3), "4": ("C Maj", None), "5": ("Gm", 3), "16": ("Cm", 3), "18": ("FA", 1), "25": ("C", None), "26": ("Bm", 2), "27": ("Bm", 2), "33": ("Bm", 2), "34": ("Dm", None), "38": ("Gm", 3), "41": ("Gm ou G#m", None), "42": ("Gm ou G#m", None), "45": ("Am", None), "46": ("Bm", 2), "47": ("G ou G#", None), "48": ("C", None), "51": ("Dm", None), "1": ("G maj", None) + form "a capela", …}</code> — the draft is completed from the source during Step 1 and presented for approval (same workflow as the EN titles)</p>
+<p>Parse model (decided, from the source probes):
+- Hymn start: line matching <code>^(\d{1,2})\s*–\s*</code> at x &lt; 60.
+- <strong>Span-level</strong> split: spans with x ≥ 100 are chord material; x &lt; 100 lyric. A row may carry both (inline chords like <code>…brilho do amor     D7/C/D7</code>).
+- Chord-only rows bind to the previous lyric row when within 3 pt of it; a chord-only row BETWEEN the header and the first lyric row (e.g. hymn 6's lone <code>Am</code>) is the <strong>key/capo line</strong>.
+- The <code>\uf059</code> private-use glyph (end-of-hymn mark in the source) is filtered — it is the pending star/sun/moon todo, NOT a lyric character (todo, not implemented here).
+- Bars: <code>get_drawings()</code> vertical strokes with x &lt; 50 (measured range 29.7–45.4 in this source), matched to lyric line tops with <code>BAR_TOL = 3</code>, outer vs inner by y-range containment — port <code>extract_sammelmappe.py</code>'s bar code verbatim where it fits.</p>
+<ul>
+<li>
+<p>[x] <strong>Step 1: Port the parse model + write <code>extract_gg.py</code> with the curation tables above</strong> (MERGE_* locked against both copies — for every merged line, print which copy/page it came from in the QA output).</p>
+</li>
+<li>
+<p>[x] <strong>Step 2: Run it to a temp master</strong></p>
+</li>
+</ul>
+<p>Run: <code>python3 pipeline/scripts/extract_gg.py pipeline/data/GG.pdf tmp/gg_master.json</code>
+Expected: 52 hymns, QA printout: per-hymn line/chord/bar counts, the merged-copy provenance for 11–20, the two-chord-group candidate list, and NO "chord row bound to wrong line" warnings (each chord row's y within 3 pt of its lyric).</p>
+<ul>
+<li>[x] <strong>Step 3: Master-vs-source verification script</strong></li>
+</ul>
+<p>Independent <code>fitz</code> dump of the source (separate code path from the extractor) vs the master: for each of the 52 hymns, the master's PT lines (canonical, merges applied) must equal the source lines of the chosen copy + the documented MERGE_ADD/STRIP/CHORDS deltas — zero unexplained diffs. Bars: every master bar's line range maps back to a source stroke (count match per hymn).
+Expected: 0 unexplained diffs, printed per-hymn summary.</p>
+<ul>
+<li>
+<p>[x] <strong>Step 4: Bars spot-check from the source</strong> (evidence discipline): for 3 hymns with bars (pick 1 with inner bars, 1 with adjacent outer bars, 1 plain), dump the source stroke y-ranges + the lyric line y's and confirm the extractor's <code>start</code>/<code>end</code> are right.</p>
+</li>
+<li>
+<p>[x] <strong>Step 5: Draft <code>KEY_CAPO</code> from the source; present to the user for approval</strong> (table: number, printed header, key, capo, retained chord group). Do not write the master until approved.</p>
+</li>
+<li>
+<p>[x] <strong>Step 6: Write the master + verify book options</strong> (front-matter parity: cover 1 + 2 blanks = 3 odd → TOC pp. 4–5 → first hymn EN p6; totals even as-is — singers 116, musicians 59 → the single <code>back_blanks: 1</code> covers both; no per-booklet override needed).</p>
+</li>
+<li>
+<p>[x] <strong>Step 7: Commit</strong></p>
+</li>
+</ul>
+<pre><code class="language-bash">git add pipeline/scripts/extract_gg.py pipeline/data/vos-sois-baliza.master.json
+git commit -m &quot;extractor+master: Vós sois baliza (GG.pdf, 52 hymns, PT -&gt; EN)
+
+62 printed headers collapse to 52 (hymns 11-20 printed twice;
+user-merged canonical text, MERGE_COPY/ADD/STRIP/CHORDS tables,
+every merged line page-verified). Bars from the drawing layer
+(PT side only). Key = printed key, capo = retained capo-side group
+(user rules 2026-12-13). EN slots empty pending the EN_TEXT/EN_TITLES
+draft.&quot;
+</code></pre>
+<h3 id="task-5-en-translation-draft-user-approval-bake">Task 5: EN translation — draft → user approval → bake</h3>
+<p><strong>Files:</strong>
+- Modify: <code>pipeline/scripts/extract_gg.py</code> — <code>EN_TEXT</code> (verse lines, line-for-line with PT) and <code>EN_TITLES</code> (52 titles) tables; <code>make_master</code> threads them to <code>u["de"]</code>/<code>title_de</code>/<code>label_de</code> (exactly as <code>DE_TEXT</code>/<code>DE_TITLES</code> do in <code>extract_sammelmappe.py</code>).</p>
+<p><strong>Interfaces:</strong>
+- Produces: master with EN in the out slot; line counts per unit identical PT/EN (the renderer validates).
+- Direction (same contract as M3): line-for-line, PT wording first, singability second, refrains translate to identical repeated lines, sacred names kept, EN line within ~40 % of the PT length. Hymn 42 is the book title — its EN title leads the TOC's first entry? No: TOC is in source order 1–52; the title hymn is entry 42.</p>
+<ul>
+<li>
+<p>[x] <strong>Step 1: Draft <code>EN_TEXT</code> + <code>EN_TITLES</code></strong> (all 52 hymns) in the extractor; run it; verify line-for-line counts (0 mismatches) and no wrap prediction blowups (<code>wrap_text</code> at 16 pt on the EN lines — report any line that shrinks below 14 pt, as a singability flag).</p>
+</li>
+<li>
+<p>[x] <strong>Step 2: Present to the user in ~5 chunks</strong> (e.g. hymns 1–10, 11–20, 21–30, 31–40, 41–52), each chunk: PT line / EN draft side by side + the 52 EN titles in one table up front. Collect corrections.</p>
+</li>
+<li>
+<p>[x] <strong>Step 3: Bake the approved text into the tables; re-run the extractor; diff the master</strong> — the only changes vs the Task 4 master are the EN slots (and <code>title_de</code>/<code>label_de</code>).</p>
+</li>
+<li>
+<p>[x] <strong>Step 4: Commit</strong> (grouped into the single extractor→master→renderer→out stage commits; EN + KEY_CAPO + PT_FIX + end mark all approved in the same gate, so one extractor commit + one master commit).</p>
+</li>
+</ul>
+<h3 id="task-6-render-convert-verify-the-booklets">Task 6: Render, convert, verify the booklets</h3>
+<p><strong>Files:</strong>
+- Create (via pipeline): <code>pipeline/out/vos-sois-baliza_{singers,musicians}.{docx,pages,pdf}</code></p>
+<ul>
+<li>[x] <strong>Step 1: Render + convert</strong></li>
+</ul>
+<p>Run:</p>
+<pre><code>python3 pipeline/scripts/render_booklets.py pipeline/data/vos-sois-baliza.master.json pipeline/out/
+python3 pipeline/scripts/pages_convert.py pipeline/out/vos-sois-baliza_singers.docx pipeline/out/vos-sois-baliza_musicians.docx
+</code></pre>
+<ul>
+<li>[x] <strong>Step 2: Full verification from the rendered PDFs</strong> (script, per <code>KNOWLEDGE.md</code> §8):</li>
+<li><strong>Census</strong> every page accounted for: singers = 3 front + 2 TOC + 104 hymn pages + overflow (hymn 5, 15, 17 expected 2 spreads each — estimate, unmeasured; the census decides) + back blanks; expected ≈116. Musicians = 1 + 2 + 52 + overflow (5, 15, 17 → 2 pp each) + back = ≈59 (parity fix per Task 4 Step 6 if odd).</li>
+<li><strong>TOC</strong>: headings CONTENTS/ÍNDICE at y ≈ 30.3; first entry below the 16 pt padding line; <strong>entry size = the computed value (measure; expected 7 pt)</strong>; last entry bottom &lt; 537; 52 entries each side.</li>
+<li><strong>Spread alignment</strong>: for EVERY hymn spread, EN and PT lines share identical y lists from the first verse line down (wrapped titles compensated).</li>
+<li><strong>Title zone</strong>: 18 pt bold, first line y ≈ 30.26 on hymn pages; wrapped titles (if any EN title exceeds 327.5 pt at 18 pt — check the 52 <code>label_de</code> with <code>wrap_text</code>) compensated with the empty-line pad; CAPO line 10 pt on the right for the capo'd hymns.</li>
+<li><strong>No author line</strong> on any hymn page (sizes per page: no 10 pt italic author spec anywhere).</li>
+<li><strong>Bars</strong>: outer border strokes + inner images at the expected columns (46.0–48.0 / 50.0–52.0), y-ranges hugging the marked lines, 5 pt gaps where the source has adjacent bars; PT (right) side only; continuation pages carry their chunk's bars.</li>
+<li><strong>Musicians 2-page cap</strong>: the hymns that actually overflow are 5/17/25 (15 fits one page — the pre-render guess 5/15/17 was wrong), each exactly 2 pages at 16 pt (the 15 pt rung never triggered), no third page anywhere; hymn 52's 12 lines fit one page.</li>
+<li><strong>Cover</strong>: full artwork, letterbox green, no crop (pixel check against the composite — 0.000 % diff at full res).</li>
+<li><strong>Key/capo</strong>: every capo'd hymn's musicians title carries the verbatim printed key + <code>CAPO n</code> (n = retained group); the dropped original-group chords appear nowhere in the musicians DOCX (grep the DOCX text).</li>
+<li>[x] <strong>Step 3: Regression check</strong> — re-render the six committed booklets in this same session, diff size signatures vs Task 2/3's verified output: 0 diffs. (8/8 docPr-normalized member hashes SAME, incl. after the <code>_chunk_window</code> fix.)</li>
+<li>[x] <strong>Step 4: Commit</strong> (renderer fixes that the verification forces, grouped; the out/ files are git-ignored).</li>
+</ul>
+<h3 id="task-7-docs-todos">Task 7: Docs + todos</h3>
+<p><strong>Files:</strong>
+- Modify: <code>AGENTS.md</code>, <code>pipeline/KNOWLEDGE.md</code>, <code>pipeline/README.md</code></p>
+<ul>
+<li>[ ] <strong>Step 1: AGENTS.md</strong> — new book section (source facts: 30 pp, 62 headers/52 hymns, merged canon, no per-hymn authors, EN first target language; verified measurements from Task 6); Conventions gains the 2026-12-13 rules: <strong>capo chord rule</strong>, <strong>no-wrap rule (shrink before wrap, chords travel)</strong>, <strong>singers flow / musicians two-page cap</strong>, <strong>key as printed + capo of retained group</strong>, <strong>TOC entries shrink to fit the two-page spread</strong>; Todos: star/sun/moon end-of-hymn mark (user: design later), EN proof-reading of all 52 (checklist), musicians review with the user, physical test print; todo 2 (paired-spread flow) marked DONE with commit ref.</li>
+<li>[ ] <strong>Step 2: KNOWLEDGE.md</strong> — GG source facts + parse model (span-level x≥100 chord rule, key-line-before-first-lyric rule, <code>\uf059</code> filter); <code>EN_TEXT</code>/<code>EN_TITLES</code> as the second language pair (PT→DE and PT→EN tables, same workflow); paired-spread flow mechanics (chunk split, per-chunk bars, blank page when one side is longer); TOC size formula; the two-page cap.</li>
+<li>[ ] <strong>Step 3: README.md</strong> — <code>pair: ["pt","en"]</code> supported, TOC heading map, capo chord rule in the booklet rules, the fit policy (singers flow / musicians two-page cap) replacing the old "15 pt at most" line for fixed books.</li>
+<li>[ ] <strong>Step 4: Commit</strong></li>
+</ul>
+<pre><code class="language-bash">git add AGENTS.md pipeline/KNOWLEDGE.md pipeline/README.md
+git commit -m &quot;docs: Vós sois baliza book + 2026-12-13 pipeline rules (capo chords, no-wrap, flow vs two-page cap, TOC sizing)&quot;
+</code></pre>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var tab,labels=set.querySelector(".tabbed-labels");for(tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12Z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    <script id="__config" type="application/json">{"base": "../../..", "features": ["navigation.tabs", "navigation.sections", "toc.integrate", "navigation.top", "search.suggest", "search.highlight", "content.tabs.link", "content.code.annotation", "content.code.copy"], "search": "../../../assets/javascripts/workers/search.b8dbb3d2.min.js", "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.1e8ae164.min.js"></script>
+      
+    
+  </body>
+</html>
