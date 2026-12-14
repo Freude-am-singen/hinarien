@@ -408,6 +408,51 @@ re-verified (commits `74abfb7` + `8d3818b`):
   census 116/59 unchanged. **Regression: the 8 other committed
   booklets re-render text-identical.**
 
+**Chord-bold pass (2026-12-14, user: "render all in bold where
+possible")** — re-rendered all 5 books, re-converted, re-verified
+(commit `73ee072`):
+
+- **Defect (measured in the pre-fix PDFs):** the LAST character of
+  the chord rendered *regular* on every **bar-image** line (gap /
+  inner / outer-image lines; border-only bar lines unaffected) —
+  24 non-bold chord spans in the Vós sois baliza musicians booklet
+  (all x≈369, 16 pt, e.g. hymn 5 line 2 "D", hymn 19's inner-bar
+  lines), plus the same defect in the legacy books: Fluente Luz 6
+  (musicians p4/11/12/13/41/43 — exactly its gap pages), Santo
+  Cruzeiro 37, Ausgewählte Hymnen 9. Proven in the DOCX XML: the
+  chord run is bold (`<w:b/>`) — the loss happens in the **Pages
+  import**, not the renderer.
+- **Mechanism (POCs `tmp/pocbold*/`):** Pages re-renders the final
+  glyph of the run that ends right before an anchored drawing with
+  the **drawing run's rPr** ("font-steal"); a bold drawing run even
+  bolds a regular lyric's last char, a bare one reg-ifies a bold
+  chord's. Moving the drawing run earlier / spacer runs did not help
+  — only the drawing run's own rPr does.
+- **Fix:** `_bar_image`'s drawing run carries the weight of the run
+  preceding it (`<w:b/>` when the line ends in a chord, explicit
+  `<w:b w:val="0"/>` otherwise).
+- **Verified from the re-rendered PDFs:** 0 non-bold chord spans in
+  all 5 musicians booklets (329/655/2219/47 spans; cruzeiro's 9
+  remaining "hits" are a census false positive — the italic form
+  label "Marcha/Marsch (Fogos/Feuerwerk)" substring-matches the
+  single-char chord "F"); Vós sois baliza full suite ALL PASS
+  (156/156 master-identical, y-identity, 2892 bar-ink samples 0
+  failures, end marks, titles, census 116/59). Char-level comparison
+  of the 7 legacy booklets vs their pre-fix PDFs: page counts
+  identical, no char missing or vertically moved, **zero
+  bold→regular flips**; the only deltas are the stolen glyphs
+  reg→bold (in place) plus a ≤ 1 pt horizontal shift of the chord on
+  those lines (stolen glyph width changed, e.g. fluente p11 left
+  edge 306.5→305.56 pt). All six fixed legacy booklets re-promoted
+  to `pipeline/out/` (.pages + .pdf).
+- **Conversion drift found + proven:** re-converting
+  `test-caminho_singers.docx` — whose re-rendered DOCX is
+  **byte-identical** (zero drawings in the file) — moved the front
+  title y53.91 → y233.91, so the Pages DOCX→PDF step is not a
+  byte-stable function of its input (KNOWLEDGE §6 item 10). The
+  test-caminho booklet is left as committed (no source change
+  justifies a re-promotion).
+
 ## ⚠️ Open todos (do in a later session, in this order)
 
 1. **Re-render Santo Cruzeiro with `typography: "fixed"`** — add
@@ -605,7 +650,10 @@ human-proofread**. Before any print run, review:
   gaps to the outer bar and to the text**. Adjacent same-column ranges
   (next starts at `end+1`) render as **two bars with a 5 pt gap** —
   applies to **all books**, user decision 2026-12-11 (Fluente Luz
-  re-rendered with the gaps). PT side only.
+  re-rendered with the gaps). PT side only. **Chords are bold
+(user rule 2026-12-14):** bar-image drawing runs carry the weight of
+the preceding run (Pages font-steal, `KNOWLEDGE.md` §3 / §6) or the
+last chord char prints regular.
 - **Titles: wrap, never shrink; but the verses must align** (user rule
   2026-12-11, fifth pass): fixed-book titles are 18 pt constant; a
   long title wraps, and when one side wraps more than the other the

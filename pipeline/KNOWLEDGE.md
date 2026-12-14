@@ -458,6 +458,25 @@ Pages 15.4's DOCX import drops every second-column trick — run-level
 paragraph borders and *anchored images* both survive. The image part is
 shared per document (one 4×72 px PNG, `_bar_rid`); `docPr` names
 `outerbar`/`innerbar` mark the column.
+ - **Font-steal by anchored images (POCs 2026-12-14):** Pages re-renders
+   the FINAL GLYPH of the run that ends right before an anchored
+   drawing with the DRAWING RUN's `rPr`. With a bare `<w:r>` drawing
+   run, the last character of a BOLD chord came out *regular* on every
+   bar-IMAGE line (border-only bar lines are unaffected). Measured in
+   the 2026-12-14 pre-fix PDFs: 24 non-bold chord spans (Vós sois
+   baliza musicians), 6 (Fluente Luz p4/11/12/13/41/43), 37 (Santo
+   Cruzeiro), 9 (Ausgewählte Hymnen) — exactly the image lines. Fix in
+   `_bar_image`: the drawing run carries the weight of the run
+   preceding it (`<w:b/>` when that run is bold, explicit `<w:b
+   w:val="0"/>` otherwise) — a bold chord's stolen char stays bold, a
+   regular lyric's stays regular. Moving the drawing run earlier in the
+   paragraph or inserting a spacer run did NOT help; only the drawing
+   run's own rPr does (POCs `tmp/pocbold/`, `tmp/pocbold2/`,
+   `tmp/pocbold3/`). Side effect (measured): the stolen glyph's width
+   changes, so the chord on that line shifts ≤ 1 pt horizontally (e.g.
+   fluente p11 "Am / Em / Am" left edge 306.5 → 305.56 pt); line y's
+   unchanged, no other character in the 8 re-rendered booklets moved
+   (char-level comparison 2026-12-14).
 
 **Section pages** (`book.sections`): 24 pt bold, centered, vertically
 centered, inserted before the first hymn with that `section` id (both
@@ -529,6 +548,17 @@ Full annotated schema: `README.md` §5. Conventions that matter:
    `with timeout of 600 seconds`, one book per open/export/close. Both
    GG booklets converted fine warm. (Sanctioned fix: warm up the app
    inside the converter and/or raise the cap — open.)
+ 9. **Anchored drawings steal the preceding run's last-glyph font**
+    (POCs 2026-12-14, mechanics in §3 "Font-steal by anchored images"):
+    every bar-image drawing run must carry the weight of the run
+    preceding it, or the last character of a bold chord renders regular.
+ 10. **The DOCX → PDF conversion is not a stable function of the input**
+    (measured 2026-12-14): re-converting a BYTE-IDENTICAL docx
+    (test-caminho_singers, zero drawings in the file) moved the front
+    title from y = 53.91 to y = 233.91. A PDF in `pipeline/out/` is a
+    snapshot of one conversion run — re-verify any re-converted booklet
+    from its NEW pdf; do not assume old-PDF positions hold, and do not
+    "fix" drift without a source change.
 
 ## 7. Extracting a new hymnal from a PDF (Cruzeiro model)
 
